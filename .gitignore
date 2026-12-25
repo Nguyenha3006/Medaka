@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+# Hồ sơ và điểm thật, chỉ dùng nội bộ
+that/

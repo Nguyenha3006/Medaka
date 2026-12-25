@@ -1,0 +1,207 @@
+# Medaka: thiết kế hệ thống 7 nhánh
+
+Bản 4, ngày 25/12/2026, sửa sau khi thử với 4 hồ sơ thật và bảng điểm HIECATHON 2025 (xem [bo-thu.md](that/bo-thu.md)). Bổ sung cho [giai-phap.md](giai-phap.md) và [khuon-mau.md](khuon-mau.md).
+
+![Bản vẽ hệ thống](ban-ve.png)
+
+## 1. Nguyên tắc
+
+1. **Một điều phối, một sổ chung, mỗi chương trình một bộ luật.** Các nhánh trao đổi qua sổ hồ sơ, nên mọi thông tin đều truy được nguồn. Đổi chương trình thì đổi bộ luật, không sửa mã.
+2. **AI đọc và viết, mã tính và so.** Nhánh 1, 3, 4, 6 và 7 dùng AI để đọc hiểu hoặc viết nháp. Điều kiện, phép so số, điểm và ngày tháng do mã xử lý.
+3. **Người giữ các quyết định.** Medaka không loại hồ sơ, không chốt điểm, không gửi thư, không giải ngân.
+
+Có hai luồng, đi chung ba bước đầu rồi tách ra ở bước người xem lỗi:
+
+- **Hồ sơ mới:** 1 → (2 và 3 song song) → người xem lỗi → 4 → phân công → giám khảo chấm → 5 → hội đồng quyết → 6 → 7 nếu được chọn.
+- **Báo cáo sau xét chọn:** 1 → (2 và 3 song song) → người xem lỗi → 7. Không bao giờ quay lại giám khảo chấm.
+
+Loại tài liệu do mã xác định lúc nhận, dựa vào mã dự án và biểu mẫu đã nộp, không dựa vào nội dung tệp. Người xem lỗi có thể sửa nếu nhận nhầm.
+
+**Bốn hướng đi ở bước người xem lỗi** (điều phối đợi cả 2 và 3 xong):
+
+| Hướng | Khi nào | Đi đâu |
+|---|---|---|
+| Đạt | Hồ sơ mới, đủ điều kiện | Nhánh 4 |
+| Yêu cầu bổ sung | Thiếu hoặc cần làm rõ, còn hạn và còn lượt | Người gửi, đội nộp bản mới, quay về nhánh 1 |
+| Không đạt hoặc quá hạn | Không đủ điều kiện, quá hạn hoặc hết lượt bổ sung | Người quyết và ghi lý do, rồi nhánh 6 báo cho đội |
+| Báo cáo sau xét chọn | Báo cáo hoặc chứng từ đã xem xong | Nhánh 7 |
+
+Số lần và thời hạn bổ sung nằm trong bộ luật. Hết lượt hoặc quá hạn thì hệ thống chỉ nhắc người quyết, không tự loại.
+
+| Bước | Cách làm | AI làm gì | Code làm gì |
+|---|---|---|---|
+| Điều phối | Code | | Thứ tự, hạn, chờ duyệt |
+| 1 Thu nhận | AI + code | Đọc hiểu cả chữ lẫn ảnh, đề xuất bằng chứng | Mở tệp, phát hiện trang không có chữ, kiểm câu trích nguyên văn |
+| 2 Kiểm tra | Code | | So với bộ luật |
+| 3 Tìm lỗi | AI + code | Đọc lại chỗ nghi vấn, chỉ ra phép tính cần kiểm | So số giữa các tệp của một đội, tính lại, tìm trùng |
+| 4 Chuẩn bị | AI + code | Viết nháp bản 1 trang | Bỏ câu không có bằng chứng |
+| Phân công | Code gợi ý, người quyết | | So khai báo lợi ích, độ hợp chuyên môn |
+| 5 Gộp điểm | Code | | Soát bảng điểm, trọng số, khoảng chênh |
+| 6 Thông báo | AI + code | Viết thư nháp | Kiểm nguồn, chặn lộ tên giám khảo |
+| 7 Theo dõi | AI + code | Đọc báo cáo tiến độ | Hạn, tiền, cột mốc |
+
+Đây là thiết kế. Hiện có phần code của nhánh 1, 2, 3 và 5. AI đã nối vào nhánh 1 cho PDF và PPTX có chữ, mới đo trên hồ sơ giả lập; chưa đọc ảnh, video.
+
+Vì sao chọn vậy:
+
+- Nghiên cứu trên 260 cấu hình cho thấy nhiều agent hơn một agent tới 80,8% ở việc tách nhỏ được, nhưng kém tới 70% ở việc phải làm tuần tự. Kiến trúc không có nơi kiểm tra trung tâm hay để lỗi lan hơn. [1]
+- Thiết kế bảng chung cho kết quả cao hơn 13–57% so với các cách khác khi tìm dữ liệu trong nhiều tệp lớn. [2] Medaka chỉ mượn ý bảng chung. Trong bài đó các agent tự nhận việc, còn ở đây điều phối giao việc theo thứ tự cố định để dễ kiểm tra.
+- Phân tích hơn 1.600 lượt chạy xếp lỗi của hệ nhiều agent vào ba nhóm: thiết kế hệ thống, các agent hiểu lệch nhau, và khâu kiểm tra kết quả. [3] Vì vậy mỗi nhánh có đầu vào, đầu ra và phép kiểm riêng.
+
+## 2. Bộ luật chương trình và sổ hồ sơ
+
+### Bộ luật chương trình
+
+Gồm 3 tầng: nền chung, chương trình, khách hàng. Tầng dưới chỉ được siết, không được nới. Mỗi luật có nguồn trong thể lệ, ban tổ chức duyệt trước khi mở vòng và không đổi giữa vòng. Chi tiết ở [khuon-mau.md](khuon-mau.md).
+
+| Nhánh | Đọc gì từ bộ luật |
+|---|---|
+| 2 Kiểm tra | Giấy tờ bắt buộc, định dạng, điều kiện, quy định khai báo lợi ích |
+| Người xem lỗi | Được bổ sung mấy lần, trong mấy ngày |
+| 3 Tìm lỗi | Phần nào bắt buộc có trong hồ sơ |
+| 4 Chuẩn bị | Rubric, mẫu bản 1 trang |
+| 5 Gộp điểm | Trọng số, cách gộp, điểm sàn, ngưỡng lệch phải bàn lại |
+| 6 Thông báo | Đội được biết những gì, thời hạn khiếu nại |
+| 7 Theo dõi | Cột mốc, lịch báo cáo, điều kiện giải ngân |
+
+Phần này đã chạy được với khuôn của HKUST, CUHK, ITC và cuộc thi. Hiện luật được nhập tay; AI đọc thể lệ rồi đề xuất luật thì chưa làm.
+
+### Quyền trong sổ hồ sơ
+
+| Ai | Được ghi | Không được |
+|---|---|---|
+| 1 Thu nhận | Tệp, bằng chứng | Sửa phiên bản cũ |
+| 2, 3 | Phát hiện, câu hỏi | Sửa bằng chứng, tự chọn số đúng |
+| 4 Chuẩn bị | Bản tóm tắt | Đọc điểm |
+| Người xem lỗi | Hướng đi, lý do | Sửa phát hiện gốc |
+| Phân công | Giám khảo được giao, kết quả kiểm tra lợi ích | Giao người có xung đột mà không ghi lý do |
+| Giám khảo | Điểm và nhận xét của mình | Xem điểm người khác trước khi nộp điểm |
+| 5 Gộp điểm | Kết quả gộp, lỗi bảng điểm, cảnh báo | Sửa điểm gốc, tự sửa bảng điểm của ban tổ chức |
+| Hội đồng | Quyết định, lý do | |
+| 6 Thông báo | Thư nháp | Đọc tên giám khảo gắn với điểm, tự gửi thư |
+| 7 Theo dõi | Tiến độ, cảnh báo | Duyệt giải ngân |
+
+Sổ chỉ ghi thêm, không sửa đè, và có nhật ký ai ghi gì lúc nào. Quyền do phần lưu trữ chặn, không dựa vào lời dặn trong prompt. Khi có bằng chứng mới, kết quả dựa trên bằng chứng cũ được đánh dấu "cần chạy lại".
+
+### An toàn
+
+**Nội dung tệp chỉ là dữ liệu, không phải lệnh.** Chữ ẩn bị gắn cờ và không gửi cho AI. AI đọc hồ sơ không có quyền gửi thư, đổi điểm hay đổi bộ luật, nên câu lệnh giấu trong tệp không kích hoạt được việc gì. Email và số điện thoại được che trước khi gửi cho AI; tên người thì chưa che được.
+
+## 3. Các nhánh giúp nhau thế nào
+
+| Nhánh cần giúp | Hỏi ai | Ví dụ |
+|---|---|---|
+| 3 Tìm lỗi | 1 Thu nhận | "Đọc lại slide 4, số này là 500 hay 50?" |
+| Phân công | 2 Kiểm tra | "Giám khảo này có liên quan tới đội không?" |
+| 4 Chuẩn bị | 2 và 3 | Lấy chỗ còn nghi vấn để ghi vào bản 1 trang |
+| 5 Gộp điểm | 3 và 4 | "Hai giám khảo lệch nhiều ở tiêu chí này. Bằng chứng liên quan là gì?" |
+| 6 Thông báo | 3 và 5 | Lấy điểm yếu đã được hội đồng xác nhận để viết phản hồi |
+| 7 Theo dõi | 1 và 2 | Đọc báo cáo tiến độ, so với cam kết trong hồ sơ gốc |
+
+**Khi hai số trong hồ sơ lệch nhau**, không nhánh nào được chọn số đúng. Nhánh 3 gắn cờ, nhánh 2 ghi "cần hỏi lại" cho điều kiện dùng số đó, rồi người xem gửi câu hỏi cho đội. Nhánh 2 và 3 chạy cùng lúc nên không hỏi nhau; điều phối ghép kết quả sau khi cả hai xong.
+
+Giới hạn: mỗi câu hỏi tối đa **hai lượt**. Chưa rõ thì chuyển cho người. Mỗi nhánh có thời hạn; một nhánh lỗi thì ghi "chưa kiểm tra", không ghi "đạt".
+
+## 4. Từng nhánh: bằng chứng và cách làm
+
+### Nhánh 1. Thu nhận
+- **Tham khảo:** OmniDocBench là bộ đo đọc tài liệu được trích dẫn nhiều. [4] Bảng của nhóm PaddleOCR ghi điểm lỗi: Docling 2.14 là 0,749, MinerU2.5 là 0,143, PaddleOCR-VL là 0,115 (thấp hơn là tốt hơn). [5] Số này do chính tác giả PaddleOCR-VL công bố và bản Docling đã cũ. PureDocBench cho thấy mô hình tốt nhất chỉ đạt 79,69/100, ảnh chụp thật giảm trung bình 11,61 điểm. [6]
+- **Chọn:** giữ bộ đọc hiện có cho PDF, PPTX, XLSX có chữ. **Đọc ảnh nằm trong bản đầu:** một slide thật của HIECATHON 2024 toàn ảnh, đọc theo cách thường không ra chữ nào. Thử PaddleOCR và Docling trên cùng 20 trang rồi chọn. Bằng chứng lấy từ ảnh được ghi "đọc từ ảnh" kèm số trang, vì dễ sai hơn chữ có sẵn; số nào dùng để báo lỗi thì người xem phải đối chiếu với ảnh gốc. AI lập bằng chứng từ chữ đọc được, câu trích phải đúng nguyên văn.
+- **Đầu vào:** PDF, PPTX, XLSX có chữ thì đã đọc được. Ảnh làm trong bản đầu, hiện chưa có. Video để sau, vì cần chuyển lời nói thành chữ kèm mốc thời gian. Tệp nào chưa đọc được thì ghi "chưa đọc", cần người xem.
+- **Sau khi được chọn:** báo cáo định kỳ và chứng từ giải ngân cũng đi qua nhánh 1, rồi nhánh 7 dùng.
+- **Kênh nhận:** biểu mẫu trước, email và thư mục chia sẻ sau.
+
+### Nhánh 2. Kiểm tra điều kiện
+- **Tham khảo:** thử trên 959 đề án thật ở Ấn Độ, hệ dùng mô hình ngôn ngữ chỉ giữ được 45,82% đề án mà hội đồng chọn, cách dùng từ khóa giữ được 78,95%. [7]
+- **Chọn:** quy tắc bằng mã, theo khuôn 3 tầng đã có. AI không được loại hồ sơ. Kết quả chỉ có: đạt, cần người quyết, cần hỏi lại.
+- **Xung đột lợi ích, hai lần:** ở bước 2 chỉ kiểm tra khai báo của đội, vì có thể chưa có danh sách giám khảo. Khi phân công thì so tên, email, đơn vị và khai báo của từng giám khảo với đội. Thay giám khảo thì kiểm tra lại. Chưa tìm được nghiên cứu đo riêng việc này, nên chỉ gợi ý để người xác nhận.
+
+### Nhánh 3. Tìm lỗi
+- **Tham khảo:** mô hình tốt nhất trong bài FIND tìm được 64% lỗi mâu thuẫn do chuyên gia cài. [8] Với đề án xin tài trợ, đọc **từng phần** tốt hơn rõ so với đọc một lượt; "hội đồng nhiều vai AI" tốn hơn mà không hơn cách cơ bản. Bài này chỉ dùng 6 đề án. [9]
+- **Chọn:** đọc từng phần, ghi vào sổ, rồi dùng mã so. Không dựng hội đồng AI. Có ba lượt so:
+  1. **Trong một tệp:** cùng một chỉ tiêu mà hai chỗ ghi khác nhau.
+  2. **Giữa hồ sơ và slide của cùng một đội:** ghép theo chỉ tiêu, đơn vị và thời điểm. Ví dụ thật: hồ sơ ghi 0,05$ mỗi lượt bấm, slide ghi 0,1$.
+  3. **Tính lại:** AI chỉ ra phép tính và các số đầu vào có trích dẫn, mã tính. Gồm tổng tiền, tổng phần trăm, tăng trưởng nhiều năm, giá nhân số lượng, tổng thời gian.
+- **Hai mức kết quả:** "sai rõ" khi hai chỗ không thể cùng đúng, "cần hỏi" khi còn cách giải thích. Điều phải tra bên ngoài mới biết thì ghi "ngoài hồ sơ", Medaka không kết luận.
+- **Đã đo ở Medaka:** luật tìm được 18/20 lỗi trên hồ sơ tự soạn, nhưng chỉ đọc đúng 2/12 câu diễn đạt lạ. Trên 4 hồ sơ thật, luật tìm được 0/32 chỗ (đáp án do Claude lập, chưa có người thứ hai xác nhận). Bước đọc bằng AI là bắt buộc và chưa được đo.
+
+### Nhánh 4. Chuẩn bị cho hội đồng
+- **Tham khảo:** trong ALCE, ở bộ ELI5, ngay cả mô hình tốt nhất khi đó cũng thiếu nguồn đầy đủ trong 50% trường hợp. [10] Để ghép giám khảo, TF-IDF trên toàn văn ngang với phương pháp học sâu, nhưng mọi thuật toán đều sai khá nhiều. [11]
+- **Chọn:** bản 1 trang có mẫu cố định, mỗi câu phải gắn với mã bằng chứng. Câu không có mã thì bị bỏ. Gợi ý ghép giám khảo bằng TF-IDF, người quyết.
+
+### Nhánh 5. Tổng hợp chấm
+- **Tham khảo:** 43 người chấm cùng 25 đề án NIH cho thấy mức đồng thuận thấp. [12] Many-facet Rasch đã được dùng để so 10 mô hình AI với người chấm. [13]
+- **Chọn, bản đầu:** điểm chính thức theo trọng số đã công bố. Với mỗi hồ sơ và tiêu chí, tính **khoảng chênh** giữa điểm cao nhất và thấp nhất, thêm độ lệch chuẩn khi có từ 3 giám khảo. Vượt ngưỡng trong bộ luật thì chuyển cho hội đồng kèm bằng chứng.
+- **Soát bảng điểm trước khi gộp:** mã tính lại từ điểm từng giám khảo rồi so với tổng và thứ hạng đang ghi. Bắt bốn loại lỗi: công thức trỏ nhầm cột hoặc hàng, phiếu bỏ trống, điểm vượt khung, tiêu chí hoặc trọng số khác với thể lệ. Có lỗi thì dừng gộp và báo ban tổ chức, không tự sửa.
+- **Vì sao cần:** trong bảng chung kết HIECATHON 2025, hai ô trỏ nhầm cột làm một đội hiện 68 điểm, hạng 2; tính lại là 52 điểm, hạng 5. Chưa rõ lỗi có từ lúc thi hay không. Thang điểm trên bảng cũng khác mẫu hồ sơ.
+- **Rasch (IRT), để sau:** mặc định tắt. Chỉ bật khi khách hàng đồng ý, các giám khảo có chấm chung hồ sơ, và có đủ dữ liệu. Mức khởi đầu đề xuất là 30 hồ sơ, còn phải kiểm lại bằng dữ liệu thật.
+- **Khác nhau ở đâu:** khoảng chênh cho biết hồ sơ nào cần bàn, nhưng không cho biết ai chấm nghiêm. Trong mô phỏng mỗi hồ sơ có 2 trong 6 người chấm, Rasch có ích khi độ nghiêm khác nhau nhiều, và kém hơn trung bình khi mọi người chấm đều tay.
+- **Còn lỗi:** khi có một người rất nghiêm, 24,5% lần mô phỏng cảnh báo nhầm thêm người khác. Cách sửa dự kiến là so với trung vị, chưa làm.
+
+### Nhánh 6. Sau xét duyệt
+- **Tham khảo:** thử nghiệm ngẫu nhiên trên hơn 20.000 nhận xét ở ICLR 2025: góp ý AI chỉ được gửi khi qua hết các bài kiểm tra, và 27% người nhận đã sửa nhận xét. [14] Đó là góp ý cho người chấm, không phải cho đội trượt. Phỏng vấn người trượt tài trợ cho thấy phản hồi có ích khi đúng trọng tâm, làm được và công bằng. [15]
+- **Chọn:** AI viết nháp từ phát hiện đã được người xác nhận. Mã kiểm tra: có nguồn, không lộ tên giám khảo, không hứa kết quả. Người sửa rồi gửi.
+
+### Nhánh 7. Quản lý dự án
+- **Tham khảo:** bằng chứng mỏng nhất. Có nghiên cứu dùng mô hình ngôn ngữ lấy nguyên nhân chậm tiến độ từ 44 báo cáo tuần, nhưng trong ngành xây dựng. [16] Kiểm toán Mỹ năm 2025 đếm gần 1.000 báo cáo cuối kỳ của NIH bị trễ. [17]
+- **Chọn:** mã theo dõi hạn, tiền và cột mốc. AI đọc báo cáo và đối chiếu với cam kết ban đầu. Không dự đoán dự án thất bại khi chưa có dữ liệu lịch sử. Giải ngân luôn chờ người duyệt.
+
+## 5. Mức độ được quan tâm (tra ngày 25/12/2026)
+
+| Nguồn | Trích dẫn (OpenAlex) | Upvote Hugging Face |
+|---|---:|---:|
+| Vì sao hệ nhiều agent thất bại [3] | 1.711 | 48 |
+| ALCE [10] | 1.533 | 0 |
+| OmniDocBench [4] | 374 | 30 |
+| Khoa học mở rộng hệ agent [1] | 343 | 17 |
+| Đồng thuận người chấm NIH [12] | 290 | không có |
+| ICLR 2025 [14] | 204 | không có |
+| Bảng chung [2] | 44 | 0 |
+| Ghép giám khảo [11] | 36 | 0 |
+| Rasch cho AI chấm [13] | 13 | không có |
+| FIND [8] | 6 | 0 |
+| Đọc đề án từng phần [9] | 6 | không có |
+| Sàng lọc 959 đề án [7] | 2 | không có |
+
+Công cụ (sao GitHub): n8n 215k, MarkItDown 204k, PaddleOCR 95k, MinerU 86k, Docling 72k, Presidio 12k.
+
+Hai bài sát bài toán nhất ([7] và [9]) lại ít trích dẫn vì mới ra năm 2026. Thiết kế ưu tiên độ sát, và coi chúng là bằng chứng ban đầu. Mình đọc tóm tắt của các bài, chưa đọc toàn văn.
+
+## 6. Ghép phần đã làm
+
+| Phần đã có | Thuộc | Còn thiếu |
+|---|---|---|
+| `loi/doc_tep.py`, `loi/so.py` | Nhánh 1 | AI đọc và đọc ảnh (bản đầu); video, nhiều kênh (sau) |
+| `khuon/` | Bộ luật chương trình, nhánh 2 | AI đề xuất luật từ thể lệ, kiểm tra xung đột lợi ích |
+| `loi/kiem.py` | Nhánh 2, 3 | **Lỗi cần sửa:** khi số thành viên mâu thuẫn, mã đang lấy số lớn nhất để xét điều kiện. Phải đổi thành "cần hỏi lại". Còn thiếu tính lại ngoài bảng ngân sách, hai mức kết quả, đọc lại nguồn, bất thường theo thống kê |
+| `loi/hieu_chinh.py`, `irt/` | Nhánh 5 | Soát bảng điểm (đã tính lại được cho một bảng thật ở `that/hiecathon_diem.py`, chưa thành phần dùng chung), khoảng chênh điểm, gom nhận xét; đổi Rasch thành mặc định tắt và sửa cảnh báo nhầm |
+| `n8n/medaka.json` | Điều phối | Chưa chạy trong n8n thật, chưa chia 7 nhánh |
+| Sổ hồ sơ chung | Chung | Chưa có chỗ lưu, hiện chỉ nằm trong bộ nhớ |
+
+## 7. Thứ tự làm
+
+1. Sổ hồ sơ chung có lưu trữ, phiên bản, nhật ký và phân quyền. Sửa luôn lỗi tự chọn số ở nhánh 2.
+2. AI đọc và đọc ảnh cho nhánh 1; so hồ sơ với slide và tính lại cho nhánh 3. Đo trên 12 câu lạ và 4 hồ sơ luyện. Hồ sơ thật chỉ gửi cho AI khi chủ hồ sơ đồng ý.
+3. Bốn hướng đi ở bước người xem lỗi, nhánh 4 và 6.
+4. Soát bảng điểm và khoảng chênh ở nhánh 5, kiểm tra xung đột lợi ích khi phân công, nhánh 7 ở mức hạn, tiền và cột mốc.
+5. Chia luồng n8n thành một luồng điều phối và 7 luồng con.
+
+## Nguồn
+
+1. [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296)
+2. [LLM-Based Multi-Agent Blackboard System](https://arxiv.org/abs/2510.01285)
+3. [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657)
+4. [OmniDocBench](https://arxiv.org/abs/2412.07626)
+5. [PaddleOCR-VL](https://arxiv.org/abs/2510.14528)
+6. [PureDocBench](https://arxiv.org/abs/2605.07492)
+7. [Automated Proposal Screening for Research Funding](https://arxiv.org/abs/2602.07869)
+8. [On Finding Inconsistencies in Documents](https://arxiv.org/abs/2512.18601)
+9. [Evaluating LLM-Based Grant Proposal Review](https://arxiv.org/abs/2603.08281)
+10. [ALCE](https://arxiv.org/abs/2305.14627)
+11. [Gold Standard Dataset for Reviewer Assignment](https://arxiv.org/abs/2303.16750)
+12. [Low agreement among reviewers, NIH](https://pubmed.ncbi.nlm.nih.gov/29507248/)
+13. [Human and AI Rater Effects, Many-Facet Rasch](https://arxiv.org/abs/2505.18486)
+14. [Randomized study of 20K reviews, ICLR 2025](https://arxiv.org/abs/2504.09737)
+15. [Targeted, actionable and fair](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10831695/)
+16. [LLM trên báo cáo tiến độ xây dựng, CIB W78 2024](https://eres.scix.net/pdfs/w78-2024-paper_108.pdf)
+17. [GAO-25-107362](https://www.gao.gov/products/gao-25-107362)

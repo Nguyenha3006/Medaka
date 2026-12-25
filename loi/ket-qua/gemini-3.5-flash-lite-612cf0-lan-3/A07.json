@@ -1,0 +1,137 @@
+[
+ {
+  "ho_so_id": "A07",
+  "truong": "project_name",
+  "gia_tri": "GreenDesk",
+  "trich_nguyen_van": "Project name: GreenDesk",
+  "tep": "deck.pptx",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "team_size",
+  "gia_tri": 2,
+  "trich_nguyen_van": "Ada Wong, lead\nBen Lau, engineer",
+  "tep": "deck.pptx",
+  "trang": 2,
+  "trang_thai": "can_nguoi_xem"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "total_budget",
+  "gia_tri": "HKD 200000",
+  "trich_nguyen_van": "Total budget: HK$200,000",
+  "tep": "deck.pptx",
+  "trang": 4,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "project_name",
+  "gia_tri": "GreenDesk",
+  "trich_nguyen_van": "GreenDesk tracks office energy use.",
+  "tep": "proposal.pdf",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "total_budget",
+  "gia_tri": "HKD 200000",
+  "trich_nguyen_van": "We request total funding of HK$200k.",
+  "tep": "proposal.pdf",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "active_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "registered_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "accuracy",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "monthly_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "annual_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "partner_schools",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "classrooms",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "pilot_weeks",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "price_per_month",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A07",
+  "truong": "launch_date",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ }
+]

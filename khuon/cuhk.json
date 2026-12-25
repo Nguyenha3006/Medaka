@@ -1,0 +1,27 @@
+{
+  "id": "cuhk", "ke_thua": "itc-tsssu",
+  "ten": "CUHK, TSSSU-O 2026-27",
+  "nguon": {"tai_lieu": "CUHK TSSSU Guidelines 2026-27", "ban": "9/9/2025", "url": "https://kto.cuhk.edu.hk/images/VA_team_2/TSSSU202627/CUHK_TSSSU_Guidelines_2026-27.pdf"},
+  "cai_dat": {
+    "nop_tre": {"gia_tri": "Không nhận", "nguon": "CUHK, chú thích 5"},
+    "nop_thieu": {"gia_tri": "Không xử lý", "nguon": "CUHK, mục 5.3"}
+  },
+  "dieu_kien": [
+    {"id": "tran_tien", "truong": "so_tien_xin", "so_sanh": "<=", "gia_tri": 600000, "noi_dung": "Trần tài trợ mỗi năm (HK$)", "nguon": "CUHK, mục 2.1"},
+    {"id": "co_phan_tich_cuc", "truong": "co_phan_thanh_vien_tich_cuc_pct", "so_sanh": ">", "gia_tri": 50, "noi_dung": "Thành viên đang hoạt động của CUHK giữ trên 50% cổ phần", "nguon": "CUHK, mục 3.5 và chú thích 4"},
+    {"id": "so_thanh_vien", "truong": "so_thanh_vien", "so_sanh": ">=", "gia_tri": 2, "noi_dung": "Công ty có ít nhất 2 thành viên", "nguon": "CUHK, mục 3.5"},
+    {"id": "trl_ky_thuat", "truong": "muc_san_sang_cong_nghe", "so_sanh": ">=", "gia_tri": 4, "noi_dung": "Công nghệ kỹ thuật đạt TRL 4 trở lên", "nguon": "CUHK, mục 3.3", "tru_khi": {"truong": "linh_vuc", "so_sanh": "==", "gia_tri": "y tế"}},
+    {"id": "trl_y_te", "truong": "muc_san_sang_cong_nghe", "so_sanh": ">=", "gia_tri": 3, "noi_dung": "Công nghệ y tế đạt TRL 3 trở lên", "nguon": "CUHK, mục 3.3", "tru_khi": {"truong": "linh_vuc", "so_sanh": "!=", "gia_tri": "y tế"}}
+  ],
+  "tieu_chi": [
+    {"ten": "Đổi mới và công nghệ", "diem": 40, "nguon": "CUHK, mục 4.1"},
+    {"ten": "Khả thi thương mại", "diem": 30, "nguon": "CUHK, mục 4.2"},
+    {"ten": "Năng lực đội ngũ", "diem": 25, "nguon": "CUHK, mục 4.3"},
+    {"ten": "Tác động xã hội", "diem": 5, "nguon": "CUHK, mục 4.4"}
+  ],
+  "moc": [
+    {"ten": "Hạn nộp", "ngay": "2025-11-07", "nguon": "CUHK, mục 5.3"},
+    {"ten": "Phỏng vấn xong", "ngay": "2025-12-15", "nguon": "CUHK, mục 5.4 (giữa tháng 12)"},
+    {"ten": "Gửi danh sách cho ITC", "ngay": "2026-01-15", "nguon": "CUHK, mục 1.3"}
+  ]
+}

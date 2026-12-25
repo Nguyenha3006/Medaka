@@ -1,0 +1,146 @@
+[
+ {
+  "ho_so_id": "A06",
+  "truong": "project_name",
+  "gia_tri": "TutorLoop",
+  "trich_nguyen_van": "Project name: TutorLoop",
+  "tep": "deck.pptx",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "team_size",
+  "gia_tri": 3,
+  "trich_nguyen_van": "Ada Wong, lead\nBen Lau, engineer\nCleo Ng, designer",
+  "tep": "deck.pptx",
+  "trang": 2,
+  "trang_thai": "can_nguoi_xem"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "accuracy",
+  "gia_tri": 97,
+  "trich_nguyen_van": "97% accuracy, December 2026",
+  "tep": "deck.pptx",
+  "trang": 4,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "partner_schools",
+  "gia_tri": 5,
+  "trich_nguyen_van": "5 partner schools, December 2026",
+  "tep": "deck.pptx",
+  "trang": 5,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "total_budget",
+  "gia_tri": "HKD 80000",
+  "trich_nguyen_van": "Total budget: HK$80,000",
+  "tep": "deck.pptx",
+  "trang": 5,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "partner_schools",
+  "gia_tri": 3,
+  "trich_nguyen_van": "By December 2026 the pilot included three partner schools.",
+  "tep": "proposal.pdf",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "accuracy",
+  "gia_tri": 80,
+  "trich_nguyen_van": "The grader had 80% accuracy in June 2026.",
+  "tep": "proposal.pdf",
+  "trang": 2,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "accuracy",
+  "gia_tri": 87,
+  "trich_nguyen_van": "It reached 87% accuracy in December 2026.",
+  "tep": "proposal.pdf",
+  "trang": 2,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "active_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "registered_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "monthly_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "annual_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "classrooms",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "pilot_weeks",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "price_per_month",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A06",
+  "truong": "launch_date",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ }
+]

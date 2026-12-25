@@ -1,0 +1,18 @@
+{
+  "ghi_chu": "Danh sách trường AI được trích. Thêm, bớt hay đổi ở đây, không cần sửa mã. kieu: so | phan_tram | tien | thang | chu. so_sanh=false: không dùng để tìm mâu thuẫn. loai: ép mọi giá trị là 'kế hoạch'. can_co: câu trích phải chứa một trong các từ này, không thì cần người xem.",
+  "truong": [
+    {"ten": "project_name", "kieu": "chu", "so_sanh": false, "mo_ta": "Name of the applicant's project or product"},
+    {"ten": "active_users", "kieu": "so", "mo_ta": "Number of people who use or open the applicant's product, also called its user base (current or target)"},
+    {"ten": "registered_users", "kieu": "so", "mo_ta": "Number of people who signed up, whether or not they use it"},
+    {"ten": "accuracy", "kieu": "phan_tram", "mo_ta": "Accuracy of the applicant's model or system"},
+    {"ten": "team_size", "kieu": "so", "mo_ta": "Number of people in the applicant team, only where the text states the number"},
+    {"ten": "monthly_revenue", "kieu": "tien", "mo_ta": "The applicant's revenue in one month"},
+    {"ten": "annual_revenue", "kieu": "tien", "mo_ta": "The applicant's revenue in one year"},
+    {"ten": "total_budget", "kieu": "tien", "mo_ta": "Total project budget or total funding requested"},
+    {"ten": "partner_schools", "kieu": "so", "mo_ta": "Number of schools partnering with the applicant"},
+    {"ten": "classrooms", "kieu": "so", "mo_ta": "Number of classrooms using the product"},
+    {"ten": "pilot_weeks", "kieu": "so", "mo_ta": "Length of the pilot or trial, in weeks"},
+    {"ten": "price_per_month", "kieu": "tien", "mo_ta": "Price a customer pays per month"},
+    {"ten": "launch_date", "kieu": "thang", "loai": "kế hoạch", "can_co": "launch|go(es)? live|went live|releas|ra mắt|phát hành", "mo_ta": "Month the text says the product launches or goes live to the public. A date attached to another fact, such as a measurement or a pilot, is not a launch date"}
+  ]
+}

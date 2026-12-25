@@ -1,0 +1,13 @@
+{
+  "id": "itc-tsssu", "ke_thua": "nen",
+  "ten": "Khung chung TSSSU của ITC (nhánh TSSSU-O)",
+  "nguon": {"tai_lieu": "ITC Application and Reimbursement Guidelines for TSSSU", "ban": "7/2025", "url": "https://kto.cuhk.edu.hk/images/VA_team_2/TSSSU202627/0.%20TSSSU%20Guidelines%202025%2007%2017.pdf"},
+  "cai_dat": {
+    "xung_dot_loi_ich": {"gia_tri": "Thành viên hội đồng phải khai xung đột hiện có hoặc có thể có", "nguon": "ITC, đoạn 14"}
+  },
+  "dieu_kien": [
+    {"id": "tuoi_cong_ty", "truong": "tuoi_cong_ty_nam", "so_sanh": "<=", "gia_tri": 2, "noi_dung": "Công ty đăng ký không quá 2 năm", "nguon": "ITC, đoạn 4(a)", "tru_khi": {"truong": "nam_tai_tro", "so_sanh": ">=", "gia_tri": 2}},
+    {"id": "tran_tien", "truong": "so_tien_xin", "so_sanh": "<=", "gia_tri": 1500000, "noi_dung": "Trần tài trợ mỗi năm (HK$)", "nguon": "ITC, đoạn 2(b)"},
+    {"id": "phu_trach_duy_nhat", "truong": "nguoi_phu_trach", "so_sanh": "duy_nhat", "gia_tri": null, "noi_dung": "Người phụ trách không tham gia đội TSSSU khác cùng lúc", "nguon": "ITC, đoạn 7"}
+  ]
+}

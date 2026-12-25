@@ -1,0 +1,20 @@
+{
+  "id": "hkust", "ke_thua": "itc-tsssu",
+  "ten": "HKUST, TSSSU-O 2027-28",
+  "nguon": {"tai_lieu": "HKUST TSSSU 2027-28 Operation Plan", "ban": "8/2026", "url": "https://okt.hkust.edu.hk/sites/default/files/tsssu27-28/HKUST%20TSSSU_2027-28_Operation%20Plan%20(Aug%202026)_clean.pdf"},
+  "cai_dat": {
+    "xung_dot_loi_ich": {"gia_tri": "Mọi người tham gia xét chọn phải khai xung đột thực tế, tiềm ẩn hoặc có thể bị nhìn nhận là xung đột", "nguon": "HKUST, đoạn 15"},
+    "phan_hoi": {"gia_tri": "Không cho biết lý do, thứ hạng và điểm", "nguon": "HKUST, đoạn 15"},
+    "dieu_chinh_diem": {"gia_tri": "Xin năm 2 trừ 5%, năm 3 trừ 10% điểm cuối", "nguon": "HKUST, đoạn 15"}
+  },
+  "dieu_kien": [
+    {"id": "co_phan_truong", "truong": "co_phan_nguoi_cua_truong_pct", "so_sanh": ">=", "gia_tri": 10, "noi_dung": "Người của trường giữ ít nhất 10% cổ phần", "nguon": "HKUST, đoạn 5"}
+  ],
+  "tieu_chi": [
+    {"ten": "Đổi mới và công nghệ", "diem": 30, "nguon": "HKUST, đoạn 15(a)"},
+    {"ten": "Năng lực đội ngũ", "diem": 25, "nguon": "HKUST, đoạn 15(b)"},
+    {"ten": "Khả thi thương mại", "diem": 20, "nguon": "HKUST, đoạn 15(c)"},
+    {"ten": "Tác động xã hội", "diem": 15, "nguon": "HKUST, đoạn 15(d)"},
+    {"ten": "Kế hoạch kinh doanh đầy đủ", "diem": 10, "nguon": "HKUST, đoạn 15(e)"}
+  ]
+}

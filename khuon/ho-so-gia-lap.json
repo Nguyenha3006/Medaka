@@ -1,0 +1,6 @@
+[
+  {"ten": "Lumen", "linh_vuc": "kỹ thuật", "tuoi_cong_ty_nam": 1.5, "nam_tai_tro": 1, "so_tien_xin": 500000, "so_thanh_vien": 3, "co_phan_nguoi_cua_truong_pct": 30, "co_phan_thanh_vien_tich_cuc_pct": 30, "muc_san_sang_cong_nghe": 5, "nguoi_phu_trach": "Người A"},
+  {"ten": "Tide", "linh_vuc": "kỹ thuật", "tuoi_cong_ty_nam": 1.0, "nam_tai_tro": 1, "so_tien_xin": 550000, "so_thanh_vien": 2, "co_phan_nguoi_cua_truong_pct": 80, "co_phan_thanh_vien_tich_cuc_pct": 80, "muc_san_sang_cong_nghe": null, "nguoi_phu_trach": "Người B"},
+  {"ten": "Kelp", "linh_vuc": "y tế", "tuoi_cong_ty_nam": 2.6, "nam_tai_tro": 2, "so_tien_xin": 900000, "so_thanh_vien": 4, "co_phan_nguoi_cua_truong_pct": 60, "co_phan_thanh_vien_tich_cuc_pct": 60, "muc_san_sang_cong_nghe": 3, "nguoi_phu_trach": "Người C"},
+  {"ten": "Reef", "linh_vuc": "kỹ thuật", "tuoi_cong_ty_nam": 2.6, "nam_tai_tro": 1, "so_tien_xin": 400000, "so_thanh_vien": 3, "co_phan_nguoi_cua_truong_pct": 70, "co_phan_thanh_vien_tich_cuc_pct": 70, "muc_san_sang_cong_nghe": 6, "nguoi_phu_trach": "Người A"}
+]

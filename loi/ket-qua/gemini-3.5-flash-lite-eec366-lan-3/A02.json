@@ -1,0 +1,128 @@
+[
+ {
+  "ho_so_id": "A02",
+  "truong": "project_name",
+  "gia_tri": "EcoLens",
+  "trich_nguyen_van": "Project name: EcoLens",
+  "tep": "deck.pptx",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "accuracy",
+  "gia_tri": 91,
+  "trich_nguyen_van": "Image model with 91% accuracy, December 2026",
+  "tep": "deck.pptx",
+  "trang": 4,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "total_budget",
+  "gia_tri": "HKD 100000",
+  "trich_nguyen_van": "Total budget: HK$100,000",
+  "tep": "deck.pptx",
+  "trang": 5,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "team_size",
+  "gia_tri": 4,
+  "trich_nguyen_van": "We are a team of 4 people.",
+  "tep": "proposal.pdf",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "accuracy",
+  "gia_tri": 91,
+  "trich_nguyen_van": "The model reached 91% accuracy in December 2026.",
+  "tep": "proposal.pdf",
+  "trang": 2,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "active_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "registered_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "monthly_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "annual_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "partner_schools",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "classrooms",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "pilot_weeks",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "price_per_month",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A02",
+  "truong": "launch_date",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ }
+]

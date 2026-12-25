@@ -1,0 +1,14 @@
+[
+ {"cau": "Around 640 people open the app each week.", "chi_tieu": "active_users", "gia_tri": 640},
+ {"cau": "Our user base stands at 1,150 as of November 2026.", "chi_tieu": "active_users", "gia_tri": 1150},
+ {"cau": "We currently have 75 active users.", "chi_tieu": "active_users", "gia_tri": 75},
+ {"cau": "The model is right nine times out of ten.", "chi_tieu": "accuracy", "gia_tri": 90},
+ {"cau": "Accuracy: 88%", "chi_tieu": "accuracy", "gia_tri": 88},
+ {"cau": "Four of us work on this full time.", "chi_tieu": "team_size", "gia_tri": 4},
+ {"cau": "We are a team of three.", "chi_tieu": "team_size", "gia_tri": 3},
+ {"cau": "We are asking for one hundred and fifty thousand Hong Kong dollars.", "chi_tieu": "total_budget", "gia_tri": 150000},
+ {"cau": "Funding requested: HKD 95,000", "chi_tieu": "total_budget", "gia_tri": 95000},
+ {"cau": "We go live in May 2027.", "chi_tieu": "launch_date", "gia_tri": "2027-05"},
+ {"cau": "Two dozen schools have signed up as partners.", "chi_tieu": "partner_schools", "gia_tri": 24},
+ {"cau": "The trial lasted ten weeks.", "chi_tieu": "pilot_weeks", "gia_tri": 10}
+]

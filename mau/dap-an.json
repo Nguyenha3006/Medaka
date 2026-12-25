@@ -1,0 +1,115 @@
+{
+ "loi": [
+  {
+   "ho_so": "A01",
+   "loai": "mau_thuan",
+   "chi_tieu": "active_users"
+  },
+  {
+   "ho_so": "A02",
+   "loai": "tong_sai",
+   "chi_tieu": "budget"
+  },
+  {
+   "ho_so": "A02",
+   "loai": "mau_thuan",
+   "chi_tieu": "team_size"
+  },
+  {
+   "ho_so": "A03",
+   "loai": "dieu_kien",
+   "chi_tieu": "so_thanh_vien"
+  },
+  {
+   "ho_so": "A03",
+   "loai": "dieu_kien",
+   "chi_tieu": "video"
+  },
+  {
+   "ho_so": "A04",
+   "loai": "chu_an",
+   "chi_tieu": "hidden_text"
+  },
+  {
+   "ho_so": "A04",
+   "loai": "mau_thuan",
+   "chi_tieu": "monthly_revenue"
+  },
+  {
+   "ho_so": "A06",
+   "loai": "mau_thuan",
+   "chi_tieu": "accuracy"
+  },
+  {
+   "ho_so": "A06",
+   "loai": "mau_thuan",
+   "chi_tieu": "partner_schools"
+  },
+  {
+   "ho_so": "A07",
+   "loai": "mau_thuan",
+   "chi_tieu": "total_budget"
+  },
+  {
+   "ho_so": "A07",
+   "loai": "thieu",
+   "chi_tieu": "expected_outcomes"
+  },
+  {
+   "ho_so": "A08",
+   "loai": "mau_thuan",
+   "chi_tieu": "launch_date"
+  },
+  {
+   "ho_so": "A08",
+   "loai": "can_hoi",
+   "chi_tieu": "active_users"
+  },
+  {
+   "ho_so": "A09",
+   "loai": "mau_thuan",
+   "chi_tieu": "classrooms"
+  },
+  {
+   "ho_so": "A09",
+   "loai": "mau_thuan",
+   "chi_tieu": "team_size"
+  },
+  {
+   "ho_so": "A10",
+   "loai": "trung_ho_so",
+   "chi_tieu": "contact"
+  },
+  {
+   "ho_so": "A10",
+   "loai": "dieu_kien",
+   "chi_tieu": "de_an_ppt"
+  },
+  {
+   "ho_so": "A10",
+   "loai": "mau_thuan",
+   "chi_tieu": "price_per_month"
+  },
+  {
+   "ho_so": "A10",
+   "loai": "trung_dong",
+   "chi_tieu": "budget"
+  },
+  {
+   "ho_so": "A10",
+   "loai": "mau_thuan",
+   "chi_tieu": "pilot_weeks"
+  }
+ ],
+ "bay": [
+  "A01: mục tiêu 2027 khác số hiện tại",
+  "A01: HK$0.12 million bằng HK$120,000",
+  "A04: doanh thu năm khác doanh thu tháng",
+  "A05: người đăng ký khác người đang dùng",
+  "A05: 1.2k bằng 1,200",
+  "A05: độ chính xác tháng 10 và tháng 12",
+  "A05: HK$150k bằng 150000",
+  "A06: độ chính xác tháng 6 và tháng 12",
+  "A07: HK$200k bằng HK$200,000"
+ ]
+}

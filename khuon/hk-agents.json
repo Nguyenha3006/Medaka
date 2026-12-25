@@ -1,0 +1,22 @@
+{
+  "id": "hk-agents", "ke_thua": "nen",
+  "ten": "Hong Kong AI Agents Challenge",
+  "nguon": {"tai_lieu": "Participant Handbook", "ban": "bản đang có, 12/2026"},
+  "cai_dat": {},
+  "dieu_kien": [
+    {"id": "so_thanh_vien", "truong": "so_thanh_vien", "so_sanh": "<=", "gia_tri": 5, "noi_dung": "Đội không quá 5 người, không tính người hướng dẫn", "nguon": "Handbook, phần 2"},
+    {"id": "de_an_ppt", "truong": "co_de_an_ppt", "so_sanh": "==", "gia_tri": true, "noi_dung": "Có đề án dạng PPT", "nguon": "Handbook, phần 5(1)"},
+    {"id": "video", "truong": "co_video_demo", "so_sanh": "==", "gia_tri": true, "noi_dung": "Có video demo", "nguon": "Handbook, phần 5(1)"}
+  ],
+  "tieu_chi": [
+    {"ten": "Đổi mới công nghệ và an toàn", "diem": 30, "nguon": "Handbook, phần 4(1)"},
+    {"ten": "Chức năng và trải nghiệm", "diem": 25, "nguon": "Handbook, phần 4(2)"},
+    {"ten": "Phù hợp bối cảnh", "diem": 25, "nguon": "Handbook, phần 4(3)"},
+    {"ten": "Giá trị kinh doanh và xã hội", "diem": 20, "nguon": "Handbook, phần 4(4)"}
+  ],
+  "moc": [
+    {"ten": "Hạn đăng ký và nộp", "ngay": "2027-01-03", "nguon": "Handbook, phần 5(1)"},
+    {"ten": "Báo đội vào bán kết", "ngay": "2026-12-10", "nguon": "Handbook, phần 5(2): ghi \"early December\", không ghi năm"},
+    {"ten": "Bán kết kết thúc", "ngay": "2027-02-28", "nguon": "Handbook, phần 5(2)"}
+  ]
+}

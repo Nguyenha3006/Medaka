@@ -1,0 +1,26 @@
+{
+  "id": "nen",
+  "ten": "Nền chung Medaka",
+  "nguon": {"tai_lieu": "Thiết kế Medaka", "ban": "2026-12-25"},
+  "khoa": ["nguoi_quyet_cuoi", "bat_buoc_trich_nguon", "tu_dong_loai", "tu_dong_gui_thu", "doi_quy_tac_giua_vong"],
+  "cai_dat": {
+    "nguoi_quyet_cuoi": {"gia_tri": true, "nguon": "nguyên tắc nền"},
+    "bat_buoc_trich_nguon": {"gia_tri": true, "nguon": "nguyên tắc nền"},
+    "tu_dong_loai": {"gia_tri": false, "nguon": "nguyên tắc nền"},
+    "tu_dong_gui_thu": {"gia_tri": false, "nguon": "nguyên tắc nền"},
+    "doi_quy_tac_giua_vong": {"gia_tri": false, "nguon": "nguyên tắc nền"}
+  },
+  "cau_hoi": {
+    "nop_tre": "Hồ sơ nộp trễ thì từ chối, hay có trường hợp được xét?",
+    "nop_thieu": "Hồ sơ thiếu giấy tờ thì loại ngay, hay cho bổ sung trong mấy ngày?",
+    "so_nguoi_cham": "Mỗi hồ sơ cần ít nhất mấy người chấm?",
+    "cach_gop_diem": "Gộp điểm bằng trung bình, hay thảo luận để thống nhất?",
+    "diem_san": "Có điểm sàn chung hoặc điểm sàn cho từng tiêu chí không?",
+    "lech_diem": "Giám khảo lệch nhau bao nhiêu điểm thì phải thảo luận lại?",
+    "xung_dot_loi_ich": "Ai phải khai xung đột lợi ích, và khai lúc nào?",
+    "phan_hoi": "Đội không đạt được biết gì: chỉ kết quả, điểm yếu, hay cả gợi ý sửa?",
+    "khieu_nai": "Đội có được giải trình hoặc khiếu nại không, trong bao lâu?",
+    "quyen_ai": "AI được làm tới đâu: chỉ kiểm giấy tờ, đối chiếu nội dung, hay nháp điểm?"
+  },
+  "dieu_kien": [], "tieu_chi": [], "moc": []
+}

@@ -1,0 +1,119 @@
+[
+ {
+  "ho_so_id": "A03",
+  "truong": "project_name",
+  "gia_tri": "Lingo Harbour",
+  "trich_nguyen_van": "Project name: Lingo Harbour",
+  "tep": "deck.pptx",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "total_budget",
+  "gia_tri": "HKD 60000",
+  "trich_nguyen_van": "Total budget: HK$60,000",
+  "tep": "deck.pptx",
+  "trang": 5,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "team_size",
+  "gia_tri": 6,
+  "trich_nguyen_van": "Our team of 6 people has worked together since 2025.",
+  "tep": "proposal.pdf",
+  "trang": 1,
+  "trang_thai": "khop"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "active_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "registered_users",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "accuracy",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "monthly_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "annual_revenue",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "partner_schools",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "classrooms",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "pilot_weeks",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "price_per_month",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ },
+ {
+  "ho_so_id": "A03",
+  "truong": "launch_date",
+  "gia_tri": null,
+  "trich_nguyen_van": null,
+  "tep": null,
+  "trang": null,
+  "trang_thai": "khong_thay"
+ }
+]
