@@ -1,0 +1,12 @@
+{
+  "ghi_chu": "Cách tự nhận hồ sơ. moc_nop: tên mốc trong bộ luật được dùng làm hạn nộp. gio_nop, mui_gio: giờ chốt, vì thể lệ thường chỉ ghi ngày. tieu_de: mẫu tiêu đề email thể lệ yêu cầu, nhóm “ma” là mã hồ sơ; chương trình không ghi thì máy lấy mã trong ngoặc vuông ở đầu tiêu đề. Giờ chốt và múi giờ hiện ở Mở vòng để người duyệt.",
+  "mac_dinh": {"gio_nop": "23:59", "mui_gio": "+08:00"},
+  "hk-agents": {
+    "moc_nop": "Hạn đăng ký và nộp",
+    "gio_nop": "23:59",
+    "mui_gio": "+08:00",
+    "tieu_de": "^\\W*(?P<ma>[A-Za-z0-9][\\w-]{0,39})\\W+AI Agents? Challenge",
+    "mau": "[Application Number] - AI Agent Challenge Proposal Submission",
+    "nguon": "Handbook, phần 5(1)"
+  }
+}

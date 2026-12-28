@@ -22,7 +22,7 @@ MAU = [(k, re.compile(m, re.I)) for k, m in [
     ("active_users", SO + r"\s+active\s+users"),
     ("registered_users", SO + r"\s+registered\s+users"),
     ("accuracy", r"(?P<so>\d+(?:\.\d+)?)%\s+accuracy|accuracy\s+(?:rose to|is|was|of|reached|:)\s*(?P<so2>\d+(?:\.\d+)?)%|(?:reached|had)\s+(?P<so3>\d+(?:\.\d+)?)%\s+accuracy"),
-    ("team_size", r"team of\s+" + SO),
+    ("so_thanh_vien", r"team of\s+" + SO),
     ("monthly_revenue", r"monthly revenue (?:was|is|of|:)\s*" + TIEN),
     ("monthly_revenue", TIEN + r"\s+monthly revenue"),
     ("annual_revenue", r"annual revenue (?:was|is|of|would be|:)\s*" + TIEN),
@@ -60,6 +60,31 @@ def ra_so(s):
 def ngay(cau):
     return ([f"{m[2]}-{THANG[m[1].lower()]:02d}" for m in NGAY.finditer(cau)]
             + [f"{m[2]}-{int(m[1]):02d}" for m in NGAY_SO.finditer(cau) if 1 <= int(m[1]) <= 12])
+
+
+_TE = {"VND": r"đồng|VN[DĐ]|₫", "HKD": r"HK\$|HKD", "USD": r"US\$|USD"}
+_DON_VI = r"(?:(?P<he>" + _HANG + r")\s+)?(?:" + "|".join(f"(?P<{t}>{m})" for t, m in _TE.items()) + r")(?:\s+(?P<he2>" + _HANG + r"))?"
+DON_VI_O = re.compile(r"(?:^|\()\s*" + _DON_VI + r"\s*(?:\)|$)", re.I)  # ô tiêu đề: "Đồng", "Thành tiền (triệu đồng)"
+DON_VI_CAU = re.compile(r"(?:đơn vị(?: tính)?|\bunit)\s*:?\s*" + _DON_VI + r"(?!\s*[\w'’/])", re.I)  # câu ngay trên bảng: "Đơn vị tính: triệu đồng"
+
+
+def dau_bang(dong, d):
+    """Hàng tiêu đề của bảng chứa dòng d, và câu ngay trên bảng. Dòng không thuộc bảng thì trả ('', '')."""
+    if not d.get("bang"):
+        return "", ""
+    noi = lambda x: (x["tep"], x["vi_tri"])  # noqa: E731
+    i = next(i for i, x in enumerate(dong) if noi(x) == noi(d) and x.get("bang") == d["bang"])
+    tren = dong[i - 1] if i and noi(dong[i - 1]) == noi(d) and not dong[i - 1].get("bang") else {"chu": ""}
+    return dong[i]["chu"], tren["chu"]
+
+
+def don_vi_bang(dong, d):
+    """('VND', 1000000) nếu bảng ghi rõ đơn vị tiền ở tiêu đề hoặc ngay trên bảng. Không ghi, hoặc ghi hai đơn vị khác nhau, thì None."""
+    tieu_de, tren = dau_bang(dong, d)
+    thay = [DON_VI_O.search(o) for o in tieu_de.split(" | ")]
+    thay = [m for m in thay if m] or [m for m in [DON_VI_CAU.search(tren)] if m]
+    ra = {(next(t for t in _TE if m[t]), int(HANG.get((m["he"] or m["he2"] or "").lower(), 1))) for m in thay}
+    return ra.pop() if len(ra) == 1 else None
 
 
 def gon(s):
@@ -100,13 +125,9 @@ def trich(dong):
                 so.append(_muc(d, ten, gt, moc[0] if len(moc) == 1 else None))
         if moc and re.search(r"\blaunch", d["chu"], re.I):
             so.append({**_muc(d, "launch_date", moc[0]), "loai": "kế hoạch"})
-    nhom = {}
     for d in dong:
         if "(Team)" in d["vi_tri"] and d["chu"] != "Team" and d["co"] is None:
-            nhom.setdefault((d["tep"], d["vi_tri"]), []).append(d["chu"])
-    for (tep, vt), ds in nhom.items():
-        so.append({"chi_tieu": "team_size", "gia_tri": len(ds), "thoi_diem": None, "loai": "thực tế",
-                   "tep": tep, "vi_tri": vt, "trich": "\n".join(ds), "cach_doc": "đếm dòng"})
+            so.append({**_muc(d, "danh_sach_thanh_vien", re.split(r"\s*[,(:|–]|\s-\s", d["chu"])[0].strip()), "loai": "thực tế"})
     return so
 
 
@@ -131,10 +152,12 @@ def xac_minh(so, dong):
 
 def _co_gia_tri(m, chu):
     gt = m.get("gia_tri")
-    if m.get("cach_doc") == "đếm dòng":
-        return gt == len(chu.split("\n"))
+    if isinstance(gt, str) and re.fullmatch(r"[A-Z]{3} \d+(\.\d+)?", gt):
+        gt = ra_so(gt[4:])
     if isinstance(gt, str) and re.fullmatch(r"20\d\d-\d\d", gt):
         return gt in ngay(chu)
     so_co = [ra_so(x[0]) for x in re.finditer(SO, chu, re.I)] + so_viet_chu(chu)
+    if isinstance(gt, str) and ra_so(gt) is None:
+        return bool(gon(gt)) and gon(gt).casefold() in gon(chu).casefold()
     gt = ra_so(gt) if isinstance(gt, str) else gt
     return gt is not None and gt in so_co

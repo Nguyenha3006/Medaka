@@ -35,7 +35,8 @@ def _noi_long(cha, con):
 
 def gop(cac_tang):
     """Gộp từ tầng nền tới tầng khách hàng. Tầng con chỉ được siết, không được nới."""
-    kq = {"cai_dat": {}, "dieu_kien": {}, "tieu_chi": [], "moc": [], "cau_hoi": {}, "khoa": set()}
+    kq = {"cai_dat": {}, "dieu_kien": {}, "tieu_chi": [], "moc": [], "cau_hoi": {}, "khoa": set(),
+          "phan_bat_buoc": {}, "slide_khac": [], "nhan_video": []}
     for tang in cac_tang:
         for khoa, muc in tang.get("cai_dat", {}).items():
             if khoa in kq["khoa"]:
@@ -50,6 +51,13 @@ def gop(cac_tang):
             if cha and _noi_long(cha, qt):
                 raise LoiKhuon(f"{tang['id']}: '{qt['id']}' nới lỏng hoặc đổi nghĩa quy tắc ở {cha['nguon']}")
             kq["dieu_kien"][qt["id"]] = {**qt, "tang": tang["id"]}
+        for p in tang.get("phan_bat_buoc", []):
+            if not p.get("nguon"):
+                raise LoiKhuon(f"{tang['id']}: phần bắt buộc '{p['id']}' thiếu nguồn")
+            cu = kq["phan_bat_buoc"].get(p["id"], {})  # tầng con thêm được phần và cách gọi, không bỏ được phần của tầng cha
+            kq["phan_bat_buoc"][p["id"]] = {**cu, **p, "cach_goi": [*cu.get("cach_goi", []), *p["cach_goi"]]}
+        for khoa in ("slide_khac", "nhan_video"):
+            kq[khoa] = [*kq[khoa], *tang.get(khoa, [])]
         if tang.get("tieu_chi"):
             tong = sum(t["diem"] for t in tang["tieu_chi"])
             if tong != 100:

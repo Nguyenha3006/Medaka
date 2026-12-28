@@ -1,0 +1,11 @@
+{
+  "ghi_chu": "Trường nào đặt cạnh tiêu chí nào trong bộ tài liệu chấm. Chỉ để giám khảo tìm cho nhanh, không phải gợi ý điểm. Tên tiêu chí và điểm tối đa lấy từ khuon/, thứ tự ở đây theo thứ tự đó. y: tóm ý Handbook, phần 4.",
+  "trang_thai": "đã được chủ dự án xác nhận",
+  "ngay_xac_nhan": "25/12/2026",
+  "hk-agents": [
+    {"y": "Ý mới trong giải pháp, tình huống dùng hoặc cách tương tác; quyền riêng tư, đạo đức và an toàn", "truong": ["technical_solution", "accuracy"]},
+    {"y": "Chức năng chạy trọn việc, ổn định; giao diện dễ dùng, xử lý lỗi", "truong": ["demo_video", "active_users", "registered_users"]},
+    {"y": "Đúng vấn đề thật, rõ người dùng, làm lại được ở nơi khác", "truong": ["pain_points", "pilot_weeks", "partner_schools", "classrooms"]},
+    {"y": "Thị trường, mô hình kinh doanh, chi phí, đội ngũ, tác động xã hội", "truong": ["expected_outcomes", "price_per_month", "monthly_revenue", "annual_revenue", "total_budget", "budget", "so_thanh_vien", "launch_date"]}
+  ]
+}

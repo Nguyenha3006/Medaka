@@ -1,0 +1,19 @@
+{
+  "ghi_chu": "Mỗi việc dùng mô hình nào. Bảy dòng ngoài là của Gemini; mỗi hãng khác có một phần riêng, dùng khi .env chọn hãng đó. moi_viec là mô hình cho mọi việc của hãng, đổi được bằng dòng ..._MODEL trong .env. Muốn riêng một việc dùng mô hình khác thì thêm dòng tên việc, như phần scnet. Sửa xong thì mở lại Medaka. Khóa để ở .env, không để ở đây.",
+  "doc_ho_so": "gemini-3.5-flash-lite",
+  "doc_anh": "gemini-3.5-flash-lite",
+  "hoi_lai": "gemini-3.5-flash-lite",
+  "viet_tom_tat": "gemini-3.5-flash-lite",
+  "viet_thu": "gemini-3.5-flash-lite",
+  "doc_bao_cao": "gemini-3.5-flash-lite",
+  "tra_loi": "gemini-3.5-flash-lite",
+  "openai": {"moi_viec": "gpt-6-luna"},
+  "anthropic": {"moi_viec": "claude-opus-5-6"},
+  "deepseek": {"moi_viec": "deepseek-flash"},
+  "qwen": {"moi_viec": "qwen3.8-flash", "doc_anh": "qwen3.7-plus"},
+  "kimi": {"moi_viec": "kimi-k3"},
+  "glm": {"moi_viec": "glm-5.3-flash"},
+  "grok": {"moi_viec": "grok-4.7"},
+  "openrouter": {"moi_viec": "google/gemini-3.5-flash-lite"},
+  "scnet": {"moi_viec": "DeepSeek-V4.1-Flash-1017", "doc_anh": "Qwen3.8-Max"}
+}

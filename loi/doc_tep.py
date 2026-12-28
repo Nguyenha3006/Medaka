@@ -14,15 +14,50 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 DIEN_THOAI = re.compile(r"(?<![\w,.])\+?\d(?:[ -]?\d){7,13}(?!\w|,\d)")
 
 
+def _cac_cau(chu):
+    return [c.strip() for c in re.split(r"(?<=[.!?])\s+", chu.replace("\n", " ")) if c.strip()]
+
+
+def _bang(trang):
+    """Bảng có kẻ ô: [(khung, [chữ từng hàng])] từ trên xuống. Khung một cột hay một hàng thì không coi là bảng."""
+    ra = []
+    for b in sorted(trang.find_tables(), key=lambda b: (b.bbox[0] - b.bbox[2]) * (b.bbox[3] - b.bbox[1])):
+        x0, tren, x1, duoi = b.bbox
+        hang = [[" ".join(o.split()) for o in h if o and o.strip()] for h in b.extract()]
+        if sum(len(h) > 1 for h in hang) > 1 and all(x1 <= k[0] or x0 >= k[2] or duoi <= k[1] or tren >= k[3] for k, _ in ra):
+            ra.append((b.bbox, [" | ".join(h) for h in hang if h]))
+    return sorted(ra, key=lambda x: (x[0][1], x[0][0]))
+
+
+def _trang_pdf(trang, chu):
+    """[(chữ, số thứ tự bảng hoặc None)] theo thứ tự trên trang; mỗi hàng của bảng là một dòng như ở PPTX.
+
+    Tách bảng mà mất hay thừa chữ nào thì dùng cách đọc liền cả trang.
+    """
+    bang, lien = _bang(trang), [(c, None) for c in _cac_cau(chu)]
+    if not bang:
+        return lien
+
+    def doan(o):
+        """Chữ ngoài bảng thuộc đoạn thứ mấy; -1 là chữ trong bảng."""
+        x, y = (o["x0"] + o["x1"]) / 2, (o["top"] + o["bottom"]) / 2
+        return -1 if any(k[0] <= x <= k[2] and k[1] <= y <= k[3] for k, _ in bang) else sum(k[1] < y for k, _ in bang)
+    ra = []
+    for i in range(len(bang) + 1):
+        ra += [(c, None) for c in _cac_cau(trang.filter(lambda o: o["object_type"] == "char" and doan(o) == i).extract_text() or "")]
+        ra += [(h, i + 1) for h in bang[i][1]] if i < len(bang) else []
+    chi_chu = lambda s: sorted(re.sub(r"[\s|]", "", s))  # noqa: E731
+    return ra if chi_chu("".join(c for c, _ in ra)) == chi_chu(chu) else lien
+
+
 def _pdf(p):
     with pdfplumber.open(p) as f:
         for i, trang in enumerate(f.pages, 1):
             chu = trang.extract_text() or ""
             if not chu.strip():
                 yield f"trang {i}", "", "khong_doc_duoc"
-            for cau in re.split(r"(?<=[.!?])\s+", chu.replace("\n", " ")):
-                if cau.strip():
-                    yield f"trang {i}", cau.strip(), None
+            for cau, bang in _trang_pdf(trang, chu):
+                yield f"trang {i}", cau, None, bang
             if chu.strip() and trang.images:
                 yield f"trang {i}", "", "anh_chua_doc"
 
@@ -83,7 +118,8 @@ def doc_tep(p):
     p = Path(p)
     if p.suffix.lower() not in DOC:
         raise ValueError(f"chưa đọc được định dạng {p.suffix}")
-    return [{"tep": p.name, "vi_tri": v, "chu": c, "co": co} for v, c, co in DOC[p.suffix.lower()](p)]
+    # "bang": hàng này thuộc bảng thứ mấy của trang PDF. Chỉ hàng của bảng mới có.
+    return [{"tep": p.name, "vi_tri": v, "chu": c, "co": co, **({"bang": b[0]} if b and b[0] else {})} for v, c, co, *b in DOC[p.suffix.lower()](p)]
 
 
 def cho_ai(dong):

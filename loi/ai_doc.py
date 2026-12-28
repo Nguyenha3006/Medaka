@@ -13,10 +13,11 @@ from pathlib import Path
 import requests
 
 from doc_tep import DIEN_THOAI, EMAIL, doc_tep
-from so import KE_HOACH, SO, _co_gia_tri, gon, ngay, ra_so, so_viet_chu
+from so import HANG, KE_HOACH, SO, _co_gia_tri, dau_bang, don_vi_bang, gon, ngay, ra_so, so_viet_chu
 
 ENV = Path(__file__).parents[1] / ".env"
 CAU_HINH = Path(__file__).with_name("truong.json")
+MO_HINH_MAC_DINH = "gemini-3.5-flash-lite"
 KHOP, CAN_XEM, KHONG_THAY = "khop", "can_nguoi_xem", "khong_thay"
 TIEN_TE = {"HKD": r"HK\$|\bHKD\b|Hong Kong dollars?", "VND": r"\bVN[DĐ]\b|₫|đồng\b|\d\s?đ\b", "USD": r"US\$|\bUSD\b|(?<![A-Za-z])\$"}
 
@@ -94,7 +95,7 @@ def _han_muc(r):
 
 def goi_gemini(loi_dan, noi_dung, khuon, mo_hinh=None):
     env = doc_env()
-    khoa, ten = env.get("GEMINI_API_KEY"), mo_hinh or env.get("MEDAKA_MO_HINH") or "gemini-3.5-flash-lite"
+    khoa, ten = env.get("GEMINI_API_KEY"), mo_hinh or env.get("MEDAKA_MO_HINH") or MO_HINH_MAC_DINH
     if not khoa:
         raise LoiAI("chưa có GEMINI_API_KEY trong medaka/.env")
     than = {"systemInstruction": {"parts": [{"text": loi_dan}]}, "contents": [{"role": "user", "parts": [{"text": noi_dung}]}],
@@ -151,6 +152,24 @@ def _co_trong_cau(gt, kieu, cau):
     return _co_gia_tri({"gia_tri": gt}, cau)
 
 
+def _tien_trong_bang(gt, cau, dong, t):
+    """Hàng của bảng không ghi loại tiền thì lấy đơn vị ở đầu bảng. Trả số tiền đủ đơn vị, hoặc None nếu không chắc.
+
+    AI chép "480" ở bảng "triệu đồng" thành 480 đồng: mã nhân theo đơn vị mà chính tài liệu ghi.
+    """
+    hang = [d for d in dong if d.get("bang") and d["tep"] == t["tep"] and re.search(r"\d+", d["vi_tri"])[0] == str(t["trang"]) and gon(cau) in gon(d["chu"])]
+    dv = don_vi_bang(dong, hang[0]) if len(hang) == 1 else None
+    te, so = gt.split(" ", 1)
+    if not dv or dv[0] != te or any(re.search(m, cau, re.I) for m in TIEN_TE.values()):
+        return None
+    so, co = ra_so(so), [x[0] for x in re.finditer(SO, cau, re.I)]
+    # Ô đã tự ghi "480 triệu" thì không nhân thêm.
+    du = [ra_so(x) for x in co if any(x.lower().endswith(h) for h in HANG)]
+    tron = [ra_so(x) for x in co if ra_so(x) is not None and ra_so(x) not in du]
+    dung = so if so in du or so in [round(x * dv[1], 6) for x in tron] else round(so * dv[1], 6) if so in tron else None
+    return None if dung is None else f"{te} {int(dung) if dung == int(dung) else dung}"
+
+
 def _nguyen_van(cau, trang):
     """Đúng từng chữ, không cắt giữa từ hay giữa số: '50 users' không khớp '150 users'."""
     return bool(re.search(r"(?<![\w.,])" + re.escape(gon(cau)) + r"(?!\w)", gon(trang)))
@@ -185,12 +204,19 @@ def trich_truong(ho_so_id, dong, goi=goi_gemini, truong=None):
                 tho, cau = tho.replace(nhan, goc), cau.replace(nhan, goc)
             t, k = trang.get(m.get("trang_id")), kieu[m["truong"]]
             gt = _chuan(tho, k)
-            dung = bool(t and gon(cau) and _nguyen_van(cau, t["chu"]) and gt is not None and _co_trong_cau(gt, k, cau)
+            that = bool(t and gon(cau) and _nguyen_van(cau, t["chu"]))
+            tu_bang = _tien_trong_bang(gt, cau, dong, t) if that and k == "tien" and gt is not None else None
+            gt = tu_bang or gt
+            dung = bool(that and gt is not None and (tu_bang or _co_trong_cau(gt, k, cau))
                         and re.search(can_co[m["truong"]], cau, re.I))
             muc = {"ho_so_id": ho_so_id, "truong": m["truong"], "gia_tri": tho if gt is None else gt, "trich_nguyen_van": cau,
                    "tep": t and t["tep"], "trang": t and t["trang"], "trang_thai": KHOP if dung else CAN_XEM}
             if muc not in kq:
                 kq.append(muc)
+    dem_tu = {t["ten"]: t["dem_tu"] for t in truong if t.get("dem_tu")}
+    co_ds = {(m["truong"], m["tep"], m["trang"]) for m in kq}
+    kq = [m for m in kq if not (m["trang_thai"] == CAN_XEM and (dem_tu.get(m["truong"]), m["tep"], m["trang"]) in co_ds
+                                and not _co_trong_cau(m["gia_tri"], kieu[m["truong"]], m["trich_nguyen_van"]))]
     co = {m["truong"] for m in kq}
     return kq + [{"ho_so_id": ho_so_id, "truong": t, "gia_tri": None, "trich_nguyen_van": None, "tep": None, "trang": None,
                   "trang_thai": KHONG_THAY} for t in kieu if t not in co]
@@ -204,15 +230,16 @@ def cho_so(ket_qua, dong, truong=None):
         if m["trang_thai"] == KHONG_THAY or c.get("so_sanh") is False or not m["tep"]:
             continue
         cung = [d for d in dong if d["co"] is None and d["tep"] == m["tep"] and re.search(r"\d+", d["vi_tri"])[0] == str(m["trang"])]
-        cau = next((d["chu"] for d in cung if gon(m["trich_nguyen_van"]) in gon(d["chu"])), m["trich_nguyen_van"])
-        gt, moc = m["gia_tri"], sorted(set(ngay(cau)))
+        d = next((d for d in cung if gon(m["trich_nguyen_van"]) in gon(d["chu"])), {"chu": m["trich_nguyen_van"]})
+        cau = d["chu"]
+        # Hàng của bảng không ghi thời điểm thì lấy ở tiêu đề bảng, ví dụ "Chỉ số, tháng 11/2026".
+        gt, moc = m["gia_tri"], sorted(set(ngay(cau) or ngay(dau_bang(dong, d)[0])))
         hkd = re.fullmatch(r"HKD (.+)", str(gt))
-        khong_chac = m["trang_thai"] == CAN_XEM or (c["kieu"] == "tien" and not hkd)
         ra.append({"chi_tieu": m["truong"], "gia_tri": ra_so(hkd[1]) if hkd else gt,
                    "thoi_diem": moc[0] if len(moc) == 1 and c["kieu"] != "thang" else None,
                    "loai": c.get("loai") or ("kế hoạch" if KE_HOACH.search(cau) else "thực tế"),
                    "tep": m["tep"], "vi_tri": cung[0]["vi_tri"], "trich": cau, "cach_doc": "AI",
-                   **({"chua_chac": True} if khong_chac else {})})
+                   **({"chua_chac": True} if m["trang_thai"] == CAN_XEM else {})})
     return ra
 
 

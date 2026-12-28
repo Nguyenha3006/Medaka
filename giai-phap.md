@@ -80,11 +80,12 @@ Medaka hỏi chứ không buộc tội, vì hai số lệch nhau có thể chỉ
 
 | Làm trong demo | Để trong lộ trình |
 |---|---|
-| Đọc PDF, PPTX, XLSX, kể cả trang toàn ảnh | Video |
-| Kiểm tra đủ và đúng điều kiện | Nhận hồ sơ từ nhiều kênh |
+| Nhận từ màn hình, n8n, email và tệp nén; đọc PDF, slide, Word, Excel, CSV, ảnh | Xem video, nối thẳng vào hộp thư |
+| Kiểm tra đủ và đúng điều kiện, tìm người có thể liên quan tới đội | |
 | Tìm mâu thuẫn trong một tệp và giữa hồ sơ với slide, tính lại con số | Chỉ ra giám khảo nghiêm hay dễ bằng Rasch |
 | Soát bảng điểm, gộp điểm, chỉ ra chỗ giám khảo lệch nhau | Đọc thể lệ rồi đề xuất bộ luật |
-| Phản hồi theo ba câu hỏi | Thông báo, giải ngân, theo dõi cột mốc |
+| Soạn thư và danh sách việc, theo dõi cột mốc, giải ngân, báo cáo kỳ | Tự gửi thư, tự chuyển tiền: cố ý không làm |
+| So các hồ sơ cạnh nhau, báo cáo vòng; giao diện tiếng Việt, tiếng Anh và tiếng Trung phồn thể (Hong Kong) | |
 
 ## 8. Đo hiệu quả
 
@@ -103,14 +104,15 @@ Dữ liệu giả lập chỉ chứng minh cách làm chạy được. Muốn kh
 
 | Yêu cầu của đề | Bản demo | Lộ trình |
 |---|:-:|:-:|
-| Gom hồ sơ và tệp từ nhiều kênh | một phần | ✓ |
+| Gom hồ sơ và tệp từ nhiều kênh | ✓ màn hình, n8n, email, zip | nối thẳng hộp thư |
 | Kiểm tra mục bắt buộc, định dạng, điều kiện | ✓ | |
-| Xung đột lợi ích | | ✓ |
-| Tìm dữ liệu thiếu, trùng, sai, bất thường | một phần | ✓ |
-| Tóm tắt chuẩn hóa, bản 1 trang, bộ tài liệu chấm | một phần | ✓ |
-| Tổng hợp nhận xét và điểm, chỉ ra lệch điểm | | ✓ |
-| Thông báo và danh sách theo dõi | nháp phản hồi | ✓ |
-| Theo dõi tiến độ, giải ngân, cột mốc | | ✓ |
+| Xung đột lợi ích | ✓ | |
+| Tìm dữ liệu thiếu, trùng, sai, bất thường | ✓ | nội dung chứng từ |
+| Tóm tắt chuẩn hóa, bản 1 trang, bộ tài liệu chấm, so các hồ sơ | ✓ | |
+| Tổng hợp nhận xét và điểm, chỉ ra lệch điểm | ✓ | hiệu chỉnh giám khảo nghiêm, dễ |
+| Thông báo và danh sách theo dõi | ✓ nháp, người duyệt và gửi | |
+| Theo dõi tiến độ, giải ngân, cột mốc | ✓ | |
+| Báo cáo quản lý | ✓ báo cáo vòng, báo cáo dự án | |
 | Đối chiếu chéo nhiều nguồn | **✓ điểm nhấn** | |
 
 ## 10. Điều chưa biết

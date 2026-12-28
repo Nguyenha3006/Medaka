@@ -8,6 +8,11 @@ from kiem import soat
 from so import trich
 
 MAU = Path(__file__).parents[1] / "mau"
+TEN_MOI = {"team_size": "so_thanh_vien"}  # đáp án cũ giữ nguyên tên cũ
+
+
+def dap_an_loi(p=MAU / "dap-an.json"):
+    return {(x["ho_so"], x["loai"], TEN_MOI.get(x["chi_tieu"], x["chi_tieu"])) for x in json.loads(p.read_text(encoding="utf-8"))["loi"]}
 
 
 def nap_mau():
@@ -16,10 +21,10 @@ def nap_mau():
 
 
 def do():
-    dap = {(x["ho_so"], x["loai"], x["chi_tieu"]) for x in json.loads((MAU / "dap-an.json").read_text(encoding="utf-8"))["loi"]}
+    dap = dap_an_loi()
     ra = {(ma, p["loai"], p["chi_tieu"]) for ma, h in soat(nap_mau()).items() for p in h["phat_hien"]}
     cau = json.loads((MAU / "cau-la.json").read_text(encoding="utf-8"))
-    dung = [c for c in cau if any((m["chi_tieu"], m["gia_tri"]) == (c["chi_tieu"], c["gia_tri"])
+    dung = [c for c in cau if any((m["chi_tieu"], m["gia_tri"]) == (TEN_MOI.get(c["chi_tieu"], c["chi_tieu"]), c["gia_tri"])
             for m in trich([{"tep": "x", "vi_tri": "y", "chu": c["cau"], "co": None}]))]
     return dap, ra, cau, dung
 

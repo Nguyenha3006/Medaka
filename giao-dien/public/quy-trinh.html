@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Medaka, quy trình</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJuIiB4MT0iOCIgeTE9IjQiIHgyPSI0MCIgeTI9IjQ0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN2Q2NGM0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2QyZTZiIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImMiPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjIzLjUiLz48L2NsaXBQYXRoPjwvZGVmcz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIyMy41IiBmaWxsPSJ1cmwoI24pIi8+PHBhdGggY2xpcC1wYXRoPSJ1cmwoI2MpIiBkPSJNMCAzOEMxMCAzMyAyMCAzOSAyOSAzNS41QzM4IDMyIDQzIDM2IDQ4IDMzVjQ4SDBaIiBmaWxsPSIjYTk5NmVhIiBvcGFjaXR5PSIuNTUiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgMjQgMjMpIHRyYW5zbGF0ZSgyNC42IDIzLjYpIHNjYWxlKDEuMjQpIHRyYW5zbGF0ZSgtMjMuMiAtMjMuMikiPjxwYXRoIGQ9Ik0xNi41IDIzLjJDMTIuMiAxOC44IDggMTYuNiA2LjYgMTguOEM1LjYgMjAuNiA4IDIyLjQgOSAyMy4yQzggMjQgNS42IDI1LjggNi42IDI3LjZDOCAyOS44IDEyLjIgMjcuNiAxNi41IDIzLjJaIiBmaWxsPSIjY2ZjMGZiIi8+PHBhdGggZD0iTTIwLjYgMTcuOEMyMS42IDEzIDI2LjYgMTIuNCAyOC42IDE3WiIgZmlsbD0iI2NmYzBmYiIvPjxwYXRoIGQ9Ik0xNSAyMy4yQzE2LjYgMTcuNCAyMy4yIDE1LjQgMzAuMiAxNi44QzM1LjIgMTcuOCAzOC42IDIwLjQgMzguNiAyMy4yQzM4LjYgMjYgMzUuMiAyOC42IDMwLjIgMjkuNkMyMy4yIDMxIDE2LjYgMjkgMTUgMjMuMloiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iMzAiIGN5PSIyNi4yIiByeD0iMi41IiByeT0iMS40IiBmaWxsPSIjZjVhNmJjIi8+PGNpcmNsZSBjeD0iMzIuNCIgY3k9IjIxLjkiIHI9IjIuOSIgZmlsbD0iIzIzMTg0MiIvPjxjaXJjbGUgY3g9IjMzLjQiIGN5PSIyMC44IiByPSIxIiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPg==">
+<link rel="stylesheet" href="/chung.css">
+</head>
+<body>
+<header class="dau">
+  <b>Medaka</b><nav><a href="/mo-vong">Mở vòng</a><a href="/man-hinh-cu">Người xem lỗi</a><a href="/quy-trinh" aria-current="page">Quy trình</a></nav><span class="thu-nghiem">Bản thử, dữ liệu giả lập</span>
+  <label for="nguoi">Tên bạn <input id="nguoi" type="text" maxlength="120" autocomplete="off" placeholder="Điền tên để ghi sổ"></label>
+</header>
+<main id="chinh"></main>
+<script src="/chung.js"></script>
+<script>
+"use strict";
+const chinh = $("chinh");
+let MA = null, LUOT = 0;   // hồ sơ đang mở (null là danh sách), và số thứ tự của lần vẽ mới nhất
+
+/* Mỗi phần tự lấy dữ liệu của mình rồi vẽ lại sau khi ghi. Phần trả về null thì chưa tới lượt.
+   Nút và đường dẫn trong một phần luôn dùng mã của chính hồ sơ được vẽ (h.ho_so), không dùng MA: người dùng có thể đã chuyển sang hồ sơ khác. */
+const PHAN = [veBo, vePhanCong, veDiem, veHoiDong, veThu, veViec, veTheoDoi];
+const nutCua = h => taoNutGhi(() => MA ? moHoSo(MA) : veDanhSach(), h.ho_so, () => MA);
+
+/* Có người vừa ghi khác đi trong lúc người này đang viết dở: khóa nút ghi của phần đó tới khi bấm "Đã đọc", dù trang được tải lại vì một nút khác. */
+const khoaVi = (h, khoa, chu) => { const k = khoaDoc(h.ho_so, khoa); if (!CHO_DOC.has(k)) CHO_DOC.set(k, chu); };
+
+/* Nhiều phần cần cùng một dữ liệu thì chỉ gọi một lần cho mỗi lần vẽ. */
+const motLan = duong => h => { if (!h.nho.has(duong)) h.nho.set(duong, goi(`/api/${duong}/` + encodeURIComponent(h.ho_so))); return h.nho.get(duong); };
+const layTB = motLan("thong-bao"), layBo = motLan("bo"), layPC = motLan("phan-cong"), layDiem = motLan("diem");
+
+/* AI đã viết gì và phần kiểm đã bỏ câu nào. */
+const veAI = (n, viec) => n && E("div", {}, E("p", {lop: "ghi-chu", style: "margin:0"}, `${n.mo_hinh} ${viec} lúc ${luc(n.luc)}. Đọc lại trước khi duyệt.`),
+  n.bo.length > 0 && E("details", {}, E("summary", {}, `${n.bo.length} câu AI viết không qua phần kiểm`), E("ul", {}, ...n.bo.map(x => E("li", {}, x.chu, E("p", {lop: "ghi-chu", style: "margin:0"}, x.ly_do))))));
+
+/* --- Nhánh 4: bộ tài liệu cho giám khảo --- */
+const TT_BO = {cho_duyet: "Chờ duyệt", can_duyet_lai: "Đã đổi, cần duyệt lại", da_duyet: "Đã duyệt"};
+async function veBo(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  if (h.trang_thai !== "dat") return null;
+  const b = await layBo(h), xong = b.trang_thai === "da_duyet";
+  const goc = `/${xong ? "giam-khao" : "ban-nhap"}/${encodeURIComponent(ma)}/`, khung = E("iframe", {lop: "xem-ban", title: "Bản xem trước", src: goc + "ban_1_trang"});
+  const nut = [["ban_1_trang", "Bản giới thiệu 1 trang"], ["bo_tai_lieu", "Bộ tài liệu chấm"]].map(([k, ten], i) => E("button", {type: "button", "aria-pressed": String(!i), onclick: e => { khung.src = goc + k; nut.forEach(n => n.setAttribute("aria-pressed", String(n === e.currentTarget))); }}, ten));
+  return phan("Bộ tài liệu cho giám khảo", nhan(b.trang_thai, TT_BO[b.trang_thai]),
+    E("p", {}, xong ? `${b.duyet.nguoi} duyệt lúc ${luc(b.duyet.luc)}. Giám khảo nhận đúng bản dưới đây.` : b.duyet ? `${b.duyet.nguoi} đã duyệt lúc ${luc(b.duyet.luc)}, nhưng nội dung đã đổi sau đó.` : "Chưa duyệt thì chưa chuyển cho giám khảo."),
+    E("div", {lop: "nut-3", style: "margin:0"}, ...nut), khung, !xong && veAI(b.tom_tat, `viết tóm tắt ${b.tom_tat?.so_cau} câu`),
+    !xong && nutGhi(b.tom_tat ? "AI viết lại tóm tắt" : "AI viết tóm tắt", () => goi("/api/ai/tom-tat", {ho_so: ma, nguoi: tenNguoi()}), ""),
+    !xong && nutGhi("Duyệt cả hai bản", () => goi("/api/duyet-bo", {ho_so: ma, phien_ban: b.phien_ban, bam: b.bam, nguoi: tenNguoi()})));
+}
+
+/* --- Phân công giám khảo: máy nhắc chỗ có thể liên quan, người chọn --- */
+const LY_DO_GIAO = new Map();   // lý do đang viết dở, theo hồ sơ và giám khảo
+const TT_PC = {cho_phan_cong: "Chờ phân công", can_giao_lai: "Cần phân công lại", da_phan_cong: "Đã phân công"};
+async function vePhanCong(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  if (h.trang_thai !== "dat" || (await layBo(h)).trang_thai !== "da_duyet") return null;
+  const p = await layPC(h), xong = p.trang_thai === "da_phan_cong";
+  if (!p.giam_khao.length) return phan("Phân công giám khảo", nhan("cho_phan_cong", TT_PC.cho_phan_cong), E("p", {}, "Chưa có danh sách giám khảo. ", E("a", {href: "/mo-vong"}, "Mở màn hình Mở vòng để thêm"), "."));
+  const dong = p.giam_khao.map(g => {
+    const daKhai = g.lien_quan.some(x => x.khai), chon = E("input", {type: "checkbox", checked: g.chon && !daKhai, disabled: daKhai, "aria-label": "Giao cho " + g.ten}), nho = ma + "|" + g.khoa,
+      lyDo = daKhai ? E("p", {lop: "ghi-chu", style: "margin:0"}, "Đã tự khai có quan hệ với đội này nên không giao được.") : g.lien_quan.length > 0 && E("input", {type: "text", maxlength: 1000, value: LY_DO_GIAO.get(nho) ?? g.ly_do ?? "", oninput: e => LY_DO_GIAO.set(nho, e.target.value), "aria-label": "Lý do vẫn giao cho " + g.ten, placeholder: "Vẫn giao thì ghi lý do"});
+    return {g, chon, lyDo, hang: E("tr", {}, E("td", {}, E("label", {lop: "chon"}, chon, E("b", {}, g.ten)), E("div", {lop: "ghi-chu", style: "margin:0"}, g.don_vi)),
+      E("td", {}, g.hop.length ? g.hop.join(", ") : E("span", {lop: "ghi-chu"}, "Không thấy từ khóa chung")), E("td", {}, String(g.dang_giao.length)),
+      E("td", {}, ...(g.lien_quan.length ? [E("ul", {lop: "ds-canh"}, ...g.lien_quan.map(x => E("li", {}, x.chu, E("p", {lop: "ghi-chu", style: "margin:0"}, [x.noi, x.trich && `“${x.trich}”`].filter(Boolean).join(": "))))), lyDo] : [g.khai ? E("div", {}, "Giám khảo khai: ", E("q", {}, g.khai), E("p", {lop: "ghi-chu", style: "margin:0"}, "Máy không so được câu này với hồ sơ. Bạn tự xem.")) : "Không thấy"]), g.ten_chua_ro && E("p", {lop: "ghi-chu", style: "margin:4px 0 0"}, "Ô tên này có thêm chữ khác hoặc thiếu họ, máy có thể so sót. Bạn tự so với danh sách đội.")))};
+  });
+  const bang = E("div", {}, E("p", {}, `Chọn ít nhất ${p.toi_thieu} người. Thứ tự là gợi ý theo từ khóa chung và số hồ sơ đang giữ, không phải đánh giá giám khảo.`),
+    p.khai_bao_doi.length > 0 && E("div", {lop: "doi", style: "margin:10px 0"}, E("strong", {}, "Hồ sơ có khai báo về lợi ích:"), E("ul", {lop: "ds-canh"}, ...p.khai_bao_doi.map(x => E("li", {}, `“${x.trich}” (${x.noi})`)))),
+    E("div", {lop: "cuon-ngang"}, E("table", {lop: "bang tinh", style: "margin:0"}, E("thead", {}, E("tr", {}, ...["Giám khảo", "Từ khóa có trong hồ sơ", "Đang giữ", "Có thể liên quan tới đội"].map(x => E("th", {}, x)))), E("tbody", {}, ...dong.map(d => d.hang)))),
+    E("div", {style: "margin-top:12px"}, nutGhi(p.giao ? "Phân công lại" : "Phân công những người đã chọn", async () => { await goi("/api/phan-cong", {ho_so: ma, phien_ban: p.phien_ban, bam: p.bam, giao_da_xem: p.giao ? p.giao.id : null, nguoi: tenNguoi(), chon: Object.fromEntries(dong.filter(d => d.chon.checked).map(d => [d.g.khoa, d.lyDo ? d.lyDo.value ?? null : null]))}); LY_DO_GIAO.clear(); }, "chinh", "phan-cong")));
+  return phan("Phân công giám khảo", nhan(p.trang_thai, TT_PC[p.trang_thai]),
+    p.giao && E("p", {}, `${p.giao.nguoi} giao lúc ${luc(p.giao.luc)}: ${p.giao.ds.map(g => g.ten + (g.ly_do ? ` (có thể liên quan, vẫn giao vì: ${g.ly_do})` : "")).join(", ")}.`),
+    p.doi.length > 0 && E("div", {lop: "canh", style: "margin:0"}, E("strong", {}, "Cần xem lại vì:"), E("ul", {}, ...p.doi.map(x => E("li", {}, x)))), xong ? E("details", {open: CHO_DOC.has(khoaDoc(ma, "phan-cong"))}, E("summary", {}, "Xem gợi ý hoặc phân công lại"), bang) : bang);
+}
+
+/* --- Nhánh 5: gộp điểm --- */
+const TT_DIEM = {giao_doi: "Phân công đã đổi", da_gop: "Đã gộp", can_ban: "Cần hội đồng bàn", bang_co_loi: "Bảng điểm có lỗi", cham_ban_cu: "Chấm trên bộ tài liệu cũ"};
+const so2 = x => x.toLocaleString("vi-VN", {maximumFractionDigits: 2});
+async function veDiem(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  if (h.trang_thai !== "dat") return null;
+  const [b, d] = await Promise.all([layBo(h), layDiem(h)]), giao = b.trang_thai === "da_duyet" && (await layPC(h)).trang_thai === "da_phan_cong";
+  if (!giao && !d) return null;
+  const tep = E("input", {type: "file", accept: ".xlsx", id: "tep-diem"}), thu = E("input", {type: "checkbox", checked: true});
+  const nap = giao && E(d ? "details" : "div", {}, d && E("summary", {}, "Nạp lại bảng điểm"),
+    E("div", {lop: "hang", style: "margin:10px 0"}, E("label", {for: "tep-diem"}, "Bảng điểm Excel"), tep, E("label", {lop: "chon"}, thu, " Đây là dữ liệu thử")),
+    E("p", {lop: "ghi-chu"}, "Bảng phải có trang Điểm và trang Tổng hợp. ", E("a", {href: "/mau-bang-cham/" + encodeURIComponent(ma) + ".xlsx"}, "Tải bảng chấm trống của hồ sơ này"), "."),
+    nutGhi("Nạp và soát bảng", async () => { if (!tep.files[0]) throw new Error("Chọn tệp Excel trước."); await goi("/api/nap-bang", {ten: tep.files[0].name, b64: await docB64(tep.files[0]), nguoi: tenNguoi(), du_lieu_thu: thu.checked}); }),
+    E("div", {style: "margin-top:10px"}, nutGhi("Dùng điểm giả lập có sẵn", () => goi("/api/nap-diem-thu", {ho_so: ma, nguoi: tenNguoi()}), "")));
+  if (!d) return phan("Điểm giám khảo", nhan("", "Chờ điểm"), nap);
+  const k = d.ket_qua, ch = d.cau_hinh;
+  return phan("Điểm giám khảo", nhan(d.trang_thai, TT_DIEM[d.trang_thai]), d.du_lieu_thu && E("p", {}, E("span", {lop: "thu-nghiem"}, "Điểm giả lập, dữ liệu thử")),
+    E("p", {}, `${d.nguoi} nạp ${d.tep} lúc ${luc(d.luc)}.`),
+    d.loi.length > 0 && E("div", {lop: "canh", style: "margin:0"}, E("strong", {}, "Bảng có lỗi nên chưa gộp điểm. Sửa ở tệp Excel rồi nạp lại:"), E("ul", {}, ...d.loi.map(x => E("li", {}, `${x.noi}: ${x.noi_dung}`)))),
+    k && E("p", {lop: "diem-lon"}, E("b", {}, so2(k.tong)), ` trên ${k.tieu_chi.reduce((a, t) => a + t.toi_da, 0)}. Trung bình của ${k.so_giam_khao} giám khảo, từ ${so2(k.tong_thap)} đến ${so2(k.tong_cao)}.`, k.can_ban_tong ? ` Tổng lệch ${so2(k.chenh_tong)} điểm, quá mức ${ch.lech_tong}.` : ""),
+    k && k.co_quan_he > 0 && E("p", {}, `${k.co_quan_he} giám khảo có quan hệ với đội, không tính điểm.`),
+    k && E("table", {lop: "bang tinh", style: "margin:0"}, E("thead", {}, E("tr", {}, E("th", {}, "Tiêu chí"), ...["Tối đa", "Trung bình", "Thấp nhất", "Cao nhất", "Chênh"].map(x => E("th", {lop: "so"}, x)))),
+      E("tbody", {}, ...k.tieu_chi.map(t => E("tr", {}, E("td", {}, E("b", {}, t.ten), " ", t.can_ban && nhan("can_ban", "Cần bàn"),
+        E("details", {}, E("summary", {}, `${t.nhan_xet.length} nhận xét` + (t.can_ban ? " và bằng chứng liên quan" : "")), E("ul", {}, ...t.nhan_xet.map(x => E("li", {}, x))),
+          t.can_ban && E("ul", {}, ...t.bang_chung?.map(x => E("li", {}, E("b", {}, x.ten), `: “${x.trich}” (${x.noi})`)) ?? []))),
+        ...[t.toi_da, t.trung_binh, t.thap, t.cao, t.chenh].map(x => E("td", {lop: "so"}, so2(x))))))),
+    k && E("p", {lop: "ghi-chu"}, `Cần bàn khi một tiêu chí lệch quá ${ch.lech_tieu_chi_phan_tram}% khung điểm hoặc tổng lệch quá ${ch.lech_tong} điểm. Medaka không sửa điểm và không xếp hạng.`), nap);
+}
+
+/* --- Nhánh 6: hội đồng quyết, thư nháp, việc cần làm --- */
+const KQ_HD = {duoc_chon: "Được chọn", khong_duoc_chon: "Không được chọn", khong_dat: "Không đạt điều kiện", qua_han: "Quá hạn nộp"};
+const o = (ten, the, phu) => { const id = "o" + (o.n = (o.n || 0) + 1); the.id = id; return E("div", {lop: "o", style: "margin:0"}, E("label", {for: id}, ten), the, phu && E("p", {lop: "ghi-chu"}, phu)); };
+const NHAP_HD = new Map();   // quyết định đang viết dở, theo mã hồ sơ: trang phải tải lại thì không mất chữ. nen: quyết định và căn cứ lúc bắt đầu viết
+async function veHoiDong(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  const t = await layTB(h), hd = t.hoi_dong, d = h.trang_thai === "dat" ? await layDiem(h) : null, nhap = NHAP_HD.get(ma) || {};
+  // Vừa lưu mà bị từ chối vì hồ sơ đổi, và giờ chưa quyết được nữa: vẫn phải nói rõ là chưa lưu.
+  const biTuChoi = !t.chon_duoc.length && nhap.loi && [E("p", {lop: "canh", role: "alert", style: "margin:0", "data-cho": khoaDoc(ma, "hoi-dong")}, "Quyết định vừa rồi chưa được lưu. " + nhap.loi), E("p", {lop: "ghi-chu"}, "Chữ bạn đang viết được giữ lại, và hiện lại khi quyết được.")];
+  if (!hd && !t.chon_duoc.length) return biTuChoi ? phan("Quyết định của hội đồng", nhan("", "Chưa lưu"), ...biTuChoi, E("p", {}, t.chua_quyet_duoc)) : null;
+  const chon = Object.fromEntries(t.chon_duoc.map(k => [k, E("input", {type: "radio", name: "kq-hd", value: k, checked: nhap.kq === k})])), lyDo = E("textarea", {rows: 2, maxlength: 5000}), phanHoi = E("textarea", {rows: 3, maxlength: 5000}),
+    phuTrach = E("input", {type: "text", maxlength: 120}), thu = E("input", {type: "checkbox", checked: nhap.thu ?? true});
+  lyDo.value = nhap.lyDo || ""; phanHoi.value = nhap.phanHoi || ""; phuTrach.value = nhap.phuTrach || "";
+  const nen = {quyet: hd ? hd.id : null, canCu: t.can_cu};
+  if (nhap.nen && t.chon_duoc.length) {
+    if (nhap.nen.quyet !== nen.quyet) khoaVi(h, "hoi-dong", `${hd.nguoi} vừa ghi quyết định “${KQ_HD[hd.ket_qua]}” trong lúc bạn đang viết. Xem lại rồi quyết.`);
+    else if (nhap.nen.canCu !== nen.canCu) khoaVi(h, "hoi-dong", "Điểm hoặc kết quả xem lỗi vừa đổi trong lúc bạn đang viết. Xem lại số mới rồi quyết.");
+    nhap.nen = nen;
+  }
+  const nho = loi => NHAP_HD.set(ma, {nen: NHAP_HD.get(ma)?.nen || nen, kq: Object.keys(chon).find(k => chon[k].checked), lyDo: lyDo.value, phanHoi: phanHoi.value, phuTrach: phuTrach.value, thu: thu.checked, loi});
+  const form = t.chon_duoc.length > 0 && E(hd?.con_dung ? "details" : "div", {open: Boolean(hd?.con_dung && (nhap.kq || nhap.lyDo || nhap.phanHoi)), onchange: () => nho(), oninput: () => nho()}, hd?.con_dung && E("summary", {}, "Ghi quyết định khác"), E("div", {lop: "form-hd"},
+    E("fieldset", {style: "margin:0"}, E("legend", {}, "Kết quả"), ...Object.entries(chon).map(([k, r]) => E("label", {lop: "chon"}, r, " " + KQ_HD[k]))),
+    o("Lý do, chỉ lưu nội bộ (bắt buộc)", lyDo), o("Phản hồi gửi đội", phanHoi, "Phần này vào thư. Không ghi điểm, tên giám khảo hay chuyện đội khác. Bắt buộc khi đội không được chọn."),
+    o("Người phụ trách việc tiếp theo (bắt buộc)", phuTrach), E("label", {lop: "chon"}, thu, " Đây là quyết định giả lập, dữ liệu thử"),
+    nutGhi("Lưu quyết định", async () => { const kq = Object.keys(chon).find(k => chon[k].checked); if (!kq) throw new Error("Chọn kết quả.");
+      // Gửi kèm đúng điểm và quyết định đang hiện trên trang: có người vừa đổi thì máy chủ từ chối, trang tải lại và giữ chữ đang viết.
+      try { await goi("/api/hoi-dong", {ho_so: ma, phien_ban: t.phien_ban, nguoi: tenNguoi(), ket_qua: kq, ly_do: lyDo.value, phan_hoi: phanHoi.value, nguoi_phu_trach: phuTrach.value, du_lieu_thu: thu.checked, can_cu_da_xem: d ? d.id : t.can_cu, quyet_da_xem: hd ? hd.id : null}); NHAP_HD.delete(ma); }
+      catch (e) { if (e.daDoi) nho(e.message); throw e; } }, "chinh", "hoi-dong")));
+  return phan(["khong_dat", "qua_han", "khong_dat_hoac_qua_han"].includes(h.trang_thai) ? "Người quyết xác nhận" : "Quyết định của hội đồng", nhan(hd?.con_dung ? hd.ket_qua : "", !hd ? "Chờ quyết định" : hd.con_dung ? KQ_HD[hd.ket_qua] : "Có thay đổi, cần xem lại"),
+    hd?.du_lieu_thu ? E("p", {}, E("span", {lop: "thu-nghiem"}, "Quyết định giả lập, dữ liệu thử")) : null,
+    hd && E("p", {}, `${KQ_HD[hd.ket_qua]}, do ${hd.nguoi} ghi lúc ${luc(hd.luc)}. Lý do nội bộ: ${hd.ly_do}`), ...(form ? [form] : [...(biTuChoi || []), E("p", {}, t.chua_quyet_duoc)]));
+}
+const SUA_THU = new Map(), THU_DO = new Map();   // thư đang sửa dở theo mã quyết định, gồm chữ và bản đã duyệt, bản máy soạn lúc bắt đầu sửa; và chữ viết dở cho quyết định đã bị thay, theo hồ sơ
+const chuThu = (ten, chu) => E("details", {}, E("summary", {}, ten), E("div", {lop: "thu", style: "white-space:pre-wrap;margin-top:8px"}, chu));
+async function veThu(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  const t = await layTB(h);
+  if (!t.thu) return t.thu_cu && phan("Thư báo kết quả", nhan("cho_duyet", "Đã duyệt, đang chờ quyết lại"), E("p", {lop: "canh", style: "margin:0"}, t.tam_dung),
+    E("p", {}, `${t.thu_cu.nguoi} duyệt lúc ${luc(t.thu_cu.luc)}.`), E("textarea", {lop: "thu", rows: 12, readonly: true, "aria-label": "Thư đã duyệt"}, t.thu_cu.thu), THU_DO.has(ma) && chuThu("Chữ bạn đang sửa dở", THU_DO.get(ma).chu));
+  const {may, duyet, loi} = t.thu, id = t.hoi_dong.id, do_ = THU_DO.get(ma), chu = E("textarea", {lop: "thu", rows: 16, maxlength: 20000, spellcheck: "false", "aria-label": "Nội dung thư"});
+  const dangSua = SUA_THU.get(id), nen = {duyet: duyet ? duyet.id : null, may}, sua = () => SUA_THU.set(id, {nen: SUA_THU.get(id)?.nen || nen, chu: chu.value});
+  if (dangSua) {
+    if (dangSua.nen.duyet !== nen.duyet) khoaVi(h, "thu", `${duyet.nguoi} vừa duyệt một bản khác của thư này trong lúc bạn đang sửa. Đọc bản đó rồi duyệt nếu vẫn muốn thay.`);
+    else if (dangSua.nen.may !== may) khoaVi(h, "thu", "Bản máy soạn vừa đổi trong lúc bạn đang sửa. So lại với bản mới rồi duyệt.");
+    if (dangSua.nen.may !== may) dangSua.mayDoi = true;
+    dangSua.nen = nen;
+  }
+  chu.value = dangSua?.chu ?? duyet?.thu ?? may;
+  chu.addEventListener("input", sua);
+  return phan("Thư báo kết quả", nhan(duyet ? "da_duyet" : "cho_duyet", duyet ? "Đã duyệt, chưa gửi" : "Thư nháp, chờ duyệt"),
+    E("p", {}, duyet ? `${duyet.nguoi} duyệt lúc ${luc(duyet.luc)}${duyet.thu === duyet.thu_may ? "" : ", có sửa tay"}. Medaka không gửi thư. Bạn chép nội dung và gửi từ hộp thư của mình.` : "Đọc và sửa nếu cần. Medaka không gửi thư, kể cả sau khi duyệt."),
+    loi.length > 0 && E("div", {lop: "canh", style: "margin:0"}, "Thư nháp " + loi.join("; ") + ". Phải sửa trước khi duyệt."), chu,
+    dangSua?.mayDoi && dangSua.chu !== may && chuThu("Bản máy soạn mới", may),
+    duyet && dangSua && dangSua.chu !== duyet.thu && chuThu(`Bản ${duyet.nguoi} đã duyệt, khác bản đang sửa ở trên`, duyet.thu),
+    do_ && do_.id !== id && chuThu("Chữ bạn đang sửa cho quyết định trước", do_.chu),
+    !duyet && veAI(t.thu.ai && {...t.thu.ai, bo: t.thu.ai.ket_qua.bo}, "viết lại phần phản hồi và các điểm cần làm rõ"),
+    !duyet && t.thu.ai_viet_duoc && E("div", {lop: "hang"}, nutGhi(t.thu.ai ? "AI viết lại lần nữa" : "AI viết lại thư", async () => { await goi("/api/ai/thu", {ho_so: ma, nguoi: tenNguoi()}); SUA_THU.delete(id); }, ""),
+      t.thu.ai && E("button", {type: "button", onclick: () => { chu.value = t.thu.mau; sua(); }}, "Dùng thư theo mẫu")),
+    nutGhi(duyet ? "Duyệt bản đang sửa" : "Duyệt thư này", async daDoc => {
+      try { await goi("/api/duyet-thu", {ho_so: ma, hoi_dong: id, thu_may: may, noi_dung: chu.value, duyet_da_xem: duyet ? duyet.id : null, da_doc: daDoc, nguoi: tenNguoi()}); SUA_THU.delete(id); THU_DO.delete(ma); }
+      catch (e) { if (e.daDoi && SUA_THU.has(id)) THU_DO.set(ma, {id, chu: chu.value}); throw e; }
+    }, "chinh", "thu"));
+}
+async function veViec(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  const t = await layTB(h); if (!t.viec.length) return null;
+  const xong = t.viec.filter(v => v.xong).length;
+  return phan("Việc cần làm", nhan(xong === t.viec.length ? "da_duyet" : "", `${xong}/${t.viec.length} xong`), t.tam_dung && !t.thu_cu && E("p", {lop: "canh", style: "margin:0"}, t.tam_dung), E("table", {lop: "bang tinh", style: "margin:0"},
+    E("thead", {}, E("tr", {}, ...["Việc", "Người phụ trách", "Hạn", ""].map(x => E("th", {}, x)))),
+    E("tbody", {}, ...t.viec.map(v => {
+      const ai = E("input", {type: "text", value: v.nguoi_phu_trach, maxlength: 120, "aria-label": "Người phụ trách: " + v.noi_dung}), han = E("input", {type: "date", value: v.han, "aria-label": "Hạn: " + v.noi_dung});
+      const luu = them => goi("/api/viec", {viec: v.id, nguoi: tenNguoi(), nguoi_phu_trach: ai.value, han: han.value, ...them});
+      return E("tr", {}, E("td", {}, v.noi_dung, " ", v.xong ? nhan("da_duyet", "Xong") : v.tre && nhan("bang_co_loi", "Trễ hạn")), E("td", {}, v.xong ? v.nguoi_phu_trach : ai), E("td", {}, v.xong ? ngay(v.han) : han),
+        E("td", {}, v.xong ? nutGhi("Mở lại", () => luu({xong: false}), "", v.ma_viec) : E("div", {lop: "hang"}, nutGhi("Lưu", () => luu({}), "", v.ma_viec + " lưu"), nutGhi("Đã xong", () => luu({xong: true}), "", v.ma_viec))));
+    }))), E("p", {lop: "ghi-chu"}, "Hạn do máy đề xuất theo mức đã chốt. Sửa trực tiếp trong bảng."));
+}
+
+/* --- Nhánh 7: báo cáo của dự án đi lại nhánh 1, 2, 3, người xem lỗi cho qua rồi mới tính --- */
+async function veTheoDoi(h) {
+  const ma = h.ho_so, nutGhi = nutCua(h);
+  if (h.du_an) return phan("Báo cáo sau xét chọn", trangThai(h.trang_thai, h.da_xem, h.canh_bao.length), E("p", {}, `Đây là báo cáo ${h.du_an.ky} của ${h.du_an.ma}, không phải hồ sơ dự thi. `, E("a", {href: "/man-hinh-cu#" + encodeURIComponent(ma)}, "Xem cảnh báo và quyết định"), ", hoặc ", E("a", {href: "#" + encodeURIComponent(h.du_an.ma)}, `mở phần theo dõi của ${h.du_an.ma}`), "."));
+  const t = await layTB(h); if (t.hoi_dong?.ket_qua !== "duoc_chon") return null;
+  const d = await goi("/api/theo-doi/" + encodeURIComponent(ma)), k = d.ket_qua, tep = E("input", {type: "file", multiple: true, id: "tep-td", accept: ".xlsx,.pdf"}), thu = E("input", {type: "checkbox", checked: true}),
+    ky = E("input", {type: "text", maxlength: 60, id: "ky-td", placeholder: "quý 1/2027", style: "width:160px"}), ngayXet = E("input", {type: "date", id: "ngay-xet", value: new Date().toLocaleDateString("sv")});
+  const nhac = d.can_quyet_lai && E("p", {lop: "canh", style: "margin:0"}, d.can_quyet_lai);
+  const nap = E(k ? "details" : "div", {}, k && E("summary", {}, "Nhận báo cáo mới"),
+    E("p", {}, "Nộp bảng theo dõi .xlsx cùng báo cáo và chứng từ .pdf. Máy kiểm như một hồ sơ mới, người xem lỗi cho qua rồi mới tính. ", E("a", {href: `/mau-theo-doi/${encodeURIComponent(ma)}.xlsx`}, "Tải bảng theo dõi trống")),
+    E("div", {lop: "hang", style: "margin:10px 0"}, E("label", {for: "ky-td"}, "Kỳ báo cáo"), ky, E("label", {for: "tep-td"}, "Các tệp"), tep, E("label", {for: "ngay-xet"}, "Xét tới ngày"), ngayXet, E("label", {lop: "chon"}, thu, " Đây là dữ liệu thử")),
+    nutGhi("Nộp và cho máy kiểm", async () => { if (!ky.value.trim()) throw new Error("Điền kỳ báo cáo."); if (!tep.files.length) throw new Error("Chọn bảng theo dõi, báo cáo và chứng từ."); await goi("/api/nop-bao-cao", {ho_so: ma, ky: ky.value, nguoi: tenNguoi(), ngay_xet: ngayXet.value, du_lieu_thu: thu.checked, tep: await Promise.all([...tep.files].map(async f => ({ten: f.name, b64: await docB64(f)})))}); }),
+    E("div", {style: "margin-top:10px"}, nutGhi("Dùng báo cáo giả có sẵn", () => goi("/api/bao-cao-thu", {ho_so: ma, nguoi: tenNguoi()}), "")));
+  const cac = d.cac_bao_cao.length > 0 && E("div", {}, E("h3", {}, "Các báo cáo đã nhận"), E("ul", {lop: "ds-canh"}, ...d.cac_bao_cao.map(b => E("li", {}, E("a", {href: "/man-hinh-cu#" + encodeURIComponent(b.ma)}, `${b.ma}, ${b.ky}`), " ", b.trang_thai === "bao_cao_sau_xet_chon" ? nhan("da_duyet", "Đã cho qua") : nhan("cho_duyet", b.trang_thai === "yeu_cau_bo_sung" ? "Chờ dự án bổ sung" : "Chờ người xem lỗi")))));
+  const camKet = Object.entries(d.cam_ket).length > 0 && E("details", {}, E("summary", {}, "Đội đã cam kết gì trong hồ sơ gốc"), E("ul", {lop: "ds-canh"}, ...Object.values(d.cam_ket).flat().map(x => E("li", {}, `“${x.trich}” (${x.noi})`))));
+  if (!k) return phan("Theo dõi dự án", nhan("", cac ? "Báo cáo đang chờ xem" : "Chờ báo cáo đầu tiên"), nhac, cac, camKet, nap);
+  const can = k.canh_bao.filter(x => x.muc === "can_xu_ly").length, dong = x => E("li", {}, x.ten && E("b", {}, x.ten + ": "), x.noi_dung, E("p", {lop: "ghi-chu", style: "margin:0"}, x.nguon.map(n => n.noi + (n.trich ? ` “${n.trich}”` : "")).join("; ")));
+  const nhom = (ten, ds) => ds.length > 0 && E("div", {}, E("h3", {}, ten), E("ul", {lop: "ds-canh"}, ...ds.map(dong)));
+  return phan("Theo dõi dự án", nhan(can ? "bang_co_loi" : "da_duyet", can ? `${can} việc cần xử lý` : "Đúng tiến độ"), nhac, d.nap.du_lieu_thu && E("p", {}, E("span", {lop: "thu-nghiem"}, "Dữ liệu giả, ngày xét giả lập")),
+    E("p", {}, `Tính từ ${d.nap.bao_cao ? "báo cáo " + d.nap.bao_cao.ma + ", " : ""}${d.nap.ten}, xét tới ngày ${ngay(d.nap.ngay_xet)}.`), cac,
+    E("table", {lop: "bang tinh", style: "margin:0"}, E("thead", {}, E("tr", {}, ...["Mốc đã xong", "Báo cáo đã nộp", "Ngân sách", "Đã chuyển", "Đã chi"].map(x => E("th", {}, x)))),
+      E("tbody", {}, E("tr", {}, ...[k.chu.moc, k.chu.bao_cao + " đã tới hạn", k.chu.ngan_sach, k.chu.da_chuyen, k.chu.da_chi].map(x => E("td", {}, x))))),
+    nhom("Cần xử lý", k.canh_bao.filter(x => x.muc === "can_xu_ly")), nhom("Lưu ý", k.canh_bao.filter(x => x.muc !== "can_xu_ly")), nhom("Chờ người quyết giải ngân", k.cho_quyet), nhom("Sắp tới hạn", k.sap_toi),
+    k.ai && (k.ai.loi ? E("p", {lop: "ghi-chu"}, `AI chưa đọc được phần chữ của báo cáo: ${k.ai.loi}.`) : veAI(k.ai, "đọc phần chữ của báo cáo")),
+    d.nap.bao_cao && nutGhi(k.ai ? "AI đọc lại phần chữ của báo cáo" : "AI đọc phần chữ của báo cáo", () => goi("/api/ai/bao-cao", {ho_so: ma, nguoi: tenNguoi()}), ""), camKet,
+    E("p", {lop: "ghi-chu"}, "Medaka không duyệt và không dừng giải ngân. ", E("a", {href: "/bao-cao", target: "_blank"}, "Mở báo cáo quản lý 1 trang")), nap);
+}
+
+/* --- Khung trang --- */
+const BUOC = ["Thu nhận", "Kiểm tra", "Tìm lỗi", "Xem lỗi", "Chuẩn bị", "Phân công", "Gộp điểm", "Quyết định", "Báo kết quả", "Theo dõi"];
+const TT_BUOC = {xong: "đã xong", dang: "đang ở đây", chua: "chưa tới", bo_qua: "không cần"};
+let LOC = "";   // lọc theo người cần làm
+async function veDanhSach() {
+  MA = null;
+  const luot = ++LUOT, [ds, viec] = await Promise.all([goi("/api/tong"), goi("/api/viec")]);
+  if (luot !== LUOT) return;
+  document.title = "Medaka, quy trình";
+  const ai = [...new Set(ds.map(h => h.ai).filter(Boolean))]; if (!ai.includes(LOC)) LOC = "";
+  const mo = h => h.trang + "#" + encodeURIComponent(h.ho_so);
+  const hang = h => E("tr", {onclick: e => { if (e.target.tagName !== "A") location.href = mo(h); }}, E("td", {}, E("span", {lop: "ma"}, h.ho_so), E("a", {href: mo(h)}, h.ten)),
+    ...h.tien_do.map((t, i) => E("td", {lop: "buoc"}, E("span", {lop: "moc " + t, title: `${BUOC[i]}: ${TT_BUOC[t]}`, role: "img", "aria-label": `${BUOC[i]}: ${TT_BUOC[t]}`}))),
+    E("td", {}, h.ai && E("b", {}, h.ai), E("div", {}, h.viec), h.han && E("div", {lop: "ghi-chu", style: "margin:0"}, "Hạn " + ngay(h.han), h.tre && nhan("bang_co_loi", "Trễ hạn"))));
+  const than = E("tbody"), chon = E("select", {id: "loc-ai", onchange: e => { LOC = e.target.value; ve(); }}, E("option", {value: ""}, "Tất cả"), ...ai.map(a => E("option", {value: a, selected: a === LOC}, `${a} (${ds.filter(h => h.ai === a).length})`)));
+  const ve = () => than.replaceChildren(...ds.filter(h => !LOC || h.ai === LOC).map(hang)); ve();
+  chinh.replaceChildren(E("div", {lop: "dau-hs"}, E("h1", {}, `${ds.length} hồ sơ`), E("span", {lop: "phai", style: "align-items:center"}, E("label", {for: "loc-ai", style: "white-space:nowrap"}, "Ai cần làm"), chon)),
+    E("div", {lop: "cuon-ngang"}, E("table", {lop: "bang to tong", style: "margin:0"}, E("thead", {}, E("tr", {}, E("th", {}, "Hồ sơ"), ...BUOC.map(b => E("th", {lop: "buoc"}, b)), E("th", {}, "Ai cần làm gì"))), than)),
+    E("p", {lop: "chu-giai"}, ...Object.entries({xong: "Đã xong", dang: "Đang ở đây", bo_qua: "Không cần", chua: "Chưa tới"}).map(([k, x]) => E("span", {}, E("span", {lop: "moc " + k}), x))),
+    viec.length ? phan("Việc theo dõi sau quyết định", null, E("table", {lop: "bang tinh", style: "margin:0"}, E("thead", {}, E("tr", {}, ...["Hạn", "Hồ sơ", "Việc", "Người phụ trách"].map(x => E("th", {}, x)))),
+      E("tbody", {}, ...viec.map(v => E("tr", {}, E("td", {}, ngay(v.han), " ", v.tre && nhan("bang_co_loi", "Trễ hạn")), E("td", {}, E("a", {href: "#" + encodeURIComponent(v.ho_so)}, v.ho_so)), E("td", {}, v.noi_dung), E("td", {}, v.nguoi_phu_trach)))))) : "");
+}
+async function moHoSo(ma) {
+  MA = ma;
+  const luot = ++LUOT, h = {...await goi("/api/ho-so/" + encodeURIComponent(ma)), nho: new Map()};
+  if (luot !== LUOT) return;   // người dùng đã mở hồ sơ khác, hoặc trang đang được vẽ lại lần nữa
+  const ds = (await Promise.all(PHAN.map(f => f(h)))).filter(Boolean), cuon = scrollY;
+  if (luot !== LUOT) return;
+  document.title = `${h.ho_so} ${h.ten}, Medaka`;
+  chinh.replaceChildren(E("div", {lop: "dau-hs"}, E("button", {onclick: () => { location.hash = ""; }}, "Danh sách"), E("h1", {}, `${h.ho_so} ${h.ten}`), E("span", {}, `Phiên bản ${h.phien_ban}`), trangThai(h.trang_thai, h.da_xem, h.canh_bao.length)),
+    ...(ds.length ? ds : [phan("Chưa tới bước này", null, E("p", {}, "Người xem lỗi phải quyết trước, hoặc hồ sơ đang chờ đội bổ sung."), E("a", {href: "/man-hinh-cu#" + encodeURIComponent(ma)}, "Mở màn hình Người xem lỗi"))]));
+  scrollTo(0, cuon);
+}
+nhoTen();
+async function dieuHuong() {
+  const ma = decodeURIComponent(location.hash.slice(1)), luot = LUOT + 1;
+  try { await (ma ? moHoSo(ma) : veDanhSach()); if (luot !== LUOT) return; if (ma !== dieuHuong.cu) scrollTo(0, 0); dieuHuong.cu = ma; }
+  catch (e) { if (luot !== LUOT) return; chinh.replaceChildren(E("p", {lop: "loi"}, e.message), E("button", {onclick: () => { location.hash = ""; dieuHuong(); }}, "Về danh sách")); }
+}
+addEventListener("hashchange", dieuHuong);
+dieuHuong();
+</script>
+</body>
+</html>

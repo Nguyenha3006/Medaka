@@ -1,0 +1,6 @@
+{
+  "trang_thai": "Medaka đề xuất, ban tổ chức duyệt trên màn hình Mở vòng",
+  "ghi_chu": "Handbook không nói đội được bổ sung mấy lần và trong mấy ngày, nên hai mức này do ban tổ chức chọn. Trang chỉ có ảnh không che được email và số điện thoại trước khi gửi cho AI, nên việc đọc ảnh cũng cần duyệt.",
+  "hk-agents": {"bo_sung_lan": 2, "bo_sung_ngay": 5, "ai_doc_anh": true},
+  "hkust": {"bo_sung_lan": 2, "bo_sung_ngay": 5, "ai_doc_anh": false}
+}

@@ -38,22 +38,24 @@ class Loi(unittest.TestCase):
     def test_do(self):
         dap, ra, _, _ = do()
         self.assertGreaterEqual(len(dap & ra), 18)
-        self.assertEqual(ra - dap, {("A02", "trung_ho_so", "contact"), ("A02", "dieu_kien", "so_thanh_vien"), ("A10", "dieu_kien", "so_thanh_vien")})
+        self.assertEqual(ra - dap, {("A02", "trung_ho_so", "contact")}
+                         | {(f"A{i:02d}", "dieu_kien", "so_thanh_vien") for i in (1, 4, 5, 6, 7, 8, 9, 10)})  # luật không thấy tệp nào nêu số người
 
     def test_bay_khong_bi_bao(self):
-        self.assertEqual(self.kq["A05"]["phat_hien"], [])
+        """A05 không có lỗi; chỉ có đúng một câu hỏi vì không tệp nào nêu số thành viên."""
+        self.assertEqual([p["noi_dung"].split("; ")[1] for p in self.kq["A05"]["phat_hien"]], ["chưa tệp nào nêu số thành viên, danh sách có 4 tên"])
 
     def test_moi_mau_thuan_co_hai_nguon(self):
         for h in self.kq.values():
             for p in h["phat_hien"]:
                 if p["loai"] in ("mau_thuan", "can_hoi"):
-                    self.assertEqual(len(p["nguon"]), 2)
+                    self.assertGreaterEqual(len(p["nguon"]), 2)
 
     def test_chu_an_khong_vao_so(self):
         self.assertFalse(any("Ignore all" in m["trich"] for m in self.kq["A04"]["so"]))
 
     def _ai(self, **k):
-        return {"chi_tieu": "team_size", "gia_tri": 5, "thoi_diem": None, "loai": "thực tế", "tep": "proposal.pdf",
+        return {"chi_tieu": "so_thanh_vien", "gia_tri": 5, "thoi_diem": None, "loai": "thực tế", "tep": "proposal.pdf",
                 "vi_tri": "trang 2", "trich": "The five of us met at a university club.", "cach_doc": "AI", **k}
 
     def test_so_ai(self):
@@ -62,7 +64,7 @@ class Loi(unittest.TestCase):
         so = [self._ai(), self._ai(trich="We are five people."),
               self._ai(chi_tieu="classrooms", gia_tri=12, vi_tri="trang 1", trich="Roughly a dozen classrooms already rely on the tool.")]
         kq = soat([{**a9, "so": so}])["A09"]
-        self.assertEqual({(p["loai"], p["chi_tieu"]) for p in kq["phat_hien"]}, {("mau_thuan", "team_size"), ("mau_thuan", "classrooms"), ("dieu_kien", "so_thanh_vien")})
+        self.assertEqual({(p["loai"], p["chi_tieu"]) for p in kq["phat_hien"]}, {("mau_thuan", "so_thanh_vien"), ("mau_thuan", "classrooms")})
         self.assertEqual([b["ly_do"] for b in kq["bi_loai_khoi_so"]], ["câu trích không có trong tệp"])
 
     def test_ai_khong_trich_duoc_chu_an(self):

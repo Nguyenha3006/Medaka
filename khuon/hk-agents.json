@@ -8,6 +8,20 @@
     {"id": "de_an_ppt", "truong": "co_de_an_ppt", "so_sanh": "==", "gia_tri": true, "noi_dung": "Có đề án dạng PPT", "nguon": "Handbook, phần 5(1)"},
     {"id": "video", "truong": "co_video_demo", "so_sanh": "==", "gia_tri": true, "noi_dung": "Có video demo", "nguon": "Handbook, phần 5(1)"}
   ],
+  "ghi_chu_nhan": "Khớp khi tiêu đề slide bắt đầu bằng một trong các cách gọi; cách gọi chỉ có một từ thì phải trùng cả tiêu đề. slide_khac: tiêu đề đã biết nhưng không phải phần bắt buộc. Handbook xếp thành phần đội vào Basic information.",
+  "phan_bat_buoc": [
+    {"id": "basic_information", "ten": "Basic information", "nguon": "Handbook, phần 5(1)",
+     "cach_goi": ["Basic information", "Project information", "Thông tin cơ bản", "Thông tin chung", "Thông tin dự án", "Giới thiệu chung", "Giới thiệu dự án",
+                  "Team", "Our team", "Đội ngũ", "Đội dự án", "Đội thực hiện", "Nhóm", "Nhóm thực hiện", "Nhóm dự án", "Thành viên"]},
+    {"id": "pain_points", "ten": "Industry pain points", "nguon": "Handbook, phần 5(1)",
+     "cach_goi": ["Industry pain points", "Pain points", "The problem", "Problem", "Problem statement", "Vấn đề", "Thực trạng", "Bài toán", "Khó khăn", "Nhu cầu thực tế", "Nỗi đau", "Lý do chọn", "Vì sao"]},
+    {"id": "technical_solution", "ten": "Technical solution", "nguon": "Handbook, phần 5(1)",
+     "cach_goi": ["Technical solution", "Our solution", "Solution", "How it works", "Giải pháp", "Cách làm", "Cách hoạt động", "Cách thức hoạt động", "Công nghệ", "Kiến trúc hệ thống", "Sản phẩm"]},
+    {"id": "expected_outcomes", "ten": "Expected outcomes and value", "nguon": "Handbook, phần 5(1)",
+     "cach_goi": ["Expected outcomes", "Expected results", "Expected impact", "Kết quả mong đợi", "Kết quả dự kiến", "Kết quả kỳ vọng", "Hiệu quả dự kiến", "Giá trị mang lại", "Giá trị và tác động", "Tác động"]}
+  ],
+  "slide_khac": ["Demo", "Video", "Video demo", "Xem thử", "Minh họa"],
+  "nhan_video": ["demo video", "video demo", "video giới thiệu", "video minh họa", "video sản phẩm"],
   "tieu_chi": [
     {"ten": "Đổi mới công nghệ và an toàn", "diem": 30, "nguon": "Handbook, phần 4(1)"},
     {"ten": "Chức năng và trải nghiệm", "diem": 25, "nguon": "Handbook, phần 4(2)"},

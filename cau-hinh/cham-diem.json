@@ -1,0 +1,13 @@
+{
+  "trang_thai": "đã được chủ dự án xác nhận",
+  "ngay_xac_nhan": "25/12/2026",
+  "con_cho": "cách gộp: lấy trung bình các giám khảo",
+  "ghi_chu": "Handbook không nói mấy mục này, nên các mức ở đây do chủ dự án chọn. Trọng số lấy từ khuon/, không đặt lại ở đây.",
+  "hk-agents": {
+    "so_giam_khao_toi_thieu": 3,
+    "cach_gop": "trung bình",
+    "lech_tieu_chi_phan_tram": 30,
+    "lech_tong": 15,
+    "hieu_chinh_irt": false
+  }
+}

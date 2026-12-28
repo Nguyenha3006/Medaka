@@ -1,0 +1,4 @@
+# Thêm khi muốn chạy bộ test
+-r ../requirements.txt
+httpx2==2.7.0
+matplotlib>=3.5

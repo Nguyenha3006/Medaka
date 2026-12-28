@@ -1,0 +1,57 @@
+# Chạy: docker compose up --build, rồi mở http://127.0.0.1:8020. Trang nộp cho thí sinh ở http://127.0.0.1:8040
+# Mọi cổng chỉ mở ở 127.0.0.1, máy khác trong mạng không vào được.
+# Dữ liệu nằm trong hai ổ của Docker (medaka-du-lieu, medaka-n8n). "docker compose down" không xóa; "docker compose down -v" thì xóa hết.
+name: medaka
+
+x-medaka: &medaka
+  image: medaka
+  env_file: [{path: .env, required: false}]
+  # .env đổi cổng ở ngoài máy, trong Docker luôn là 8020 (trang nộp 8040). Các tên đuôi _NGOAI để Medaka ghép đúng đường dẫn cho người bấm.
+  environment: {MEDAKA_CONG: 8020, MEDAKA_CONG_NGOAI: "${MEDAKA_CONG:-8020}", MEDAKA_CONG_NOP: 8040, MEDAKA_CONG_NOP_NGOAI: "${MEDAKA_CONG_NOP:-8040}"}
+  volumes: ["du-lieu:/du-lieu"]
+  restart: unless-stopped
+
+services:
+  medaka:
+    <<: *medaka
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${MEDAKA_CONG:-8020}:8020"
+      - "127.0.0.1:${MEDAKA_CONG_NOP:-8040}:8040"
+      - "127.0.0.1:${MEDAKA_CONG_N8N:-5678}:5678"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8020/api/may', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Nhánh 1, 2, 3 cho n8n gọi. Dùng chung mạng với màn hình nên không cần mở thêm cổng nào.
+  api:
+    <<: *medaka
+    command: ["python", "-W", "ignore", "may-chu/mo_api.py"]
+    network_mode: "service:medaka"
+    depends_on: {medaka: {condition: service_healthy, restart: true}}
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.20
+    entrypoint: ["sh", "/luong/khoi-dong.sh"]
+    network_mode: "service:medaka"
+    depends_on: {medaka: {condition: service_healthy, restart: true}}
+    restart: unless-stopped
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_PORT: 5678
+      WEBHOOK_URL: http://127.0.0.1:${MEDAKA_CONG_N8N:-5678}/
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - "n8n:/home/node/.n8n"
+      - "./n8n/medaka.json:/luong/medaka.json:ro"
+      - "./n8n/khoi-dong.sh:/luong/khoi-dong.sh:ro"
+
+volumes:
+  du-lieu: {name: medaka-du-lieu}
+  n8n: {name: medaka-n8n}

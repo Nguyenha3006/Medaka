@@ -34,6 +34,15 @@ class ThuKhuon(unittest.TestCase):
         with self.assertRaisesRegex(K.LoiKhuon, "thiếu nguồn"):
             K.gop(t)
 
+    def test_phan_bat_buoc_tang_con_them_duoc_khong_bo_duoc(self):
+        con = {"id": "c", "ten": "c", "phan_bat_buoc": [{"id": "pain_points", "ten": "Pain", "nguon": "x", "cach_goi": ["Trăn trở"]}]}
+        k = K.gop([*tang("nen", "hk-agents"), con])
+        self.assertEqual(len(k["phan_bat_buoc"]), 4)
+        self.assertTrue({"Trăn trở", "Vấn đề"} <= set(k["phan_bat_buoc"]["pain_points"]["cach_goi"]))
+        del con["phan_bat_buoc"][0]["nguon"]
+        with self.assertRaisesRegex(K.LoiKhuon, "thiếu nguồn"):
+            K.gop([*tang("nen", "hk-agents"), con])
+
     def test_trong_so_phai_du_100(self):
         t = tang("nen", "hk-agents")
         t[1]["tieu_chi"][0]["diem"] = 29

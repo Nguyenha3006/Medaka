@@ -1,0 +1,41 @@
+{
+  "id": "quy-mau", "ke_thua": "nen",
+  "ten": "Quỹ sáng kiến trường học (chương trình mẫu)",
+  "nguon": {"tai_lieu": "Thể lệ mẫu do Medaka tự đặt, không phải của quỹ thật", "ban": "mẫu"},
+  "cai_dat": {},
+  "dieu_kien": [
+    {"id": "so_thanh_vien", "truong": "so_thanh_vien", "so_sanh": "<=", "gia_tri": 4, "noi_dung": "Đội không quá 4 người", "nguon": "Thể lệ mẫu, điều 2"},
+    {"id": "de_an_ppt", "truong": "co_de_an_ppt", "so_sanh": "==", "gia_tri": true, "noi_dung": "Có slide trình bày", "nguon": "Thể lệ mẫu, điều 3"}
+  ],
+  "phan_bat_buoc": [
+    {"id": "pain_points", "ten": "Vấn đề", "nguon": "Thể lệ mẫu, điều 3", "cach_goi": ["Vấn đề", "Thực trạng", "Bài toán", "Khó khăn", "Lý do chọn", "Problem", "The problem", "Pain points"]},
+    {"id": "technical_solution", "ten": "Cách làm", "nguon": "Thể lệ mẫu, điều 3", "cach_goi": ["Cách làm", "Giải pháp", "Cách hoạt động", "Công nghệ", "Solution", "Our solution", "How it works"]},
+    {"id": "expected_outcomes", "ten": "Kết quả mong đợi", "nguon": "Thể lệ mẫu, điều 3", "cach_goi": ["Kết quả mong đợi", "Kết quả dự kiến", "Kết quả kỳ vọng", "Giá trị mang lại", "Expected outcomes", "Expected results", "Expected impact"]}
+  ],
+  "slide_khac": ["Đội ngũ", "Team", "Demo", "Video demo"],
+  "nhan_video": ["demo video", "video demo", "video giới thiệu"],
+  "tieu_chi": [
+    {"ten": "Đúng vấn đề của trường", "diem": 25, "nguon": "Thể lệ mẫu, điều 5"},
+    {"ten": "Cách làm và an toàn dữ liệu", "diem": 20, "nguon": "Thể lệ mẫu, điều 5"},
+    {"ten": "Kết quả đã thử", "diem": 25, "nguon": "Thể lệ mẫu, điều 5"},
+    {"ten": "Kinh phí hợp lý", "diem": 20, "nguon": "Thể lệ mẫu, điều 5"},
+    {"ten": "Đội ngũ", "diem": 10, "nguon": "Thể lệ mẫu, điều 5"}
+  ],
+  "moc": [
+    {"ten": "Hạn nộp", "ngay": "2027-03-31", "nguon": "Thể lệ mẫu, điều 4"},
+    {"ten": "Công bố kết quả", "ngay": "2027-04-30", "nguon": "Thể lệ mẫu, điều 4"}
+  ],
+  "muc": {
+    "van-hanh": {"bo_sung_lan": 1, "bo_sung_ngay": 7, "ai_doc_anh": false},
+    "nhan-ho-so": {"gio_nop": "23:59", "mui_gio": "+07:00"},
+    "cham-diem": {"so_giam_khao_toi_thieu": 2, "cach_gop": "trung bình", "lech_tieu_chi_phan_tram": 30, "lech_tong": 15, "hieu_chinh_irt": false},
+    "thong-bao": {"gui_phan_hoi": true, "xac_nhan_ngay": 7, "hoi_lai_ngay": 7},
+    "tieu-chi": [
+      {"y": "Vấn đề có thật ở trường, rõ ai đang gặp", "truong": ["pain_points", "partner_schools", "classrooms"]},
+      {"y": "Cách làm rõ ràng; quyền riêng tư và an toàn", "truong": ["technical_solution", "accuracy"]},
+      {"y": "Đã thử ở đâu, bao lâu, ai đã dùng", "truong": ["pilot_weeks", "active_users", "registered_users", "demo_video", "expected_outcomes"]},
+      {"y": "Tổng kinh phí và từng khoản, khả năng tự nuôi", "truong": ["total_budget", "budget", "price_per_month", "monthly_revenue", "annual_revenue"]},
+      {"y": "Ai làm phần nào, mốc ra mắt có làm kịp không", "truong": ["so_thanh_vien", "launch_date"]}
+    ]
+  }
+}

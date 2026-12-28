@@ -1,0 +1,21 @@
+{
+  "trang_thai": "đã được chủ dự án xác nhận",
+  "ngay_xac_nhan": "25/12/2026",
+  "con_cho": "số ngày của hkust",
+  "ghi_chu": "Handbook không nói đội trượt được biết gì và được hỏi lại trong bao lâu, nên số ngày và việc gửi phản hồi của hk-agents do chủ dự án chọn. HKUST: đoạn 15 ghi không cho biết lý do, thứ hạng và điểm.",
+  "hk-agents": {"gui_phan_hoi": true, "xac_nhan_ngay": 7, "hoi_lai_ngay": 7},
+  "hkust": {"gui_phan_hoi": false, "xac_nhan_ngay": 7, "hoi_lai_ngay": 7},
+  "viec": {
+    "duoc_chon": [
+      {"ma": "gui_thu", "noi_dung": "Gửi thư báo kết quả cho đội", "ngay": 2},
+      {"ma": "xac_nhan", "noi_dung": "Nhận xác nhận tham gia của đội", "ngay": 7},
+      {"ma": "lam_ro", "noi_dung": "Nhận câu trả lời cho các điểm cần làm rõ", "ngay": 7},
+      {"ma": "ke_hoach", "noi_dung": "Chốt cột mốc và lịch giải ngân với đội", "ngay": 14},
+      {"ma": "mo_theo_doi", "noi_dung": "Nhận báo cáo và chứng từ đầu tiên của dự án", "ngay": 14}
+    ],
+    "khac": [
+      {"ma": "gui_thu", "noi_dung": "Gửi thư báo kết quả cho đội", "ngay": 2},
+      {"ma": "hoi_lai", "noi_dung": "Trả lời nếu đội hỏi lại", "ngay": 7}
+    ]
+  }
+}

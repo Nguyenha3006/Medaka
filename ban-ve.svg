@@ -1,170 +1,205 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 1240" width="1420" height="1240" role="img"><title>Medaka: hệ thống 7 nhánh</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33322F"/></marker><marker id="n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A8880"/></marker></defs><style>text{font-family:"Segoe UI",Arial,sans-serif;text-anchor:middle}.t{font-size:24px;font-weight:600}.b{font-size:17px;font-weight:600}.b2{font-size:15px;font-weight:600}.s{font-size:15px}.n{font-size:13px;font-weight:600}</style><rect width="1420" height="1240" fill="#FFFFFF"/><text x="40" y="46" class="t" style="text-anchor:start" fill="#33322F">Medaka: hệ thống 7 nhánh, mỗi chương trình một bộ luật</text>
-<rect x="40" y="70" width="1320" height="54" rx="10" fill="#F1F1EF" stroke="#77756F" stroke-width="1.5"/>
-<text x="700.0" y="93.0" class="b" fill="#33322F">Điều phối (n8n, code)</text>
-<text x="700.0" y="115.0" class="s" fill="#33322F">Giao việc cho mọi nhánh, chờ người duyệt, chuyển câu hỏi, đếm hạn</text>
-<rect x="40" y="142" width="1320" height="78" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-<text x="700.0" y="167.0" class="b" fill="#085041">Bộ luật chương trình</text>
-<text x="700.0" y="189.0" class="s" fill="#085041">3 tầng: nền chung, chương trình, khách hàng. Gồm giấy tờ, điều kiện, rubric, trọng số, ngưỡng lệch, hạn, số lần bổ sung, luật phản hồi</text>
-<text x="700.0" y="209.0" class="s" fill="#085041">Mỗi luật có nguồn trong thể lệ. Ban tổ chức duyệt trước khi mở vòng, không đổi giữa vòng</text>
-<path d="M1245 504V584H20V1000" fill="none" stroke="#FFFFFF" stroke-width="9"/>
-<path d="M1245 504V584H20V1000" fill="none" stroke="#8A8880" stroke-width="1.5" stroke-dasharray="5 4"/>
-<path d="M355 584V504" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M600 584V562" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M1075 584V504" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M1245 584V504" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M20 1000H36" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M1360 181H1385V728H415" fill="none" stroke="#8A8880" stroke-width="1.5" stroke-dasharray="5 4"/>
-<path d="M415 728V756" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M655 728V756" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M1075 728V756" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<text x="1130" y="720" class="s" style="text-anchor:start" fill="#33322F">Bộ luật</text>
-<path d="M600 222V310" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<path d="M1075 222V366" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<rect x="40" y="330" width="170" height="96" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
-<text x="125.0" y="364.0" class="b" fill="#33322F">Hồ sơ mới</text>
-<text x="125.0" y="386.0" class="s" fill="#33322F">PDF, slide, bảng,</text>
-<text x="125.0" y="406.0" class="s" fill="#33322F">ảnh, video</text>
-<rect x="40" y="444" width="170" height="96" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
-<text x="125.0" y="478.0" class="b" fill="#33322F">Sau khi được chọn</text>
-<text x="125.0" y="500.0" class="s" fill="#33322F">Báo cáo định kỳ,</text>
-<text x="125.0" y="520.0" class="s" fill="#33322F">chứng từ giải ngân</text>
-<rect x="270" y="370" width="170" height="130" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-<text x="355.0" y="407.0" class="b" fill="#085041">1. Thu nhận</text>
-<text x="355.0" y="429.0" class="s" fill="#085041">Đọc chữ và ảnh,</text>
-<text x="355.0" y="449.0" class="s" fill="#085041">lập bằng chứng</text>
-<rect x="309.1" y="457.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
-<text x="355.0" y="472.0" class="n" fill="#085041">AI + code</text>
-<rect x="495" y="314" width="210" height="244" rx="12" fill="none" stroke="#8A8880" stroke-width="1.5" stroke-dasharray="6 5"/>
-<rect x="508" y="324" width="184" height="98" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-<text x="600.0" y="345.0" class="b" fill="#085041">2. Kiểm tra</text>
-<text x="600.0" y="367.0" class="s" fill="#085041">Giấy tờ, điều kiện,</text>
-<text x="600.0" y="387.0" class="s" fill="#085041">khai báo lợi ích</text>
-<rect x="574.6" y="395.0" width="50.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
-<text x="600.0" y="410.0" class="n" fill="#085041">Code</text>
-<rect x="508" y="432" width="184" height="118" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-<text x="600.0" y="453.0" class="b" fill="#085041">3. Tìm lỗi</text>
-<text x="600.0" y="475.0" class="s" fill="#085041">Thiếu, trùng, mâu thuẫn,</text>
-<text x="600.0" y="495.0" class="s" fill="#085041">so hồ sơ với slide,</text>
-<text x="600.0" y="515.0" class="s" fill="#085041">tính lại con số</text>
-<rect x="554.1" y="523.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
-<text x="600.0" y="538.0" class="n" fill="#085041">AI + code</text>
-<rect x="765" y="370" width="170" height="130" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="850.0" y="411.0" class="b" fill="#633806">Người xem lỗi</text>
-<text x="850.0" y="433.0" class="s" fill="#633806">Đợi cả 2 và 3 xong,</text>
-<text x="850.0" y="453.0" class="s" fill="#633806">rồi chọn 1 trong 4</text>
-<text x="850.0" y="473.0" class="s" fill="#633806">hướng đi</text>
-<rect x="990" y="370" width="170" height="130" rx="10" fill="#F1F1EF" stroke="#77756F" stroke-width="1.5"/>
-<text x="1075.0" y="407.0" class="b" fill="#33322F">4. Chuẩn bị</text>
-<text x="1075.0" y="429.0" class="s" fill="#33322F">Bản 1 trang,</text>
-<text x="1075.0" y="449.0" class="s" fill="#33322F">bộ tài liệu chấm</text>
-<rect x="1029.1" y="457.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#77756F"/>
-<text x="1075.0" y="472.0" class="n" fill="#33322F">AI + code</text>
-<rect x="1205" y="370" width="155" height="130" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="1282.5" y="407.0" class="b" fill="#633806">Phân công</text>
-<text x="1282.5" y="429.0" class="s" fill="#633806">Kiểm tra lại</text>
-<text x="1282.5" y="449.0" class="s" fill="#633806">xung đột lợi ích</text>
-<rect x="1232.5" y="457.0" width="100.0" height="21" rx="10.5" fill="#FFFFFF" stroke="#BA7517"/>
-<text x="1282.5" y="472.0" class="n" fill="#633806">Code gợi ý</text>
-<path d="M210 402H266" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M210 468H266" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M440 435H491" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M705 435H761" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M935 435H986" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M1160 435H1201" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<text x="960" y="424" class="s" style="text-anchor:middle" fill="#33322F">Đạt</text>
-<path d="M850 370V312" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M765 275H355V340" fill="none" stroke="#FFFFFF" stroke-width="9"/>
-<path d="M765 275H355V340" fill="none" stroke="#33322F" stroke-width="2"/>
-<rect x="765" y="242" width="170" height="66" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="850.0" y="271.0" class="b" fill="#633806">Yêu cầu bổ sung</text>
-<text x="850.0" y="293.0" class="s" fill="#633806">Người bấm gửi</text>
-<path d="M355 340V366" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<text x="368" y="266" class="s" style="text-anchor:start" fill="#33322F">Đội nộp lại, tạo bản mới</text>
-<path d="M850 501V616H355V690" fill="none" stroke="#FFFFFF" stroke-width="9"/>
-<path d="M850 501V616H355V690" fill="none" stroke="#33322F" stroke-width="2"/>
-<path d="M600 616V636" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<rect x="495" y="640" width="210" height="64" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="600.0" y="668.0" class="b" fill="#633806">Không đạt hoặc quá hạn</text>
-<text x="600.0" y="690.0" class="s" fill="#633806">Người quyết, ghi lý do</text>
-<path d="M600 705V740" fill="none" stroke="#FFFFFF" stroke-width="9"/>
-<path d="M600 705V740" fill="none" stroke="#33322F" stroke-width="2"/>
-<path d="M600 740V756" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M355 690V740" fill="none" stroke="#FFFFFF" stroke-width="9"/>
-<path d="M355 690V740" fill="none" stroke="#33322F" stroke-width="2"/>
-<path d="M355 740V756" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<text x="343" y="676" class="s" style="text-anchor:end" fill="#33322F">Báo cáo sau xét chọn</text>
-<rect x="1205" y="760" width="155" height="130" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="1282.5" y="811.0" class="b" fill="#633806">Giám khảo chấm</text>
-<text x="1282.5" y="833.0" class="s" fill="#633806">Chấm độc lập</text>
-<text x="1282.5" y="853.0" class="s" fill="#633806">theo rubric</text>
-<rect x="990" y="760" width="170" height="130" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-<text x="1075.0" y="787.0" class="b" fill="#085041">5. Gộp điểm</text>
-<text x="1075.0" y="809.0" class="s" fill="#085041">Soát bảng điểm,</text>
-<text x="1075.0" y="829.0" class="s" fill="#085041">gộp theo trọng số,</text>
-<text x="1075.0" y="849.0" class="s" fill="#085041">nêu chỗ chênh lớn</text>
-<rect x="1049.6" y="857.0" width="50.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
-<text x="1075.0" y="872.0" class="n" fill="#085041">Code</text>
-<rect x="765" y="760" width="170" height="130" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="850.0" y="811.0" class="b" fill="#633806">Hội đồng quyết</text>
-<text x="850.0" y="833.0" class="s" fill="#633806">Bàn chỗ lệch,</text>
-<text x="850.0" y="853.0" class="s" fill="#633806">ghi lý do</text>
-<rect x="508" y="760" width="184" height="130" rx="10" fill="#F1F1EF" stroke="#77756F" stroke-width="1.5"/>
-<text x="600.0" y="797.0" class="b" fill="#33322F">6. Thông báo</text>
-<text x="600.0" y="819.0" class="s" fill="#33322F">Thư nháp, việc cần làm.</text>
-<text x="600.0" y="839.0" class="s" fill="#33322F">Người bấm gửi</text>
-<rect x="554.1" y="847.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#77756F"/>
-<text x="600.0" y="862.0" class="n" fill="#33322F">AI + code</text>
-<rect x="270" y="760" width="170" height="130" rx="10" fill="#F1F1EF" stroke="#77756F" stroke-width="1.5"/>
-<text x="355.0" y="797.0" class="b" fill="#33322F">7. Theo dõi</text>
-<text x="355.0" y="819.0" class="s" fill="#33322F">Tiến độ, giải ngân,</text>
-<text x="355.0" y="839.0" class="s" fill="#33322F">cột mốc, cảnh báo</text>
-<rect x="309.1" y="847.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#77756F"/>
-<text x="355.0" y="862.0" class="n" fill="#33322F">AI + code</text>
-<rect x="40" y="760" width="170" height="130" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
-<text x="125.0" y="811.0" class="b" fill="#33322F">Báo cáo quản lý</text>
-<text x="125.0" y="833.0" class="s" fill="#33322F">Tổng hợp,</text>
-<text x="125.0" y="853.0" class="s" fill="#33322F">cảnh báo bất thường</text>
-<path d="M1310 501V740" fill="none" stroke="#FFFFFF" stroke-width="9"/>
-<path d="M1310 501V740" fill="none" stroke="#33322F" stroke-width="2"/>
-<path d="M1310 740V756" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M1205 825H1164" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M990 825H939" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M765 825H696" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M508 825H444" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<path d="M270 825H214" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<text x="476" y="812" class="n" style="text-anchor:middle" fill="#33322F">Được</text>
-<text x="476" y="844" class="n" style="text-anchor:middle" fill="#33322F">chọn</text>
-<rect x="40" y="950" width="1320" height="100" rx="10" fill="#F1F1EF" stroke="#77756F" stroke-width="1.5"/>
-<text x="700.0" y="976.0" class="b" fill="#33322F">Sổ hồ sơ chung</text>
-<text x="700.0" y="998.0" class="s" fill="#33322F">Tệp, bằng chứng, phát hiện, câu hỏi, điểm, phân công, quyết định. Mục nào cũng kèm nguồn</text>
-<text x="700.0" y="1018.0" class="s" fill="#33322F">Mỗi nhánh chỉ ghi phần của mình. Chỉ thêm, không sửa đè, có nhật ký. Không nhánh nào sửa được điểm giám khảo</text>
-<text x="700.0" y="1038.0" class="s" fill="#33322F">An toàn: nội dung tệp chỉ là dữ liệu, không phải lệnh</text>
-<path d="M355 894V946" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
-<path d="M600 894V946" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
-<path d="M850 894V946" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
-<path d="M1075 894V946" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
-<path d="M1282 894V946" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
-<text x="40" y="1096" class="b" style="text-anchor:start" fill="#33322F">Khi một nhánh cần thông tin (tối đa hai lượt, chưa rõ thì hỏi người)</text>
-<text x="40" y="1126" class="b2" style="text-anchor:start" fill="#33322F">3 hỏi 1</text>
-<text x="170" y="1126" class="s" style="text-anchor:start" fill="#33322F">Đọc lại slide 4, số này là 500 hay 50?</text>
-<text x="40" y="1152" class="b2" style="text-anchor:start" fill="#33322F">Hai số lệch</text>
-<text x="170" y="1152" class="s" style="text-anchor:start" fill="#33322F">Đề án ghi 4 người, slide ghi 5. Gắn cờ và hỏi đội, AI không tự chọn</text>
-<text x="40" y="1178" class="b2" style="text-anchor:start" fill="#33322F">Phân công hỏi 2</text>
-<text x="170" y="1178" class="s" style="text-anchor:start" fill="#33322F">Giám khảo này có liên quan tới đội không?</text>
-<text x="40" y="1204" class="b2" style="text-anchor:start" fill="#33322F">5 hỏi 3 và 4</text>
-<text x="170" y="1204" class="s" style="text-anchor:start" fill="#33322F">Hai giám khảo lệch điểm ở tiêu chí này. Bằng chứng là gì?</text>
-<rect x="800" y="1112" width="18" height="18" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-<text x="828" y="1126" class="s" style="text-anchor:start" fill="#33322F">Đã có phần lõi chạy thử</text>
-<rect x="800" y="1140" width="18" height="18" rx="4" fill="#F1F1EF" stroke="#77756F" stroke-width="1.5"/>
-<text x="828" y="1154" class="s" style="text-anchor:start" fill="#33322F">Chưa làm xong</text>
-<rect x="800" y="1168" width="18" height="18" rx="4" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-<text x="828" y="1182" class="s" style="text-anchor:start" fill="#33322F">Con người làm hoặc quyết định</text>
-<rect x="800" y="1196" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
-<text x="828" y="1210" class="s" style="text-anchor:start" fill="#33322F">Đầu vào và đầu ra</text>
-<path d="M1090 1121H1140" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
-<text x="1150" y="1126" class="s" style="text-anchor:start" fill="#33322F">Thứ tự chạy</text>
-<path d="M1090 1149H1140" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
-<text x="1150" y="1154" class="s" style="text-anchor:start" fill="#33322F">Đọc hoặc ghi dữ liệu</text>
-<text x="1090" y="1182" class="s" style="text-anchor:start" fill="#33322F">Nhãn AI, code là theo thiết kế.</text>
-<text x="1090" y="1204" class="s" style="text-anchor:start" fill="#33322F">Trong ô xanh, chưa làm: phần AI, đọc ảnh,</text>
-<text x="1090" y="1226" class="s" style="text-anchor:start" fill="#33322F">tính lại con số, soát bảng điểm.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1410" width="1640" height="1410" role="img"><title>Medaka: hệ thống 7 nhánh</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33322F"/></marker><marker id="n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A8880"/></marker></defs><style>text{font-family:"Segoe UI",Arial,sans-serif;text-anchor:middle}.t{font-size:26px;font-weight:600}.b{font-size:17px;font-weight:600}.b2{font-size:15px;font-weight:600}.s{font-size:15px}.n{font-size:13px;font-weight:600}</style><rect width="1640" height="1410" fill="#FFFFFF"/><text x="40" y="47" class="t" style="text-anchor:start" fill="#33322F">Medaka: từ lúc nhận hồ sơ tới đợt tiền cuối</text>
+<text x="1600" y="47" class="s" style="text-anchor:end" fill="#33322F">7 nhánh: máy chỉ bằng chứng, người quyết</text>
+<rect x="40" y="72" width="1560" height="56" rx="10" fill="#ECE7FA" stroke="#5B3F9E" stroke-width="1.5"/>
+<text x="820.0" y="96.0" class="b" fill="#35215F">Điều phối</text>
+<text x="820.0" y="118.0" class="s" fill="#35215F">Giao việc cho từng nhánh, dừng ở chỗ cần người duyệt, đếm hạn. Màn hình tiếng Việt, Anh và Hong Kong; chạy cùng n8n cũng được</text>
+<rect x="40" y="142" width="1560" height="78" rx="10" fill="#ECE7FA" stroke="#5B3F9E" stroke-width="1.5"/>
+<text x="820.0" y="167.0" class="b" fill="#35215F">Bộ luật chương trình</text>
+<text x="820.0" y="189.0" class="s" fill="#35215F">Giấy tờ, điều kiện, rubric, trọng số, ngưỡng lệch, hạn, số lần bổ sung, lịch báo cáo và đợt tiền. Mỗi cuộc thi hay quỹ một bộ, điền bằng Excel</text>
+<text x="820.0" y="209.0" class="s" fill="#35215F">Ban tổ chức duyệt trước khi mở vòng, không đổi giữa vòng. Cả ba chặng dưới đây đều theo bộ luật này</text>
+<path d="M900 222V246" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
+<rect x="240" y="250" width="1320" height="310" rx="14" fill="#F8F7FB" stroke="#DDD8EA"/>
+<text x="264" y="281" class="b" style="text-anchor:start" fill="#5B3F9E">Nhận và kiểm</text>
+<rect x="240" y="606" width="1320" height="294" rx="14" fill="#F8F7FB" stroke="#DDD8EA"/>
+<text x="264" y="637" class="b" style="text-anchor:start" fill="#5B3F9E">Chấm và quyết</text>
+<rect x="240" y="946" width="1320" height="196" rx="14" fill="#F8F7FB" stroke="#DDD8EA"/>
+<text x="264" y="977" class="b" style="text-anchor:start" fill="#5B3F9E">Báo và theo dõi</text>
+<rect x="40" y="250" width="160" height="892" rx="10" fill="#ECE7FA" stroke="#5B3F9E" stroke-width="1.5"/>
+<text x="120" y="346" class="b" fill="#35215F">Sổ hồ sơ chung</text>
+<text x="120" y="429" class="s" fill="#35215F">Tệp, bằng chứng,</text>
+<text x="120" y="450" class="s" fill="#35215F">lỗi tìm thấy, câu hỏi,</text>
+<text x="120" y="471" class="s" fill="#35215F">điểm, quyết định,</text>
+<text x="120" y="492" class="s" fill="#35215F">đợt tiền</text>
+<text x="120" y="575" class="s" fill="#35215F">Mục nào cũng</text>
+<text x="120" y="596" class="s" fill="#35215F">kèm nguồn</text>
+<text x="120" y="679" class="s" fill="#35215F">Chỉ thêm,</text>
+<text x="120" y="700" class="s" fill="#35215F">không sửa đè,</text>
+<text x="120" y="721" class="s" fill="#35215F">ghi giờ và tên người</text>
+<text x="120" y="804" class="s" fill="#35215F">Các nhánh hỏi nhau</text>
+<text x="120" y="825" class="s" fill="#35215F">qua sổ này</text>
+<text x="120" y="908" class="s" fill="#35215F">Không nhánh nào</text>
+<text x="120" y="929" class="s" fill="#35215F">sửa được điểm</text>
+<text x="120" y="950" class="s" fill="#35215F">giám khảo</text>
+<text x="120" y="1033" class="s" fill="#35215F">Nằm trên máy của</text>
+<text x="120" y="1054" class="s" fill="#35215F">ban tổ chức</text>
+<path d="M204 405H236" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
+<path d="M204 753H236" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
+<path d="M204 1060H236" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
+<rect x="264" y="346" width="200" height="88" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
+<text x="364.0" y="376.0" class="b" fill="#33322F">Hồ sơ mới</text>
+<text x="364.0" y="398.0" class="s" fill="#33322F">Trang nộp, hộp thư,</text>
+<text x="364.0" y="418.0" class="s" fill="#33322F">thư mục</text>
+<rect x="264" y="448" width="200" height="88" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
+<text x="364.0" y="478.0" class="b" fill="#33322F">Báo cáo từng kỳ</text>
+<text x="364.0" y="500.0" class="s" fill="#33322F">Dự án đã được chọn</text>
+<text x="364.0" y="520.0" class="s" fill="#33322F">gửi về</text>
+<rect x="504" y="338" width="176" height="104" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="592.0" y="362.0" class="b" fill="#085041">Xếp theo hạn</text>
+<text x="592.0" y="384.0" class="s" fill="#085041">Đúng hạn thì tự vào,</text>
+<text x="592.0" y="404.0" class="s" fill="#085041">trễ thì chờ người</text>
+<rect x="566.6" y="412.0" width="50.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="592.0" y="427.0" class="n" fill="#085041">Code</text>
+<rect x="716" y="366" width="176" height="140" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="804.0" y="398.0" class="b" fill="#085041">1. Thu nhận</text>
+<text x="804.0" y="420.0" class="s" fill="#085041">Đọc chữ và ảnh,</text>
+<text x="804.0" y="440.0" class="s" fill="#085041">chép bằng chứng</text>
+<text x="804.0" y="460.0" class="s" fill="#085041">kèm số trang</text>
+<rect x="758.1" y="468.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="804.0" y="483.0" class="n" fill="#085041">AI + code</text>
+<rect x="928" y="334" width="212" height="214" rx="12" fill="none" stroke="#8A8880" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="936" y="342" width="196" height="84" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="1034.0" y="366.0" class="b" fill="#085041">2. Kiểm tra</text>
+<text x="1034.0" y="388.0" class="s" fill="#085041">So với bộ luật</text>
+<rect x="1008.6" y="396.0" width="50.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="1034.0" y="411.0" class="n" fill="#085041">Code</text>
+<rect x="936" y="434" width="196" height="106" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="1034.0" y="459.0" class="b" fill="#085041">3. Tìm lỗi</text>
+<text x="1034.0" y="481.0" class="s" fill="#085041">Thiếu, trùng, số lệch</text>
+<text x="1034.0" y="501.0" class="s" fill="#085041">nhau, cộng lại tiền</text>
+<rect x="988.1" y="509.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="1034.0" y="524.0" class="n" fill="#085041">AI + code</text>
+<rect x="1176" y="366" width="176" height="140" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="1264.0" y="412.0" class="b" fill="#633806">Người xem lỗi</text>
+<text x="1264.0" y="434.0" class="s" fill="#633806">Mở hai trang gốc</text>
+<text x="1264.0" y="454.0" class="s" fill="#633806">cạnh nhau, chọn</text>
+<text x="1264.0" y="474.0" class="s" fill="#633806">1 trong 4 hướng</text>
+<rect x="1176" y="258" width="176" height="58" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="1264.0" y="283.0" class="b" fill="#633806">Yêu cầu bổ sung</text>
+<text x="1264.0" y="305.0" class="s" fill="#633806">Người bấm gửi</text>
+<rect x="1388" y="366" width="148" height="140" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="1462.0" y="412.0" class="b" fill="#633806">Không đạt</text>
+<text x="1462.0" y="434.0" class="s" fill="#633806">hoặc quá hạn.</text>
+<text x="1462.0" y="454.0" class="s" fill="#633806">Người quyết,</text>
+<text x="1462.0" y="474.0" class="s" fill="#633806">ghi lý do</text>
+<path d="M464 390H500" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M680 390H712" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M464 480H712" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M892 436H924" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1140 436H1172" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1352 436H1384" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1264 366V320" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1176 287H804V362" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<text x="818" y="279" class="s" style="text-anchor:start" fill="#33322F">Đội nộp lại, thành bản mới</text>
+<path d="M1536 436H1596V916H440" fill="none" stroke="#33322F" stroke-width="2"/>
+<path d="M1580 906V925" stroke="#FFFFFF" stroke-width="10"/>
+<path d="M1298 507V583H1580V931H900" fill="none" stroke="#33322F" stroke-width="2"/>
+<path d="M1230 507V583H422" fill="none" stroke="#33322F" stroke-width="2"/>
+<path d="M440 916V990" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M900 931V990" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M422 583V650" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<text x="1218" y="577" class="b2" style="text-anchor:end" fill="#33322F">Đạt</text>
+<text x="1312" y="577" class="b2" style="text-anchor:start" fill="#33322F">Báo cáo từng kỳ</text>
+<rect x="264" y="654" width="182" height="142" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="355.0" y="697.0" class="b" fill="#085041">4. Chuẩn bị</text>
+<text x="355.0" y="719.0" class="s" fill="#085041">Bản 1 trang,</text>
+<text x="355.0" y="739.0" class="s" fill="#085041">bộ tài liệu chấm</text>
+<rect x="309.1" y="747.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="355.0" y="762.0" class="n" fill="#085041">AI + code</text>
+<rect x="482" y="654" width="182" height="142" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="573.0" y="697.0" class="b" fill="#633806">Phân công</text>
+<text x="573.0" y="719.0" class="s" fill="#633806">Tránh người có</text>
+<text x="573.0" y="739.0" class="s" fill="#633806">liên quan tới đội</text>
+<rect x="523.0" y="747.0" width="100.0" height="21" rx="10.5" fill="#FFFFFF" stroke="#BA7517"/>
+<text x="573.0" y="762.0" class="n" fill="#633806">Code gợi ý</text>
+<rect x="700" y="654" width="182" height="142" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="791.0" y="697.0" class="b" fill="#633806">Lớp tập chấm</text>
+<text x="791.0" y="719.0" class="s" fill="#633806">Chấm thử bài mẫu,</text>
+<text x="791.0" y="739.0" class="s" fill="#633806">xem lệch với chuẩn</text>
+<rect x="724.6" y="747.0" width="132.79999999999998" height="21" rx="10.5" fill="#FFFFFF" stroke="#BA7517"/>
+<text x="791.0" y="762.0" class="n" fill="#633806">Code tính lệch</text>
+<rect x="918" y="654" width="182" height="142" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="1009.0" y="711.0" class="b" fill="#633806">Giám khảo chấm</text>
+<text x="1009.0" y="733.0" class="s" fill="#633806">Chấm độc lập</text>
+<text x="1009.0" y="753.0" class="s" fill="#633806">theo rubric</text>
+<rect x="1136" y="654" width="182" height="142" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="1227.0" y="687.0" class="b" fill="#085041">5. Gộp điểm</text>
+<text x="1227.0" y="709.0" class="s" fill="#085041">Soát bảng điểm, gộp</text>
+<text x="1227.0" y="729.0" class="s" fill="#085041">theo trọng số, nêu</text>
+<text x="1227.0" y="749.0" class="s" fill="#085041">chỗ chênh lớn</text>
+<rect x="1201.6" y="757.0" width="50.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="1227.0" y="772.0" class="n" fill="#085041">Code</text>
+<rect x="1354" y="654" width="182" height="142" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="1445.0" y="711.0" class="b" fill="#633806">Hội đồng quyết</text>
+<text x="1445.0" y="733.0" class="s" fill="#633806">Bàn chỗ lệch,</text>
+<text x="1445.0" y="753.0" class="s" fill="#633806">ghi lý do</text>
+<rect x="264" y="826" width="618" height="58" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="573.0" y="851.0" class="b" fill="#085041">Phòng hồ sơ</text>
+<text x="573.0" y="873.0" class="s" fill="#085041">Ba trợ lý dẫn qua từng trang gốc, trả lời kèm câu gốc</text>
+<rect x="776.1" y="845" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="822" y="860" class="n" fill="#085041">AI + code</text>
+<path d="M446 725H478" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M664 725H696" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M882 725H914" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1100 725H1132" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1318 725H1350" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M355 796V822" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M882 855H1009V800" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1445 797V916" fill="none" stroke="#33322F" stroke-width="2"/>
+<rect x="264" y="994" width="212" height="132" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="370.0" y="1032.0" class="b" fill="#085041">6. Thông báo</text>
+<text x="370.0" y="1054.0" class="s" fill="#085041">Thư nháp có nguồn,</text>
+<text x="370.0" y="1074.0" class="s" fill="#085041">việc cần làm</text>
+<rect x="324.1" y="1082.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="370.0" y="1097.0" class="n" fill="#085041">AI + code</text>
+<rect x="529" y="994" width="212" height="132" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="635.0" y="1046.0" class="b" fill="#633806">Người duyệt thư</text>
+<text x="635.0" y="1068.0" class="s" fill="#633806">Đọc, sửa rồi tự gửi.</text>
+<text x="635.0" y="1088.0" class="s" fill="#633806">Medaka không gửi</text>
+<rect x="794" y="994" width="212" height="132" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="900.0" y="1032.0" class="b" fill="#085041">7. Theo dõi</text>
+<text x="900.0" y="1054.0" class="s" fill="#085041">Lịch, nhắc hạn, đọc báo</text>
+<text x="900.0" y="1074.0" class="s" fill="#085041">cáo, so với cam kết</text>
+<rect x="854.1" y="1082.0" width="91.8" height="21" rx="10.5" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="900.0" y="1097.0" class="n" fill="#085041">AI + code</text>
+<rect x="1059" y="994" width="212" height="132" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="1165.0" y="1046.0" class="b" fill="#633806">Duyệt từng đợt tiền</text>
+<text x="1165.0" y="1068.0" class="s" fill="#633806">Đủ báo cáo mới tới lượt.</text>
+<text x="1165.0" y="1088.0" class="s" fill="#633806">Medaka không chuyển tiền</text>
+<rect x="1324" y="994" width="212" height="132" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
+<text x="1430.0" y="1046.0" class="b" fill="#33322F">Báo cáo quản lý</text>
+<text x="1430.0" y="1068.0" class="s" fill="#33322F">Mỗi dự án một trang,</text>
+<text x="1430.0" y="1088.0" class="s" fill="#33322F">nêu chỗ bất thường</text>
+<path d="M476 1060H525" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M741 1060H790" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1006 1060H1055" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<path d="M1271 1060H1320" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<text x="767" y="1049" class="n" style="text-anchor:middle" fill="#33322F">Được</text>
+<text x="767" y="1080" class="n" style="text-anchor:middle" fill="#33322F">chọn</text>
+<path d="M900 1146V1166" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4" marker-start="url(#n)"/>
+<rect x="40" y="1170" width="1560" height="80" rx="10" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
+<text x="820.0" y="1196.0" class="b" fill="#33322F">Nơi gọi AI: Gemini, ChatGPT, Claude, DeepSeek, Qwen… hoặc Ollama trên máy, mỗi lúc chọn một nơi</text>
+<text x="820.0" y="1218.0" class="s" fill="#33322F">Chỉ các ô ghi “AI + code” mới gọi. Email và số điện thoại được che trước khi gửi, trừ trang chỉ có ảnh. Chữ trong hồ sơ là dữ liệu, không phải lệnh</text>
+<text x="820.0" y="1238.0" class="s" fill="#33322F">AI chỉ đọc và viết nháp. Mã kiểm lại số và câu trích với hồ sơ gốc rồi mới dùng</text>
+<text x="40" y="1290" class="b" style="text-anchor:start" fill="#33322F">Các nhánh hỏi nhau, tối đa hai lượt, chưa rõ thì hỏi người</text>
+<text x="40" y="1318" class="b2" style="text-anchor:start" fill="#33322F">3 hỏi 1</text>
+<text x="170" y="1318" class="s" style="text-anchor:start" fill="#33322F">Đọc lại slide 4, số này là 500 hay 50?</text>
+<text x="40" y="1343" class="b2" style="text-anchor:start" fill="#33322F">Hai số lệch</text>
+<text x="170" y="1343" class="s" style="text-anchor:start" fill="#33322F">Đề án ghi 4 người, slide ghi 5. Gắn cờ và hỏi đội, AI không tự chọn</text>
+<text x="40" y="1368" class="b2" style="text-anchor:start" fill="#33322F">Phân công hỏi 2</text>
+<text x="170" y="1368" class="s" style="text-anchor:start" fill="#33322F">Giám khảo này có liên quan tới đội không?</text>
+<text x="40" y="1393" class="b2" style="text-anchor:start" fill="#33322F">5 hỏi 3 và 4</text>
+<text x="170" y="1393" class="s" style="text-anchor:start" fill="#33322F">Hai giám khảo lệch điểm ở tiêu chí này. Bằng chứng là gì?</text>
+<rect x="820" y="1277" width="18" height="18" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="848" y="1291" class="s" style="text-anchor:start" fill="#33322F">Máy làm</text>
+<rect x="820" y="1305" width="18" height="18" rx="4" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="848" y="1319" class="s" style="text-anchor:start" fill="#33322F">Người làm hoặc quyết</text>
+<rect x="820" y="1333" width="18" height="18" rx="4" fill="#ECE7FA" stroke="#5B3F9E" stroke-width="1.5"/>
+<text x="848" y="1347" class="s" style="text-anchor:start" fill="#33322F">Dùng chung cho mọi bước</text>
+<rect x="820" y="1361" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#A8A69F" stroke-width="1.5"/>
+<text x="848" y="1375" class="s" style="text-anchor:start" fill="#33322F">Bên ngoài: đầu vào, đầu ra, dịch vụ AI</text>
+<path d="M1210 1286H1260" fill="none" stroke="#33322F" stroke-width="2" marker-end="url(#m)"/>
+<text x="1272" y="1291" class="s" style="text-anchor:start" fill="#33322F">Thứ tự chạy</text>
+<path d="M1210 1314H1260" fill="none" stroke="#8A8880" stroke-width="1.5" marker-end="url(#n)" stroke-dasharray="5 4"/>
+<text x="1272" y="1319" class="s" style="text-anchor:start" fill="#33322F">Đọc hoặc ghi dữ liệu</text>
+<text x="1210" y="1347" class="s" style="text-anchor:start" fill="#33322F">Mới chạy thử trên hồ sơ giả lập</text>
+<text x="1210" y="1375" class="s" style="text-anchor:start" fill="#33322F">Video chỉ được giữ lại, máy chưa xem</text></svg>

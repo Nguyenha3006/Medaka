@@ -14,7 +14,7 @@ from pathlib import Path
 
 import ai_doc
 from ai_doc import CAN_XEM, KHONG_THAY, KHOP, LoiAI, _chuan, _nguyen_van, cho_so, doc_env, goi_gemini, nap_truong, tach_trang, trich_truong
-from do import MAU, do, nap_mau
+from do import MAU, TEN_MOI, do, nap_mau
 from kiem import soat
 
 sys.path.insert(0, str(MAU))
@@ -22,6 +22,8 @@ from dap_an_nhanh1 import CAU_MOI, DAP_AN, TEN  # noqa: E402
 
 RA = Path(__file__).with_name("ket-qua")
 KIEU = {t["ten"]: t["kieu"] for t in nap_truong()}
+DAP_AN = [(h, TEN_MOI.get(t, t), *con) for h, t, *con in DAP_AN]
+KHONG_CHAM = ("project_name", "danh_sach_thanh_vien")  # tên dự án chấm riêng; đáp án cũ không có danh sách tên
 
 
 def _gia_tri(gt, truong):
@@ -32,10 +34,10 @@ def cham(kq, hs):
     """Chấm một lần chạy. Mỗi mục đúng khi trùng cả trường, giá trị, tệp và trang."""
     dap = {(h, t, _gia_tri(g, t), p, n) for h, t, g, p, n in DAP_AN}
     tim = {(m["ho_so_id"], m["truong"], str(m["gia_tri"]), m["tep"], m["trang"]): m["trang_thai"]
-           for m in kq if m["trang_thai"] != KHONG_THAY and m["truong"] != "project_name"}
+           for m in kq if m["trang_thai"] != KHONG_THAY and m["truong"] not in KHONG_CHAM}
     chu = {(h["ma"], t["tep"], t["trang"]): t["chu"] for h in hs for t in tach_trang(h["dong"])}
     khop = [m for m in kq if m["trang_thai"] == KHOP]
-    trong = {(h, t) for h in TEN for t in KIEU if t != "project_name"} - {(d[0], d[1]) for d in dap}
+    trong = {(h, t) for h in TEN for t in KIEU if t not in KHONG_CHAM} - {(d[0], d[1]) for d in dap}
     return {"dung": len(dap & set(tim)), "tong": len(dap), "sot": sorted(dap - set(tim)), "ngoai_dap_an": sorted((*k, tim[k]) for k in set(tim) - dap),
             "dung_nhung_can_xem": sorted(k for k in dap & set(tim) if tim[k] == CAN_XEM),
             "ten": sum(any(m["ho_so_id"] == h and m["truong"] == "project_name" and m["gia_tri"] == t for m in kq) for h, t in TEN.items()),
@@ -76,6 +78,7 @@ def cau(ds, mo_hinh):
     dong = [{"tep": "cau.pdf", "vi_tri": f"trang {i}", "chu": c, "co": None} for i, (c, _, _) in enumerate(ds, 1)]
     kq = trich_truong("cau", dong, partial(goi_gemini, mo_hinh=mo_hinh))
     hang = []
+    ds = [(c, TEN_MOI.get(t, t), g) for c, t, g in ds]
     for i, (c, t, g) in enumerate(ds, 1):
         ra = [(m["truong"], str(m["gia_tri"]), m["trang_thai"]) for m in kq if m["trang"] == i]
         can = [] if g is None else [(t, str(_chuan(_gia_tri(g, t), KIEU[t])))]

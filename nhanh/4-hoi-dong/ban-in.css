@@ -1,0 +1,63 @@
+@page{size:A4;margin:11mm 13mm}
+*{box-sizing:border-box}
+@media screen{body{padding:14pt 18pt}}
+body{margin:0;color:#17302e;font:9.4pt/1.36 "Segoe UI",Arial,sans-serif;-webkit-print-color-adjust:exact}
+h1,h2,h3,p,ul,table{margin:0}
+h1{font-size:19pt;line-height:1.2;font-weight:650;margin:5pt 0 1pt}
+h2{font-size:11.5pt;font-weight:650;margin-bottom:4pt}
+h3{font-size:9.4pt;font-weight:650}
+section{margin-top:11pt}
+header{border-bottom:2pt solid #17302e;padding-bottom:6pt}
+.nhan{display:flex;gap:8pt;font-size:8.6pt;font-weight:650}
+.nhan span{padding:1.5pt 8pt}
+.thu{background:#ffe14d}
+.nhap{border:.75pt solid #a3231a;color:#a3231a}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:14pt}
+.trich{color:#33504d}
+.lon{font-size:10.6pt;line-height:1.35;color:#17302e}
+.ng{font-size:8.2pt;color:#4d6462}
+.ng span{white-space:nowrap}
+.phu{color:#4d6462}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;vertical-align:top;padding:3pt 8pt 3pt 0;border-top:.5pt solid #b9c9c5}
+th{font-weight:600;width:21%}
+td:nth-child(2){width:23%}
+td.ng{width:22%;padding-right:0}
+.khac{background:#fff8d6;padding:8pt 10pt 4pt;border-left:4pt solid #ffe14d}
+.cap{display:grid;grid-template-columns:21% 1fr;gap:0 8pt;border-top:.5pt solid #d8c55b;padding:4pt 0;break-inside:avoid}
+.canh{display:grid;grid-template-columns:1fr 1fr;gap:3pt 14pt}
+.o.rong{grid-column:1/-1}
+.o .gt{font-weight:650}
+ul{padding-left:12pt}
+li{margin:1.5pt 0}
+footer{margin-top:9pt;padding-top:5pt;border-top:.5pt solid #b9c9c5;font-size:8.2pt;color:#4d6462}
+.bo .tc{margin-top:12pt}
+.ten-tc{font-size:10.8pt;border-bottom:1pt solid #17302e;padding-bottom:2pt}
+.ghi{font-size:8.6pt;color:#4d6462;margin:3pt 0 5pt}
+.bo .y{margin:4pt 0 6pt;break-inside:avoid}
+.bo tr{break-inside:avoid}
+.chua-ro{background:#fff8d6;border-left:4pt solid #ffe14d;padding:2pt 8pt;margin-top:5pt;font-weight:600;break-after:avoid}
+h2,h3{break-after:avoid}
+.phieu{break-before:page}
+.phieu h2{font-size:15pt}
+.ke{display:flex;gap:8pt;margin:12pt 0}
+.ke i{flex:1;border-bottom:.75pt solid #17302e}
+.ke i.ngan{flex:0 0 90pt}
+.hop{display:flex;align-items:center;gap:7pt;margin:5pt 0}
+.hop span{width:10pt;height:10pt;border:.75pt solid #17302e}
+.phieu table{margin-top:12pt}
+.phieu th,.phieu td{border:.75pt solid #81958f;padding:6pt;width:auto}
+.phieu td{height:88pt}
+.phieu td:first-child{width:25%;font-weight:600}
+.phieu td:nth-child(2),.phieu td:nth-child(3){width:11%}
+.duyet{border:.75pt solid #125c3c;color:#125c3c}
+.tom-tat{margin-top:8pt}
+.tom-tat h2{margin-bottom:2pt}
+.cau{margin:2pt 0;font-size:10pt}
+.tom-tat .ghi{font-weight:400;margin-left:5pt}
+/* Có thêm tóm tắt thì thu khoảng cách để vẫn vừa một trang. */
+.gon{line-height:1.3}
+.gon section{margin-top:7pt}
+.gon td,.gon th{padding-top:2pt;padding-bottom:2pt}
+.gon .khac{padding:5pt 10pt 2pt}
+.gon .cap{padding:2.5pt 0}

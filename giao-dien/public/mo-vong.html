@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Medaka, mở vòng</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJuIiB4MT0iOCIgeTE9IjQiIHgyPSI0MCIgeTI9IjQ0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN2Q2NGM0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2QyZTZiIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImMiPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjIzLjUiLz48L2NsaXBQYXRoPjwvZGVmcz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIyMy41IiBmaWxsPSJ1cmwoI24pIi8+PHBhdGggY2xpcC1wYXRoPSJ1cmwoI2MpIiBkPSJNMCAzOEMxMCAzMyAyMCAzOSAyOSAzNS41QzM4IDMyIDQzIDM2IDQ4IDMzVjQ4SDBaIiBmaWxsPSIjYTk5NmVhIiBvcGFjaXR5PSIuNTUiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgMjQgMjMpIHRyYW5zbGF0ZSgyNC42IDIzLjYpIHNjYWxlKDEuMjQpIHRyYW5zbGF0ZSgtMjMuMiAtMjMuMikiPjxwYXRoIGQ9Ik0xNi41IDIzLjJDMTIuMiAxOC44IDggMTYuNiA2LjYgMTguOEM1LjYgMjAuNiA4IDIyLjQgOSAyMy4yQzggMjQgNS42IDI1LjggNi42IDI3LjZDOCAyOS44IDEyLjIgMjcuNiAxNi41IDIzLjJaIiBmaWxsPSIjY2ZjMGZiIi8+PHBhdGggZD0iTTIwLjYgMTcuOEMyMS42IDEzIDI2LjYgMTIuNCAyOC42IDE3WiIgZmlsbD0iI2NmYzBmYiIvPjxwYXRoIGQ9Ik0xNSAyMy4yQzE2LjYgMTcuNCAyMy4yIDE1LjQgMzAuMiAxNi44QzM1LjIgMTcuOCAzOC42IDIwLjQgMzguNiAyMy4yQzM4LjYgMjYgMzUuMiAyOC42IDMwLjIgMjkuNkMyMy4yIDMxIDE2LjYgMjkgMTUgMjMuMloiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iMzAiIGN5PSIyNi4yIiByeD0iMi41IiByeT0iMS40IiBmaWxsPSIjZjVhNmJjIi8+PGNpcmNsZSBjeD0iMzIuNCIgY3k9IjIxLjkiIHI9IjIuOSIgZmlsbD0iIzIzMTg0MiIvPjxjaXJjbGUgY3g9IjMzLjQiIGN5PSIyMC44IiByPSIxIiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPg==">
+<link rel="stylesheet" href="/chung.css">
+</head>
+<body>
+<header class="dau">
+  <b>Medaka</b><nav><a href="/mo-vong" aria-current="page">Mở vòng</a><a href="/man-hinh-cu">Người xem lỗi</a><a href="/quy-trinh">Quy trình</a></nav><span class="thu-nghiem">Bản thử, dữ liệu giả lập</span>
+  <label for="nguoi">Tên bạn <input id="nguoi" type="text" maxlength="120" autocomplete="off" placeholder="Điền tên để ghi sổ"></label>
+</header>
+<main id="chinh"></main>
+<script src="/chung.js"></script>
+<script>
+"use strict";
+const chinh = $("chinh"), nutGhi = taoNutGhi(() => ve());
+
+/* --- Bộ luật --- */
+const TT_LUAT = {chua_duyet: ["cho_duyet", "Chưa duyệt, chưa nhận hồ sơ"], da_duyet: ["da_duyet", "Đã duyệt"], da_doi: ["bang_co_loi", "Đã khác bản được duyệt"]};
+function veLuat(l) {
+  const [lop, chu] = TT_LUAT[l.trang_thai], doi = l.trang_thai === "da_doi";
+  const noi = !l.duyet ? "Đọc hết rồi bấm duyệt. Trước lúc đó Medaka chưa nhận hồ sơ nào." : doi
+    ? (l.so_ho_so ? `${l.duyet.nguoi} đã duyệt bản khác lúc ${luc(l.duyet.luc)}. Vòng này đang có ${l.so_ho_so} hồ sơ nên không đổi luật được. Trả cấu hình về bản đã duyệt thì Medaka chạy tiếp.` : `${l.duyet.nguoi} đã duyệt bản khác lúc ${luc(l.duyet.luc)}. Đọc lại và duyệt bản mới.`)
+    : `${l.duyet.nguoi} duyệt lúc ${luc(l.duyet.luc)}. Giữa vòng không đổi được nữa.`;
+  return phan("Bộ luật của vòng này", nhan(lop, chu), E("p", {}, l.ten), E("p", {}, noi),
+    ...l.nhom.map(n => E("div", {}, E("h3", {}, n.ten), E("table", {lop: "bang tinh luat"}, E("tbody", {}, ...n.dong.map(d => E("tr", {}, E("td", {}, d.ten), E("td", {}, E("b", {}, d.gia_tri)), E("td", {lop: "ghi-chu"}, d.nguon))))))),
+    l.chua_noi.length > 0 && E("div", {lop: "doi", style: "margin:0"}, E("strong", {}, "Thể lệ chưa nói rõ, nên hỏi ban tổ chức:"), E("ul", {lop: "ds-canh"}, ...l.chua_noi.map(x => E("li", {}, x)))),
+    l.loi_tep.length > 0 && E("div", {lop: "canh", role: "alert", style: "margin:0"}, E("strong", {}, "Tệp chương trình còn chỗ phải sửa, sửa xong mới duyệt được:"), E("ul", {lop: "ds-canh"}, ...l.loi_tep.map(x => E("li", {}, x)))),
+    l.trang_thai !== "da_duyet" && !(doi && l.so_ho_so) && !l.loi_tep.length && nutGhi("Duyệt bộ luật", () => goi("/api/duyet-luat", {bam: l.bam, nguoi: tenNguoi()})));
+}
+
+/* --- Danh sách giám khảo --- */
+const O_GK = {ten: "Tên (bắt buộc)", don_vi: "Đơn vị", email: "Email", chuyen_mon: "Chuyên môn, cách nhau bằng dấu phẩy", khai_bao: "Khai báo quan hệ với đội nào, không có thì ghi Không"};
+function veGiamKhao(ds) {
+  const oNhap = Object.fromEntries(Object.keys(O_GK).map(k => [k, E("input", {type: "text", maxlength: 300, id: "gk-" + k})])), thu = E("input", {type: "checkbox", checked: true}), tep = E("input", {type: "file", accept: ".xlsx", id: "tep-gk"}), thu2 = E("input", {type: "checkbox", checked: true});
+  return phan("Danh sách giám khảo", nhan("", `${ds.length} người`), E("p", {}, "Khi phân công, Medaka so danh sách này với từng hồ sơ để nhắc chỗ có thể xung đột lợi ích. Email và khai báo không đưa vào thư hay bản cho giám khảo."),
+    ds.length > 0 && E("div", {lop: "cuon-ngang"}, E("table", {lop: "bang tinh", style: "margin:0"}, E("thead", {}, E("tr", {}, ...["Giám khảo", "Chuyên môn", "Khai báo quan hệ", "Đang giao", ""].map(x => E("th", {}, x)))),
+      E("tbody", {}, ...ds.map(g => E("tr", {}, E("td", {}, E("b", {}, g.ten), g.du_lieu_thu && E("span", {lop: "ghi-chu"}, " giả lập"), E("div", {lop: "ghi-chu", style: "margin:0"}, [g.don_vi, g.email].filter(Boolean).join(", "))), E("td", {}, g.chuyen_mon), E("td", {}, g.khai_bao), E("td", {}, g.dang_giao.join(", ")),
+        E("td", {}, nutGhi("Bỏ khỏi danh sách", () => goi("/api/bo-giam-khao", {khoa: g.khoa, nguoi: tenNguoi()}), ""))))))),
+    E("details", {open: !ds.length}, E("summary", {}, "Thêm hoặc sửa một giám khảo"), E("div", {lop: "form-hd"}, ...Object.entries(O_GK).map(([k, ten]) => E("div", {lop: "o", style: "margin:0"}, E("label", {for: "gk-" + k}, ten), oNhap[k])), E("label", {lop: "chon"}, thu, " Đây là dữ liệu thử"),
+      nutGhi("Lưu giám khảo", () => goi("/api/giam-khao", {nguoi: tenNguoi(), du_lieu_thu: thu.checked, ...Object.fromEntries(Object.entries(oNhap).map(([k, x]) => [k, x.value]))})), E("p", {lop: "ghi-chu"}, "Ghi lại đúng tên cũ là sửa người đó."))),
+    E("details", {}, E("summary", {}, "Nạp từ Excel"), E("p", {lop: "ghi-chu"}, "Hàng đầu là tên cột: Tên, Đơn vị, Email, Chuyên môn, Khai báo quan hệ. ", E("a", {href: "/mau-giam-khao.xlsx"}, "Tải bảng mẫu"), "."),
+      E("div", {lop: "hang", style: "margin:10px 0"}, E("label", {for: "tep-gk"}, "Tệp danh sách"), tep, E("label", {lop: "chon"}, thu2, " Đây là dữ liệu thử")),
+      nutGhi("Nạp danh sách", async () => { if (!tep.files[0]) throw new Error("Chọn tệp Excel trước."); await goi("/api/nap-giam-khao", {ten: tep.files[0].name, b64: await docB64(tep.files[0]), nguoi: tenNguoi(), du_lieu_thu: thu2.checked}); })),
+    nutGhi("Dùng 5 giám khảo giả lập", () => goi("/api/giam-khao-thu", {nguoi: tenNguoi()}), ""));
+}
+
+async function ve() {
+  const cuon = scrollY;
+  try {
+    const [l, ds] = await Promise.all([goi("/api/luat"), goi("/api/giam-khao")]);
+    chinh.replaceChildren(E("div", {lop: "dau-hs"}, E("h1", {}, "Mở vòng")), veLuat(l), veGiamKhao(ds));
+    scrollTo(0, cuon);
+  } catch (e) { chinh.replaceChildren(E("p", {lop: "loi"}, e.message)); }
+}
+nhoTen();
+ve();
+</script>
+</body>
+</html>

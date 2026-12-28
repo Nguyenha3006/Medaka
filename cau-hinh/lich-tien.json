@@ -1,0 +1,16 @@
+{
+  "ghi_chu": "Mẫu lịch báo cáo và đợt tiền cho dự án được chọn. Chương trình nào ghi mục lich-tien trong tệp của mình thì dùng mục đó; không ghi thì màn hình Đợt tiền gợi ý mẫu chung này và nói rõ là mẫu chung. sau_thang, han_thang: số tháng tính từ ngày bắt đầu. dot trong ky: tên đợt tiền chỉ được xét sau khi nhận xong kỳ báo cáo đó.",
+  "mac_dinh": {
+    "tien_te": "VND",
+    "tong": null,
+    "dot": [
+      {"ten": "Đợt 1", "phan_tram": 10, "sau_thang": 0},
+      {"ten": "Đợt 2", "phan_tram": 45, "sau_thang": 4},
+      {"ten": "Đợt 3", "phan_tram": 45, "sau_thang": 7}
+    ],
+    "ky": [
+      {"ten": "Báo cáo giữa kỳ", "han_thang": 3, "dot": "Đợt 2", "can_nop": "Báo cáo tiến độ; bảng theo dõi; chứng từ chi"},
+      {"ten": "Báo cáo cuối kỳ", "han_thang": 6, "dot": "Đợt 3", "can_nop": "Báo cáo kết quả; bảng theo dõi; chứng từ chi"}
+    ]
+  }
+}

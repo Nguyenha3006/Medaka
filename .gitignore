@@ -1,5 +1,37 @@
+# Khóa và mật khẩu. Chỉ tệp mẫu trống .env.example được đưa lên.
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+
+# Sổ hồ sơ và tệp gốc của các đội
+du-lieu/
+hop-nhan/
+!mau/demo/hop-nhan/
+medaka-sao-luu-*/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+!mau/demo/so.db
+loi/ket-qua/so-*/
+mau/demo/*.tam.json
+that/
+
+# Máy tự sinh ra
 __pycache__/
 *.pyc
-# Hồ sơ và điểm thật, chỉ dùng nội bộ
-that/
+.venv/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.aistudio/

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Medaka, người xem lỗi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJuIiB4MT0iOCIgeTE9IjQiIHgyPSI0MCIgeTI9IjQ0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN2Q2NGM0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2QyZTZiIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImMiPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjIzLjUiLz48L2NsaXBQYXRoPjwvZGVmcz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIyMy41IiBmaWxsPSJ1cmwoI24pIi8+PHBhdGggY2xpcC1wYXRoPSJ1cmwoI2MpIiBkPSJNMCAzOEMxMCAzMyAyMCAzOSAyOSAzNS41QzM4IDMyIDQzIDM2IDQ4IDMzVjQ4SDBaIiBmaWxsPSIjYTk5NmVhIiBvcGFjaXR5PSIuNTUiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgMjQgMjMpIHRyYW5zbGF0ZSgyNC42IDIzLjYpIHNjYWxlKDEuMjQpIHRyYW5zbGF0ZSgtMjMuMiAtMjMuMikiPjxwYXRoIGQ9Ik0xNi41IDIzLjJDMTIuMiAxOC44IDggMTYuNiA2LjYgMTguOEM1LjYgMjAuNiA4IDIyLjQgOSAyMy4yQzggMjQgNS42IDI1LjggNi42IDI3LjZDOCAyOS44IDEyLjIgMjcuNiAxNi41IDIzLjJaIiBmaWxsPSIjY2ZjMGZiIi8+PHBhdGggZD0iTTIwLjYgMTcuOEMyMS42IDEzIDI2LjYgMTIuNCAyOC42IDE3WiIgZmlsbD0iI2NmYzBmYiIvPjxwYXRoIGQ9Ik0xNSAyMy4yQzE2LjYgMTcuNCAyMy4yIDE1LjQgMzAuMiAxNi44QzM1LjIgMTcuOCAzOC42IDIwLjQgMzguNiAyMy4yQzM4LjYgMjYgMzUuMiAyOC42IDMwLjIgMjkuNkMyMy4yIDMxIDE2LjYgMjkgMTUgMjMuMloiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iMzAiIGN5PSIyNi4yIiByeD0iMi41IiByeT0iMS40IiBmaWxsPSIjZjVhNmJjIi8+PGNpcmNsZSBjeD0iMzIuNCIgY3k9IjIxLjkiIHI9IjIuOSIgZmlsbD0iIzIzMTg0MiIvPjxjaXJjbGUgY3g9IjMzLjQiIGN5PSIyMC44IiByPSIxIiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPg==">
+<link rel="stylesheet" href="/chung.css">
+</head>
+<body>
+<header class="dau">
+  <b>Medaka</b><nav><a href="/mo-vong">Mở vòng</a><a href="/man-hinh-cu" aria-current="page">Người xem lỗi</a><a href="/quy-trinh">Quy trình</a></nav><span class="thu-nghiem">Bản thử, dữ liệu giả lập</span>
+  <label for="nguoi">Người xem <input id="nguoi" type="text" maxlength="120" autocomplete="off" placeholder="Điền tên để ghi sổ"></label>
+</header>
+<main id="chinh"></main>
+
+<template id="mau-quyet">
+<section class="to quyet" aria-labelledby="t-quyet">
+  <h2 id="t-quyet">Quyết định</h2>
+  <div id="lich-su"></div>
+  <div class="hai">
+    <form id="f-quyet" novalidate>
+      <fieldset><legend>Hướng xử lý</legend>
+        <label class="chon"><input type="radio" name="huong" value="dat"> Đạt, chuyển sang chấm</label>
+        <label class="chon"><input type="radio" name="huong" value="yeu_cau_bo_sung"> Yêu cầu bổ sung</label>
+        <label class="chon"><input type="radio" name="huong" value="khong_dat_hoac_qua_han"> Không đạt hoặc quá hạn</label>
+        <div class="phu" id="vi-sao" hidden>
+          <label class="chon"><input type="radio" name="vi_sao" value="qua_han"> Quá hạn nộp</label>
+          <label class="chon"><input type="radio" name="vi_sao" value="khong_dat"> Không đạt điều kiện</label>
+        </div>
+        <label class="chon"><input type="radio" name="huong" value="bao_cao_sau_xet_chon"> Báo cáo sau xét chọn</label>
+      </fieldset>
+      <div class="canh" id="cho-qua" role="alert" hidden>
+        <strong id="cho-qua-dau"></strong><ul id="cho-qua-ds"></ul>
+        <label for="ly-do-cho-qua"><b>Lý do cho qua (bắt buộc)</b></label>
+        <textarea id="ly-do-cho-qua" rows="2" maxlength="5000"></textarea>
+      </div>
+      <div class="o"><label for="nguoi-quyet">Tên người quyết (bắt buộc)</label><input id="nguoi-quyet" type="text" maxlength="120" autocomplete="off"></div>
+      <div class="o"><label for="ly-do">Lý do (bắt buộc)</label><textarea id="ly-do" rows="3" maxlength="5000"></textarea></div>
+      <p class="ghi-chu" id="bo-sung" hidden></p>
+      <p class="ghi-chu" id="con-lai"></p>
+      <p class="loi" id="loi-quyet" role="alert"></p>
+      <div id="doi-quyet"></div>
+      <button class="chinh" id="nut-quyet">Lưu quyết định</button>
+    </form>
+    <div id="cot-thu" hidden>
+      <p id="thu-trong" hidden>Thư chưa có mục nào. Đánh dấu Đúng là lỗi hoặc Hỏi đội ở phần trên.</p>
+      <div id="thu-co">
+        <p style="margin-bottom:10px"><span class="nhan hoi" id="thu-nhan"></span> Bấm duyệt mới tính là duyệt. Bản này chưa gửi thật.</p>
+        <div class="doi" id="thu-doi" role="alert" hidden>Bạn vừa đổi đánh giá nên bản máy soạn đã khác. Bản bạn sửa chưa có thay đổi này.
+          <div><button type="button" id="thu-lay-moi">Lấy bản máy soạn mới</button><button type="button" id="thu-giu">Giữ bản tôi sửa</button></div></div>
+        <label for="thu"><b>Nội dung thư, sửa được</b></label>
+        <textarea class="thu" id="thu" rows="20" maxlength="20000" spellcheck="false" style="margin-top:6px"></textarea>
+        <p class="ghi-chu">Sổ lưu cả bản máy soạn và bản bạn duyệt.</p>
+        <button type="button" id="thu-bo-sua" hidden>Bỏ phần đã sửa, lấy lại bản máy soạn</button>
+      </div>
+    </div>
+  </div>
+</section>
+</template>
+
+<dialog id="xem-trang" aria-label="Trang gốc">
+  <div class="hop">
+    <div class="thanh">
+      <label for="v-tep">Tệp</label><select id="v-tep"></select>
+      <button type="button" id="v-truoc">Trang trước</button><span id="v-so" aria-live="polite"></span><button type="button" id="v-sau">Trang sau</button>
+      <span class="phai"><span class="thu-nghiem">Bản thử, dữ liệu giả lập</span> <button type="button" id="v-them">Thêm lỗi ở trang này</button> <button type="button" id="v-dong">Đóng</button></span>
+    </div>
+    <div class="than" id="v-than">
+      <div class="cuon" id="v-cuon" tabindex="0" aria-label="Nội dung trang"></div>
+      <form class="them-loi" id="f-them" novalidate hidden>
+        <h2>Thêm lỗi máy bỏ sót</h2>
+        <p class="ghi-chu" style="margin-bottom:16px">Ghi riêng là do người thêm, không tính vào kết quả của máy.</p>
+        <p style="margin-bottom:16px"><b id="t-cho"></b></p>
+        <div class="o"><label for="t-noi">Nội dung (bắt buộc)</label><textarea id="t-noi" rows="5" maxlength="1000"></textarea><p class="ghi-chu">Câu này vào thư gửi đội đúng như bạn viết.</p></div>
+        <fieldset><legend>Xử lý</legend>
+          <label class="chon"><input type="radio" name="xu_ly" value="dung_la_loi"> Đúng là lỗi, đề nghị sửa</label>
+          <label class="chon"><input type="radio" name="xu_ly" value="hoi_doi"> Hỏi đội, nhờ làm rõ</label>
+        </fieldset>
+        <p class="loi" id="t-loi" role="alert"></p>
+        <button class="chinh">Thêm vào sổ</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script src="/chung.js"></script>
+<script>
+"use strict";
+const chinh = $("chinh");
+const MUC = {ro: "Lỗi rõ", hoi: "Cần hỏi", xem: "Cần xem lại"};
+const KQ = {dung_la_loi: "Đúng là lỗi", hoi_doi: "Hỏi đội", bao_nham: "Báo nhầm", khong_cua_doi: "Không phải số của đội"};
+const HUONG = {dat: "Đạt, chuyển sang chấm", yeu_cau_bo_sung: "Yêu cầu bổ sung", khong_dat_hoac_qua_han: "Không đạt hoặc quá hạn", bao_cao_sau_xet_chon: "Báo cáo sau xét chọn"};
+const VI_SAO = {qua_han: "Quá hạn nộp", khong_dat: "Không đạt điều kiện"};
+let H = null, chon = null, xemTep = null, xemTrang = 1, xemTo = null, LUOT = 0;   // LUOT: số thứ tự của lần mở trang mới nhất; trả lời về muộn của trang cũ thì bỏ
+
+/* --- Danh sách --- */
+async function veDanhSach() {
+  const luot = ++LUOT, ds = await goi("/api/ho-so");
+  if (luot !== LUOT) return;
+  const hang = h => {
+    const mo = () => { location.hash = encodeURIComponent(h.ho_so); };
+    return E("tr", {onclick: mo},
+      E("td", {}, E("span", {lop: "ma"}, h.ho_so), E("button", {lop: "tron", onclick: e => { e.stopPropagation(); mo(); }}, h.ten)),
+      ...["ro", "hoi", "xem"].map(m => E("td", {lop: "so"}, h.so_muc[m] ? nhan(m, String(h.so_muc[m])) : "0")),
+      E("td", {lop: "so"}, String(h.so_nguoi_them)), E("td", {}, trangThai(h.trang_thai, h.da_xem, h.so_canh_bao)));
+  };
+  document.title = "Medaka, người xem lỗi";
+  chinh.replaceChildren(E("h1", {}, `${ds.length} hồ sơ`),
+    E("table", {lop: "bang to"}, E("thead", {}, E("tr", {}, E("th", {}, "Hồ sơ"), ...["Lỗi rõ", "Cần hỏi", "Cần xem lại", "Người thêm"].map(x => E("th", {lop: "so"}, x)), E("th", {}, "Trạng thái"))),
+      E("tbody", {}, ...ds.map(hang))));
+}
+
+/* --- Một hồ sơ --- */
+async function moHoSo(ma) {
+  const luot = ++LUOT, moi = await goi("/api/ho-so/" + encodeURIComponent(ma));
+  if (luot !== LUOT) return;
+  H = moi; NEN = dauNguoi(H);
+  chon = (H.canh_bao.find(x => !x.danh_gia) || H.canh_bao[0] || H.nguoi_them[0])?.id;
+  document.title = `${H.ho_so} ${H.ten}, Medaka`;
+  chinh.replaceChildren(E("div", {lop: "dau-hs", id: "dau-hs"}), E("div", {lop: "luoi"}, E("nav", {lop: "cot", id: "cot-trai", "aria-label": "Cảnh báo"}), E("section", {lop: "to khung", id: "cot-phai", "aria-live": "off"})),
+    $("mau-quyet").content.cloneNode(true));
+  $("nguoi-quyet").value = $("nguoi").value;
+  for (const r of $("f-quyet").querySelectorAll("[name=huong]")) if (!H.huong.includes(r.value)) r.closest("label").remove();
+  $("f-quyet").addEventListener("change", vePhanQuyet);
+  $("f-quyet").addEventListener("input", () => { $("loi-quyet").textContent = ""; });
+  $("f-quyet").addEventListener("submit", e => luuQuyet(e));
+  noiThu();
+  veHoSo();
+}
+/* Những gì người khác có thể vừa ghi: quyết định, đánh giá từng cảnh báo, lỗi thêm tay. Đổi trong lúc mình đang viết quyết định thì nút lưu khóa tới khi đọc lại. */
+let NEN = null;
+const dauNguoi = h => ({pb: h.phien_ban, quyet: h.quyet_dinh.at(-1)?.id ?? null, dg: Object.fromEntries(h.canh_bao.map(x => [x.id, x.danh_gia?.id ?? null])), them: h.nguoi_them.map(x => x.id)});
+function nguoiKhacDoi(truoc, sau, cuaMinh = {}) {
+  const q = H.quyet_dinh.at(-1);
+  if (truoc.quyet !== sau.quyet && q) return `${q.nguoi} vừa quyết “${q.vi_sao ? VI_SAO[q.vi_sao] : HUONG[q.huong]}” sau khi bạn mở trang này. Đọc lại rồi lưu nếu vẫn muốn quyết khác.`;
+  if (truoc.pb !== sau.pb) return "Đội vừa nộp phiên bản mới sau khi bạn mở trang này. Đọc lại rồi quyết.";
+  if (Object.keys({...truoc.dg, ...sau.dg}).some(k => k !== cuaMinh.canh_bao && truoc.dg[k] !== sau.dg[k])) return "Có người vừa đánh giá cảnh báo khác đi, hoặc máy vừa kiểm lại, sau khi bạn mở trang này. Đọc lại rồi quyết.";
+  if ([...truoc.them, ...sau.them].some(k => k !== cuaMinh.them && truoc.them.includes(k) !== sau.them.includes(k))) return "Có người vừa thêm hoặc rút một lỗi sau khi bạn mở trang này. Đọc lại rồi quyết.";
+  return "";
+}
+function khoaQuyet(chu) { $("nut-quyet").disabled = true; $("doi-quyet").replaceChildren(hopDoc(chu, () => { $("nut-quyet").disabled = false; }, {style: "margin:0 0 12px"})); }
+/* Nhận bản mới nhất từ máy chủ. cuaMinh: thứ chính người này vừa ghi, không tính là người khác đổi. */
+function nhanMoi(moi, cuaMinh) {
+  H = moi;
+  const sau = dauNguoi(H), chu = nguoiKhacDoi(NEN, sau, cuaMinh); NEN = sau;
+  if (chu) khoaQuyet(chu);
+}
+function veHoSo() { veDau(); veTrai(); vePhai(); veLichSu(); vePhanQuyet(); }
+const timMuc = () => H.canh_bao.find(x => x.id === chon) || H.nguoi_them.find(x => x.id === chon);
+
+function veDau() {
+  $("dau-hs").replaceChildren(E("button", {onclick: () => { location.hash = ""; }}, "Danh sách"), E("h1", {}, `${H.ho_so} ${H.ten}`), E("span", {}, `Phiên bản ${H.phien_ban}`),
+    trangThai(H.trang_thai, H.da_xem, H.canh_bao.length), !H.du_an ? "" : E("a", {href: "/quy-trinh#" + encodeURIComponent(H.du_an.ma)}, `Mở phần theo dõi của ${H.du_an.ma}`), H.trang_thai !== "dat" ? "" : E("a", {href: "/quy-trinh#" + encodeURIComponent(H.ho_so)}, "Xem bộ tài liệu cho giám khảo"),
+    E("span", {lop: "phai"}, ...H.tep.map(t => E("button", {onclick: () => moXem(t.ten, 1)}, "Mở " + t.ten)), E("button", {lop: "chinh", onclick: () => moThem()}, "Thêm lỗi máy bỏ sót")));
+}
+
+function veTrai() {
+  const nut = (x, ten, phu, ...nhanNho) => E("button", {lop: "cb to", "data-id": x.id, "aria-current": String(x.id === chon), onclick: () => { chon = x.id; veTrai(); vePhai(); $("cot-trai").querySelector("[aria-current=true]").focus(); }},
+    E("strong", {}, ten), E("small", {}, phu), ...nhanNho);
+  const nhom = (ten, ds) => ds.length ? E("div", {lop: "nhom"}, E("h3", {}, `${ten} (${ds.length})`), ...ds) : null;
+  $("cot-trai").replaceChildren(...[
+    H.du_an && E("p", {lop: "doc-lai", style: "margin:0"}, `Báo cáo sau xét chọn, xét tới ngày ${ngay(H.du_an.ngay_xet)}. Cho qua thì nhánh 7 mới tính tiến độ và ngân sách.`),
+    H.ai_loi && E("p", {lop: "canh"}, "AI chưa đọc được hồ sơ này. Cảnh báo chỉ dựa trên luật, có thể thiếu."),
+    ...Object.entries(MUC).map(([m, ten]) => nhom(ten, H.canh_bao.filter(x => x.muc === m).map(x => nut(x, x.ten, x.tom_tat, x.danh_gia ? nhan(x.danh_gia.ket_qua, KQ[x.danh_gia.ket_qua]) : nhan("", "Chưa xem"))))),
+    nhom("Do người thêm", H.nguoi_them.map(x => nut(x, x.noi_dung, `${x.tep}, trang ${x.trang}. ${x.nguoi} thêm`, nhan(x.xu_ly, KQ[x.xu_ly])))),
+    !H.canh_bao.length && !H.nguoi_them.length && E("p", {}, "Máy không thấy lỗi nào. Mở tệp để tự kiểm, hoặc ra quyết định ở dưới."),
+    !H.du_an && E("details", {lop: "nhom"}, E("summary", {}, H.khai_bao.length ? `Khai báo về lợi ích (${H.khai_bao.length})` : "Hồ sơ không có khai báo về lợi ích"),
+      H.khai_bao.length ? E("ul", {}, ...H.khai_bao.map(x => E("li", {}, `“${x.trich}” ${x.noi}`))) : E("p", {lop: "ghi-chu"}, "Bộ luật không bắt buộc phần này nên đây không phải lỗi. Lúc phân công, máy vẫn so danh sách giám khảo với hồ sơ.")),
+    H.ai_bo.length > 0 && E("details", {lop: "nhom"}, E("summary", {}, `AI đọc thấy rồi tự bỏ (${H.ai_bo.length})`),
+      E("p", {lop: "ghi-chu"}, "Hai lượt đọc không giống nhau, và lượt đọc lại cho là không đúng mục. Thấy bỏ nhầm thì bấm thêm lỗi."),
+      E("ul", {}, ...H.ai_bo.map(x => E("li", {}, `${x.ten}: ${x.chu}. “${x.trich}” ${x.tep}, trang ${x.trang}. ${x.ly_do}`))))].filter(Boolean));
+}
+
+function khungAnh(bam, trang, to, moTa, bam_vao) {
+  const o = E(bam_vao ? "button" : "div", {lop: "anh", type: bam_vao && "button", onclick: bam_vao, "aria-label": bam_vao && "Phóng to " + moTa}, E("img", {src: `/trang/${bam}/${trang}.png`, alt: moTa}));
+  for (const [x0, y0, x1, y1] of to || []) {
+    const i = E("i"); Object.assign(i.style, {left: x0 * 100 + "%", top: y0 * 100 + "%", width: (x1 - x0) * 100 + "%", height: (y1 - y0) * 100 + "%"}); o.append(i);
+  }
+  return o;
+}
+async function chuTach(bam, trang, trich) {
+  const ds = await goi(`/api/chu/${bam}/${trang}`).catch(() => []);
+  return E("div", {lop: "chu-tach"}, E("p", {lop: "ghi-chu"}, "Chưa có ảnh trang gốc. Đây là phần chữ máy đã tách."), ...ds.map(c => E("p", {}, (trich || []).includes(c) ? E("q", {}, c) : c)));
+}
+
+/* Hai nguồn thì luôn đứng cạnh nhau, kể cả cùng một trang. Nhiều hơn thì gộp theo trang. */
+function gopNguon(ds) {
+  ds = ds.filter(n => n.tep);
+  if (ds.length <= 2) return ds.map(n => ({...n, cau: [n.trich]}));
+  const g = new Map();
+  for (const n of ds) {
+    const k = [n.bam, n.trang, n.vi_tri].join("|");
+    if (g.has(k)) { g.get(k).cau.push(n.trich); g.get(k).to_sang.push(...n.to_sang); } else g.set(k, {...n, to_sang: [...n.to_sang], cau: [n.trich]});
+  }
+  return [...g.values()];
+}
+
+function vePhai() {
+  const o = $("cot-phai"), x = timMuc();
+  if (!x) { o.replaceChildren(E("p", {}, "Chưa có mục nào để xem.")); return; }
+  const cuaNguoi = "xu_ly" in x, ngPhai = cuaNguoi ? [{...x, ho_so: H.ho_so, to_sang: [], cau: [], co_anh: H.tep.find(t => t.ten === x.tep)?.so_trang}] : gopNguon(x.nguon);
+  const the = ngPhai.map(n => {
+    const khac = n.ho_so !== H.ho_so, moTa = `${khac ? "Hồ sơ " + n.ho_so + ", " : ""}${n.tep}${n.trang ? ", trang " + n.trang : ", " + (n.vi_tri || "")}`;
+    const f = E("figure", {}, E("figcaption", {}, E("b", {}, moTa), ...n.cau.filter(Boolean).flatMap((c, i) => [i ? E("br") : null, E("q", {}, c)])));
+    if (n.co_anh) {
+      f.append(khungAnh(n.bam, n.trang, n.to_sang, moTa, khac ? null : () => moXem(n.tep, n.trang, n.to_sang)));
+      if (!cuaNguoi && !n.to_sang.length) f.append(E("p", {lop: "ghi-chu"}, "Không định vị được câu trích trên trang. Đọc câu ở trên rồi tự tìm."));
+    } else if (n.trang) chuTach(n.bam, n.trang, n.cau).then(e => f.append(e));
+    return f;
+  });
+  const nut3 = cuaNguoi ? E("div", {lop: "nut-3"}, E("button", {onclick: e => bamDoi(e) || ghi("/api/rut-loi", {loi: x.id})}, "Rút lại lỗi này"))
+    : E("div", {lop: "nut-3"}, ...Object.entries(KQ).filter(([k]) => k !== "khong_cua_doi" || x.chon_so.length).map(([k, ten]) => E("button", {"data-kq": k, lop: x.danh_gia?.ket_qua === k ? k : "", "aria-pressed": String(x.danh_gia?.ket_qua === k), onclick: e => bamDoi(e) ? null : k === "khong_cua_doi" ? hoiSo(x) : danhGia(x, k)}, ten)));
+  o.replaceChildren(E("h2", {tabindex: "-1"}, cuaNguoi ? x.noi_dung : x.ten), E("p", {}, cuaNguoi ? `${x.nguoi} thêm lúc ${luc(x.luc)}. Không tính vào kết quả của máy.` : x.tom_tat), nut3, E("div", {id: "chon-so"}),
+    E("p", {lop: "vao"}, cuaNguoi ? "" : cauVaoThu(x)), E("p", {lop: "loi", id: "loi-xem", role: "alert"}), !cuaNguoi && docLai(x) || "", !cuaNguoi && chuTuAnh(x) || "",
+    the.length ? E("div", {lop: "trang" + (the.length === 1 ? " mot" : "")}, ...the)
+      : E("div", {}, E("p", {}, "Không có trang để chỉ, vì máy đã tìm trong mọi tệp mà không thấy. Mở từng tệp để tự kiểm."), E("div", {lop: "nut-3"}, ...H.tep.map(t => E("button", {onclick: () => moXem(t.ten, 1)}, "Mở " + t.ten)))));
+}
+/* Nhánh 3 hỏi lại nhánh 1: mỗi số nói về điều gì. Chỉ để tham khảo, cảnh báo giữ nguyên. */
+const CUA_AI = {doi: "số của đội", ben_khac: "có vẻ không phải số của đội", khong_ro: "chưa rõ số của ai"}, LUC_SO = {da_co: "đã có", ke_hoach: "mới là kế hoạch", khong_ro: "chưa rõ đã có hay kế hoạch"};
+const docLai = x => x.doc_lai?.length > 0 && E("div", {lop: "doc-lai"}, E("b", {}, "AI đọc lại trang gốc"), E("ul", {lop: "ds-canh"}, ...x.doc_lai.map(d => E("li", {}, E("b", {}, d.chu), `, ${d.noi}: `, d.noi_ve ? `${d.noi_ve.replace(/[.\s]+$/, "")}; ${CUA_AI[d.cua_ai]}; ${LUC_SO[d.luc]}.` : `chưa rõ, ${d.chua_ro}. Bạn tự xem trang gốc.`, d.trich && E("p", {lop: "ghi-chu", style: "margin:0"}, `Căn cứ: “${d.trich}”`)))),
+  E("p", {lop: "ghi-chu"}, "AI chỉ giải thích, không chọn số đúng."));
+const chuTuAnh = x => x.chu_tu_anh && E("div", {lop: "doc-lai"}, E("b", {}, "AI đọc chữ từ ảnh của trang này"), ...x.chu_tu_anh.map(c => E("p", {}, c)), E("p", {lop: "ghi-chu"}, "So lại với ảnh trang gốc. Chữ này được dùng ở bước kiểm và ghi rõ là đọc từ ảnh."));
+function cauVaoThu(x) {
+  if (!x.vao_thu) return x.loai === "trung_ho_so" ? "Mục này liên quan đội khác nên không đưa vào thư." : "Đây là lỗi đọc của máy nên không đưa vào thư.";
+  const k = x.danh_gia?.ket_qua;
+  if (!k) return "Chọn một mục. Đổi ý lúc nào cũng được, sổ giữ cả lần chọn cũ.";
+  if (k === "khong_cua_doi") return `Không phải số của đội: ${x.nguon.filter(n => x.danh_gia.so_sai.includes(n.id)).map(n => n.chu).join(", ")}. Các bước sau không dùng số này.`;
+  return k === "bao_nham" ? `${x.danh_gia.nguoi} đánh dấu báo nhầm: cảnh báo sai, chưa xác nhận số nào đúng. Không đưa vào thư.` : "Câu trong thư: " + (k === "dung_la_loi" ? x.sua : x.hoi);
+}
+
+async function ghi(duong, them) {
+  const ten = $("nguoi").value.trim(), loi = $("loi-xem");
+  if (!ten) { loi.textContent = "Điền tên người xem ở góc trên bên phải trước khi ghi sổ."; $("nguoi").focus(); return false; }
+  const nut = [...chinh.querySelectorAll(".nut-3 button")]; nut.forEach(b => { b.disabled = true; });
+  const dang = timMuc(), chonLai = () => { if (!timMuc()) chon = (H.canh_bao.find(y => y.ten === dang?.ten && y.tom_tat === dang.tom_tat) || H.canh_bao[0] || H.nguoi_them[0])?.id; };
+  const luot = LUOT;
+  try {
+    const moi = await goi(duong, {ho_so: H.ho_so, phien_ban: H.phien_ban, nguoi: ten, ...them});
+    if (luot !== LUOT) return false;   // đã ghi xong, nhưng người dùng đã mở hồ sơ khác
+    nhanMoi(moi, {canh_bao: them.canh_bao, them: them.loi}); chonLai(); veHoSo(); return true;
+  }
+  catch (e) {
+    const ma = H.ho_so, moi_ = e.daDoi && luot === LUOT ? await goi("/api/ho-so/" + encodeURIComponent(ma)).catch(() => H) : null;
+    if (luot !== LUOT) { chinh.prepend(E("p", {lop: "canh", role: "alert"}, `Chưa ghi ở ${ma}. ${e.message}`)); return false; }
+    // Có người vừa ghi khác đi: tải lại để thấy, và khóa nút tới khi người bấm nói là đã đọc.
+    if (e.daDoi) { nhanMoi(moi_); chonLai(); veHoSo(); moiSang = performance.now(); }
+    const moi = [...chinh.querySelectorAll(".nut-3 button")]; moi.forEach(b => { b.disabled = Boolean(e.daDoi); });
+    if (e.daDoi) $("loi-xem").replaceChildren(hopDoc(e.message, () => moi.forEach(b => { b.disabled = false; }))); else $("loi-xem").textContent = e.message;
+    return false;
+  }
+}
+/* Phải chỉ rõ số nào không phải của đội, vì một cảnh báo thường có hai số. */
+function hoiSo(x) {
+  const cu = x.danh_gia?.so_sai || [], loi = E("p", {lop: "loi", role: "alert"});
+  const f = E("form", {lop: "chon-so"}, E("fieldset", {}, E("legend", {}, "Số nào không phải của đội?"),
+    ...x.nguon.filter(n => x.chon_so.includes(n.id)).map(n => E("label", {lop: "chon"}, E("input", {type: "checkbox", value: n.id, checked: cu.includes(n.id) || x.chon_so.length === 1}), ` ${n.chu}, ${n.tep} trang ${n.trang}`))), loi, E("button", {lop: "chinh"}, "Loại số này khỏi số liệu của đội"));
+  f.addEventListener("submit", e => { e.preventDefault(); const so = [...f.querySelectorAll(":checked")].map(o => o.value); if (so.length) danhGia(x, "khong_cua_doi", so); else loi.textContent = "Chọn ít nhất một số."; });
+  $("chon-so").replaceChildren(f); f.querySelector("input").focus();
+}
+/* Đánh dấu xong thì màn hình tự sang cảnh báo kế tiếp, nút vẫn nằm chỗ cũ. Lần bấm thứ hai của cú bấm đôi, và phím đang giữ, không được rơi vào cảnh báo chưa ai đọc.
+   Với bàn phím: sang cảnh báo mới thì con trỏ đứng ở tiêu đề, ở lại thì đứng đúng nút vừa bấm. Không bao giờ tự nhảy vào một nút khác, vì nhấn Enter lần nữa sẽ ghi nhầm. */
+let moiSang = 0;
+const bamDoi = e => e.detail > 1 || performance.now() - moiSang < 700;
+chinh.addEventListener("keydown", e => { if (e.repeat && e.target.closest(".nut-3")) e.preventDefault(); });
+async function danhGia(x, k, so) {
+  const lanDau = !x.danh_gia;
+  if (!await ghi("/api/danh-gia", {canh_bao: x.id, ket_qua: k, so_sai: so || [], da_xem: x.danh_gia?.id ?? null})) return;
+  let sang = false;
+  if (lanDau) {
+    const i = H.canh_bao.findIndex(y => y.id === x.id), sau = [...H.canh_bao.slice(i + 1), ...H.canh_bao.slice(0, i)].find(y => !y.danh_gia);
+    if (sau) { chon = sau.id; veTrai(); vePhai(); sang = true; }
+  }
+  moiSang = performance.now();
+  chinh.querySelector(sang ? "#cot-phai h2" : `.nut-3 [data-kq="${k}"]`)?.focus({preventScroll: true});
+}
+
+/* --- Quyết định --- */
+function veLichSu() {
+  const the = (q, cu) => E("div", {lop: "da-quyet" + (cu ? " cu" : "")}, E("b", {}, q.vi_sao ? VI_SAO[q.vi_sao] : HUONG[q.huong]), ` do ${q.nguoi} quyết lúc ${luc(q.luc)}.`, E("p", {}, "Lý do: " + q.ly_do),
+    q.ly_do_cho_qua && E("p", {}, `Cho qua ${q.so_con_loi} mục đã xác nhận là lỗi. Lý do: ${q.ly_do_cho_qua}`),
+    q.so_chua_xem ? E("p", {}, `Lúc quyết còn ${q.so_chua_xem}/${q.so_canh_bao} cảnh báo chưa xem.`) : null,
+    q.thu_duyet && E("details", {}, E("summary", {}, `Thư đã được ${q.nguoi} duyệt, chưa gửi` + (q.thu_duyet === q.thu_may ? "" : ". Có sửa tay")), E("div", {lop: "thu", style: "margin-top:10px;background:#fff"}, q.thu_duyet)),
+    q.thu_duyet && q.thu_duyet !== q.thu_may && E("details", {}, E("summary", {}, "Bản máy soạn trước khi sửa"), E("div", {lop: "thu", style: "margin-top:10px;background:#fff"}, q.thu_may)));
+  const ds = [...H.quyet_dinh].reverse();
+  $("lich-su").replaceChildren(...(H.bo_sung.han ? [E("p", {}, E("b", {}, H.bo_sung.tre ? "Đội đã quá hạn bổ sung, hạn là " : "Đội nộp bổ sung trước hết ngày "), ngay(H.bo_sung.han), H.bo_sung.tre ? ". Người xem lỗi chọn lại hướng, máy không tự loại." : ".")] : []), ...ds.slice(0, 1).map(q => the(q)), ...(ds.length > 1 ? [E("details", {style: "margin-top:10px"}, E("summary", {}, `${ds.length - 1} quyết định trước đó`), ...ds.slice(1).map(q => the(q, true)))] : []));
+}
+const giaTri = ten => $("f-quyet").querySelector(`[name=${ten}]:checked`)?.value || null;
+function vePhanQuyet() {
+  const h = giaTri("huong"), quaHan = h === "khong_dat_hoac_qua_han" && giaTri("vi_sao") === "qua_han", con = H.canh_bao.length - H.da_xem, choQua = h === "dat" && H.con_loi.length > 0;
+  $("vi-sao").hidden = h !== "khong_dat_hoac_qua_han";
+  $("cho-qua").hidden = !choQua;
+  $("cho-qua-dau").textContent = `Hồ sơ còn ${H.con_loi.length} mục đã xác nhận là lỗi:`;
+  $("cho-qua-ds").replaceChildren(...H.con_loi.map(x => E("li", {}, x)));
+  $("con-lai").textContent = !con ? "" : quaHan ? `Còn ${con} cảnh báo chưa xem. Vẫn quyết định được, sổ sẽ ghi rõ số này.` : `Còn ${con} cảnh báo chưa xem. Xem hết rồi mới quyết định được, trừ hồ sơ quá hạn.`;
+  const thu = h === "yeu_cau_bo_sung";
+  const b = H.bo_sung;
+  $("bo-sung").hidden = !thu;
+  $("bo-sung").textContent = b.het ? `Đã dùng hết ${b.toi_da} lần bổ sung theo bộ luật. Medaka không chặn, nhưng cho thêm lần nữa thì ghi rõ vì sao ở ô Lý do.` : `Đây là lần bổ sung ${b.da_dung + 1}/${b.toi_da}. Đội có ${b.so_ngay} ngày kể từ hôm duyệt thư.`;
+  $("nut-quyet").textContent = thu ? "Duyệt thư và lưu quyết định" : "Lưu quyết định";
+  $("cot-thu").hidden = !thu;
+  veThu();
+}
+
+/* Bản đang sửa giữ trong thẻ trình duyệt này tới khi duyệt. goc: bản máy soạn mà người sửa đã dựa vào. */
+const khoaThu = () => `thu:${H.ho_so}:${H.phien_ban}`;
+const banSua = () => JSON.parse(sessionStorage.getItem(khoaThu()) || "null");
+function veThu() {
+  const b = banSua(), doi = Boolean(b) && b.goc !== H.thu;
+  $("thu-trong").hidden = Boolean(H.thu); $("thu-co").hidden = !H.thu;
+  if (!H.thu) return;
+  const chu = b ? b.sua : H.thu;
+  if ($("thu").value !== chu) $("thu").value = chu;
+  $("thu-nhan").textContent = b ? "Thư nháp, đã sửa tay" : "Thư nháp máy soạn";
+  $("thu-doi").hidden = !doi; $("thu-bo-sua").hidden = !b || doi;
+}
+function noiThu() {
+  const boSua = () => { sessionStorage.removeItem(khoaThu()); $("loi-quyet").textContent = ""; veThu(); };
+  $("thu").addEventListener("input", e => {
+    const goc = banSua()?.goc ?? H.thu;
+    if (e.target.value === goc && goc === H.thu) sessionStorage.removeItem(khoaThu()); else sessionStorage.setItem(khoaThu(), JSON.stringify({goc, sua: e.target.value}));
+    $("loi-quyet").textContent = ""; veThu();
+  });
+  $("thu-lay-moi").addEventListener("click", boSua);
+  $("thu-bo-sua").addEventListener("click", () => { if (confirm("Bỏ phần bạn đã sửa trong thư?")) boSua(); });
+  $("thu-giu").addEventListener("click", () => { sessionStorage.setItem(khoaThu(), JSON.stringify({goc: H.thu, sua: $("thu").value})); $("loi-quyet").textContent = ""; veThu(); $("thu").focus(); });
+}
+async function luuQuyet(e, daDoc = []) {
+  e?.preventDefault();
+  const h = giaTri("huong"), loi = $("loi-quyet"), can = (o, chu) => { if ($(o).value.trim()) return false; loi.textContent = chu; $(o).focus(); return true; };
+  loi.textContent = "";
+  if (!h) { loi.textContent = "Chọn hướng xử lý."; return; }
+  if (h === "khong_dat_hoac_qua_han" && !giaTri("vi_sao")) { loi.textContent = "Chọn Quá hạn nộp hoặc Không đạt điều kiện."; return; }
+  const con = H.canh_bao.length - H.da_xem;
+  if (con && !(h === "khong_dat_hoac_qua_han" && giaTri("vi_sao") === "qua_han")) { loi.textContent = `Còn ${con} cảnh báo chưa xem. Xem hết rồi mới quyết định được.`; return; }
+  if ((!$("cho-qua").hidden && can("ly-do-cho-qua", "Điền lý do cho qua.")) || can("nguoi-quyet", "Điền tên người quyết.") || can("ly-do", "Điền lý do.")) return;
+  if (h === "yeu_cau_bo_sung" && H.thu) {
+    if (!$("thu-doi").hidden) { loi.textContent = "Chọn lấy bản máy soạn mới hoặc giữ bản bạn sửa trước khi duyệt."; return; }
+    if (can("thu", "Thư đang trống. Viết nội dung hoặc lấy lại bản máy soạn.")) return;
+  }
+  if ($("doi-quyet").firstChild) return;   // có thay đổi mà chưa bấm "Đã đọc"
+  $("nut-quyet").disabled = true;
+  const luot = LUOT, ma = H.ho_so;
+  try {
+    const moi = await goi("/api/quyet-dinh", {ho_so: H.ho_so, phien_ban: H.phien_ban, dau: H.dau, nguoi: $("nguoi-quyet").value, huong: h, ly_do: $("ly-do").value,
+      vi_sao: h === "khong_dat_hoac_qua_han" ? giaTri("vi_sao") : null, ly_do_cho_qua: $("cho-qua").hidden ? null : $("ly-do-cho-qua").value, ...(h === "yeu_cau_bo_sung" ? {thu_may: H.thu, thu_duyet: $("thu").value, da_doc: daDoc} : {})});
+    if (h === "yeu_cau_bo_sung") sessionStorage.removeItem(khoaThu());
+    if (luot !== LUOT) return;
+    H = moi; NEN = dauNguoi(H);
+    $("f-quyet").reset(); $("nguoi-quyet").value = $("nguoi").value; veHoSo(); $("t-quyet").scrollIntoView({block: "start"});
+  } catch (x) {
+    const cu = H, moi = await goi("/api/ho-so/" + encodeURIComponent(ma)).catch(() => cu);
+    if (luot !== LUOT) { chinh.prepend(E("p", {lop: "canh", role: "alert"}, `Chưa lưu quyết định ở ${ma}. ${x.message}`)); return; }
+    nhanMoi(moi); if (!timMuc()) chon = (H.canh_bao.find(y => !y.danh_gia) || H.canh_bao[0] || H.nguoi_them[0])?.id;
+    veHoSo();
+    if (x.daDoi) khoaQuyet(x.message);
+    else if (x.canDoc) loi.replaceChildren(hopNghi(x.canDoc, () => luuQuyet(null, [...daDoc, ...x.canDoc]), x.viSao)); else loi.textContent = x.message;
+  } finally { if (luot === LUOT) $("nut-quyet").disabled = Boolean($("doi-quyet").firstChild); }
+}
+
+/* --- Xem trang gốc và thêm lỗi --- */
+function moXem(tep, trang, to = null, them = false) {
+  xemTep = H.tep.find(t => t.ten === tep) || H.tep[0]; xemTrang = trang || 1; xemTo = to;
+  $("v-tep").replaceChildren(...H.tep.map(t => E("option", {value: t.ten, selected: t === xemTep}, t.ten)));
+  hienForm(them); veXem();
+  if (!$("xem-trang").open) $("xem-trang").showModal();
+  if (them) $("t-noi").focus();
+}
+function moThem() { const x = timMuc(), n = x && ("xu_ly" in x ? x : x.nguon.find(n => n.trang && n.ho_so === H.ho_so)); moXem(n?.tep, n?.trang, null, true); }
+function hienForm(them) { $("f-them").hidden = !them; $("v-them").hidden = them; $("v-than").classList.toggle("them", them); }
+async function veXem() {
+  const n = xemTep.so_trang, moTa = `${xemTep.ten}, trang ${xemTrang}`;
+  $("v-so").textContent = n ? `Trang ${xemTrang}/${n}` : `Trang ${xemTrang}`;
+  $("v-truoc").disabled = xemTrang <= 1; $("v-sau").disabled = Boolean(n) && xemTrang >= n;
+  $("t-cho").textContent = moTa;
+  const o = n ? khungAnh(xemTep.bam, xemTrang, xemTo, moTa) : await chuTach(xemTep.bam, xemTrang);
+  $("v-cuon").replaceChildren(o); $("v-cuon").scrollTop = 0;
+}
+$("v-tep").addEventListener("change", e => { xemTep = H.tep.find(t => t.ten === e.target.value); xemTrang = 1; xemTo = null; veXem(); });
+$("v-truoc").addEventListener("click", () => { xemTrang--; xemTo = null; veXem(); });
+$("v-sau").addEventListener("click", () => { xemTrang++; xemTo = null; veXem(); });
+$("v-them").addEventListener("click", () => { hienForm(true); $("t-noi").focus(); });
+$("v-dong").addEventListener("click", () => $("xem-trang").close());
+$("f-them").addEventListener("input", () => { $("t-loi").textContent = ""; });
+$("f-them").addEventListener("submit", async e => {
+  e.preventDefault();
+  const noi = $("t-noi").value.trim(), xl = $("f-them").querySelector("[name=xu_ly]:checked")?.value, ten = $("nguoi").value.trim();
+  if (!ten) { $("t-loi").textContent = "Đóng khung này và điền tên người xem ở góc trên bên phải."; return; }
+  if (!noi) { $("t-loi").textContent = "Điền nội dung lỗi."; $("t-noi").focus(); return; }
+  if (!xl) { $("t-loi").textContent = "Chọn Đúng là lỗi hoặc Hỏi đội."; return; }
+  const nut = $("f-them").querySelector("button"); if (nut.disabled) return;
+  nut.disabled = true;
+  const luot = LUOT;
+  try {
+    const moi = await goi("/api/them-loi", {ho_so: H.ho_so, phien_ban: H.phien_ban, nguoi: ten, tep: xemTep.ten, trang: xemTrang, noi_dung: noi, xu_ly: xl});
+    if (luot !== LUOT) return;
+    nhanMoi(moi, {them: moi.nguoi_them.at(-1).id});
+    chon = H.nguoi_them.at(-1).id; $("f-them").reset(); $("xem-trang").close(); veHoSo();
+  } catch (x) { $("t-loi").textContent = x.message; } finally { nut.disabled = false; }
+});
+
+/* --- Chung --- */
+$("nguoi").value = tenDaCo();
+$("nguoi").addEventListener("input", e => {
+  const cu = tenDaCo(), q = $("nguoi-quyet");
+  if (q && q.value === cu) q.value = e.target.value;
+  sessionStorage.setItem("nguoi", e.target.value); if ($("loi-xem")) $("loi-xem").textContent = "";
+});
+async function dieuHuong() {
+  const ma = decodeURIComponent(location.hash.slice(1)), luot = LUOT + 1;
+  try { await (ma ? moHoSo(ma) : veDanhSach()); if (luot === LUOT) window.scrollTo(0, 0); }
+  catch (e) { if (luot !== LUOT) return; chinh.replaceChildren(E("p", {lop: "loi"}, e.message), E("button", {onclick: () => { location.hash = ""; dieuHuong(); }}, "Về danh sách")); }
+}
+window.addEventListener("hashchange", dieuHuong);
+dieuHuong();
+</script>
+</body>
+</html>
