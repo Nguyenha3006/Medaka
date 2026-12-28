@@ -35,3 +35,7 @@ Thumbs.db
 .idea/
 .claude/
 .aistudio/
+
+# Bản in thử do lệnh tạo ra
+nhanh/4-hoi-dong/mau/
+nhanh/dieu-phoi/chay-tron-*.md

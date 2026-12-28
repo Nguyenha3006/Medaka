@@ -395,7 +395,7 @@ class DoiSlide(unittest.TestCase):
         p.save(d / "a.pptx")
         doi_slide.doi_mot(doi_slide.libreoffice(), d / "a.pptx", d / "ra" / "a.pdf")
         if sys.platform == "win32":
-            dong.pop()   # LibreOffice trên Windows vẽ chồng dòng có ✅ 🚀 lên nhau, xem viec-sau.md; bản Docker vẫn kiểm đủ bốn dòng
+            dong.pop()   # LibreOffice trên Windows vẽ chồng dòng có ✅ 🚀 lên nhau; bản Docker vẫn kiểm đủ bốn dòng
         for _, chu in dong:
             self.assertEqual(len(trang_goc.to_sang(str(d / "ra" / "a.pdf"), 1, chu)), 1, chu)
 

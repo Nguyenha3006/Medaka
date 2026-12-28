@@ -1,6 +1,6 @@
 # Medaka: thiết kế hệ thống 7 nhánh
 
-Bản 4, ngày 25/12/2026, sửa sau khi thử. Bổ sung cho [giai-phap.md](giai-phap.md) và [khuon-mau.md](khuon-mau.md).
+Bản 4, ngày 25/12/2026, sửa sau khi thử.
 
 ![Bản vẽ hệ thống](ban-ve.png)
 
@@ -40,7 +40,7 @@ Số lần và thời hạn bổ sung nằm trong bộ luật. Hết lượt ho�
 | 6 Thông báo | AI + code | Viết thư nháp | Kiểm nguồn, chặn lộ tên giám khảo |
 | 7 Theo dõi | AI + code | Đọc báo cáo tiến độ | Hạn, tiền, cột mốc |
 
-Đây là thiết kế. Cả 7 nhánh đã có mã và chạy được, mới thử trên hồ sơ giả lập. AI đọc được cả trang chỉ có ảnh, chưa đọc video. Phần nào chạy thật, phần nào chưa: [trang-thai.md](trang-thai.md).
+Đây là thiết kế. Cả 7 nhánh đã có mã và chạy được, mới thử trên hồ sơ giả lập. AI đọc được cả trang chỉ có ảnh, chưa đọc video. Phần nào chạy thật, phần nào chưa: xem mục “What works today” trong [README](README.md#what-works-today).
 
 Vì sao chọn vậy:
 
@@ -52,7 +52,7 @@ Vì sao chọn vậy:
 
 ### Bộ luật chương trình
 
-Gồm 3 tầng: nền chung, chương trình, khách hàng. Tầng dưới chỉ được siết, không được nới. Mỗi luật có nguồn trong thể lệ, ban tổ chức duyệt trước khi mở vòng và không đổi giữa vòng. Chi tiết ở [khuon-mau.md](khuon-mau.md).
+Gồm 3 tầng: nền chung, chương trình, khách hàng. Tầng dưới chỉ được siết, không được nới. Mỗi luật có nguồn trong thể lệ, ban tổ chức duyệt trước khi mở vòng và không đổi giữa vòng.
 
 | Nhánh | Đọc gì từ bộ luật |
 |---|---|
@@ -204,7 +204,7 @@ Hai bài sát bài toán nhất ([7] và [9]) lại ít trích dẫn vì mới r
 
 ## 6. Ghép phần đã làm
 
-Bảng này ghi phần có sẵn lúc bắt đầu ghép. Tình trạng hiện nay ở [trang-thai.md](trang-thai.md).
+Bảng này ghi phần có sẵn lúc bắt đầu ghép. Tình trạng hiện nay ở [README](README.md#what-works-today).
 
 | Phần đã có | Thuộc | Còn thiếu |
 |---|---|---|

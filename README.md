@@ -1,145 +1,192 @@
 # Medaka
 
-Medaka giúp ban tổ chức cuộc thi hoặc quỹ tài trợ soát hồ sơ dự thi: tìm chỗ thiếu, chỗ các tệp ghi khác nhau, chuẩn bị tài liệu cho giám khảo, gộp điểm, soạn thư nháp và theo dõi dự án sau khi được chọn. Mỗi cảnh báo đều chỉ ra tệp và trang gốc.
+Medaka helps the people who run competitions and grant programmes check applications. It finds what is missing and where the files of one application disagree, prepares the judges, combines their scores, drafts the letters, and follows the selected projects until the last payment. Every alert points to the file and page it came from.
 
-Medaka không tự loại hồ sơ, không tự chấm điểm, không gửi thư và không chuyển tiền. Người quyết mọi việc đó.
+Medaka never rejects an application, gives a score, sends a letter or moves money. People make those decisions.
 
-![Màn hình Xem lỗi của hồ sơ B04: slide ghi 12 tuần, thuyết minh ghi 10 tuần, hai trang gốc mở cạnh danh sách cảnh báo](anh/man-hinh/9-giao-dien-moi.png)
+![Review screen: the slides say 1,240 pupils and the proposal says 860, with both source pages open beside the list of alerts](anh/review.png)
 
-**Đây là bản thử.** Chưa có tài khoản và mật khẩu: ai mở được máy này đều vào được Medaka. Chưa nên dùng với đội thi thật. Phần nào đã chạy, phần nào chưa: [trang-thai.md](trang-thai.md).
+**This is a prototype. Do not use it with real applicants yet.** There are no accounts or passwords, so anyone who can open this computer can open Medaka. It has only been tested on made-up applications, and the last serious faults fixed on 26 December 2026 have not been retested by an independent tester.
 
-## Dữ liệu đi đâu
+Contents: [How it works](#how-it-works), [What works today](#what-works-today), [Where your data goes](#where-your-data-goes), [Install and run](#install-and-run), [Try the sample applications](#try-the-sample-applications), [Add an AI key](#add-an-ai-key), [Receive applications automatically](#receive-applications-automatically), [Open a new round](#open-a-new-round), [Back up and restore](#back-up-and-restore), [Write a rulebook by hand](#write-a-rulebook-by-hand), [Common problems](#common-problems), [For developers](#for-developers).
 
-- Hồ sơ, điểm và quyết định nằm trên máy bạn. Tắt Medaka thì dữ liệu vẫn còn.
-- Medaka chỉ mở ở `127.0.0.1`, máy khác trong mạng không vào được.
-- **Có khóa AI thì nội dung hồ sơ bạn nộp được gửi tới hãng của khóa đó để AI đọc,** cả câu bạn hỏi ở Phòng hồ sơ. Email và số điện thoại được che trước, trừ trang chỉ có ảnh.
-- Với khóa Gemini miễn phí, Google có thể dùng nội dung đó để cải thiện sản phẩm. Hồ sơ thật chỉ nên dùng khóa trả phí.
-- Không điền khóa thì Medaka không gửi hồ sơ cho AI. Riêng trang biểu mẫu của n8n có tải phông chữ và biểu tượng từ mạng.
+## How it works
 
-## Chọn cách chạy
+![Ten steps: intake, check, find issues, review, prepare, assign, combine scores, decide, notify and track](anh/workflow.png)
 
-| | Docker | `chay.bat` trên Windows |
+One orchestrator runs seven branches in a fixed order. The branches share one evidence ledger that only grows: a correction is a new record and the old one stays.
+
+- **AI reads and drafts. Code compares and calculates.** Eligibility, sums, dates and scores are never left to AI.
+- **A line counts as evidence only if its exact quote is found in the file.**
+- **When two figures clash, Medaka shows both** and asks the team. It never picks one.
+- **Each programme has its own rulebook.** The organiser approves it before the round opens, and it stays locked until the round ends.
+
+![Architecture: four ways in, a rulebook, an orchestrator, seven branches, an evidence ledger and one door to AI](anh/architecture.png)
+
+The full design, with the research behind it, is in [he-thong.md](he-thong.md) (in Vietnamese).
+
+## What works today
+
+| Part | Status |
+|---|---|
+| Collect applications from a web page, a mailbox, a folder or an upload | Works. The mailbox was tested with a stand-in mail server |
+| Check completeness, format, eligibility and conflicts of interest | Works |
+| Find missing, repeated and clashing data | Partly. No statistical outliers yet |
+| One-page brief and evaluation pack | Works. Every number is checked against the ledger |
+| Combine scores and flag large gaps | Works |
+| Letters and to-do lists | Partly. The approved letter is in Vietnamese; English and Chinese versions are for reading |
+| Progress reports, milestones and payments | Partly. Receipts are counted, but their content is not read |
+| Images, scans and video | Partly. Images and scans are read. Video is stored but not watched |
+| Accounts, passwords and roles | Not built |
+
+Measured on five made-up applications with 129 fields and 15 planted contradictions, using Gemini 3.5 Flash-Lite:
+
+| | First run, rules locked | Same files after fixes |
 |---|---|---|
-| Cần cài trước | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | [Python](https://www.python.org/downloads/) 3.12. Bản 3.10 vẫn chạy, nhưng thư viện mở ảnh của nó còn lỗ hổng đã công bố |
-| Chỗ trống trên đĩa | Khoảng 3,5 GB | Khoảng 300 MB |
-| Xem 5 hồ sơ mẫu, đi hết các bước | Có | Có |
-| Tự nhận hồ sơ từ trang nộp, hộp thư, thư mục | Có | Có |
-| Hiện ảnh trang slide của hồ sơ mới, đọc tệp Office cũ (`.doc`, `.ppt`, `.xls`) | Có | Cần cài thêm [LibreOffice](https://www.libreoffice.org/download/) |
-| Luồng n8n nhắc việc từng bước | Có | [Cài thêm n8n](#dùng-n8n-khi-không-có-docker) |
+| Fields read correctly | 121 of 129 | 127 of 129 |
+| Planted contradictions found | 14 of 15 | 15 of 15 |
+| Alerts outside the answer key | 27 | 7 |
 
-Muốn xem thử cho nhanh thì dùng `chay.bat`. Muốn đủ mọi phần thì dùng Docker.
+The second column is an upper limit, because the rules were fixed after seeing these files. Accuracy on applications written by other people has not been measured.
 
-## Cài và chạy
+## Where your data goes
 
-Mọi lệnh trong trang này gõ trong PowerShell, ở thư mục `medaka`. Tải mã nguồn về trước:
+- Applications, scores and decisions stay on your computer. They are still there after you close Medaka.
+- Medaka only opens on `127.0.0.1`. Other computers on the network cannot reach it.
+- **With an AI key, the text of the applications you submit is sent to that AI provider,** and so are the questions you ask in the Application room. Emails and phone numbers are masked first, except on pages that are only an image. Names in applications are not masked when files are read.
+- With a free Gemini key, Google may use that content to improve its products. Use a paid key for real applications.
+- Without a key, Medaka sends no application to any AI. The n8n form page does load fonts and icons from the internet.
+
+## Install and run
+
+| | Docker | `chay.bat` on Windows |
+|---|---|---|
+| Install first | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | [Python](https://www.python.org/downloads/) 3.12. Version 3.10 also runs, but its image library has published security holes |
+| Disk space | About 3.5 GB | About 300 MB |
+| Five sample applications, all steps | Yes | Yes |
+| Automatic intake from the web page, mailbox and folder | Yes | Yes |
+| Slide pictures for new applications, old Office files (`.doc`, `.ppt`, `.xls`) | Yes | Needs [LibreOffice](https://www.libreoffice.org/download/) |
+| n8n flow that reminds you of each step | Yes | [Install n8n as well](#use-n8n-without-docker) |
+
+Use `chay.bat` for a quick look. Use Docker to get every part.
+
+Type every command on this page in PowerShell, in the `medaka` folder. Get the source code first:
 
 ```powershell
-git clone -b ban-sach https://github.com/Nguyenha3006/Medaka medaka
+git clone https://github.com/Nguyenha3006/Medaka medaka
 cd medaka
 ```
 
-### Cách 1: Docker
+### Option 1: Docker
 
-Mở Docker Desktop, chờ báo đang chạy, rồi gõ trong thư mục `medaka`:
+Open Docker Desktop, wait until it says it is running, then type:
 
 ```powershell
 docker compose up --build -d
 ```
 
-Lần đầu phải tải nhiều, mạng chậm có thể mất 15 phút trở lên. Đứt giữa chừng thì chạy lại lệnh trên, máy giữ phần đã xong. Khi xong thì mở:
+The first run downloads a lot and can take 15 minutes or more on a slow connection. If it stops halfway, run the same command again; finished parts are kept. Then open:
 
-| Địa chỉ | Để làm gì |
+| Address | What it is for |
 |---|---|
-| http://127.0.0.1:8020 | Medaka, dành cho ban tổ chức |
-| http://127.0.0.1:8040 | Trang nộp hồ sơ, dành cho thí sinh |
-| http://127.0.0.1:5678/form/medaka-intake | Nộp hồ sơ qua luồng n8n |
-| http://127.0.0.1:5678/form/medaka-report | Nộp báo cáo dự án qua luồng n8n |
+| http://127.0.0.1:8020/?lang=en | Medaka, for the organiser |
+| http://127.0.0.1:8040 | Application page, for applicants |
+| http://127.0.0.1:5678/form/medaka-intake | Submit an application through n8n |
+| http://127.0.0.1:5678/form/medaka-report | Submit a project report through n8n |
 
-Hai biểu mẫu n8n lên chậm hơn Medaka, thường khoảng nửa phút, lần đầu có thể hơn một phút.
+The two n8n forms start later than Medaka, usually by half a minute, and by more than a minute the first time.
 
-Tắt, dữ liệu vẫn còn:
+To stop, keeping all data:
 
 ```powershell
 docker compose down
 ```
 
-Mở lại thì gõ `docker compose up -d`. Đừng thêm `-v` vào lệnh tắt: `docker compose down -v` xóa hết hồ sơ và quyết định.
+Start again with `docker compose up -d`. Do not add `-v` when stopping: `docker compose down -v` deletes every application and decision.
 
-### Cách 2: `chay.bat`
+### Option 2: `chay.bat`
 
-1. Cài Python, nhớ đánh dấu "Add python.exe to PATH".
-2. Bấm đúp `chay.bat`. Lần đầu cần mạng và mất vài phút để cài thư viện vào thư mục `.venv`.
-3. Trình duyệt tự mở http://127.0.0.1:8020. Cổng đó đang bận thì Medaka dùng 8021. Trang nộp cho thí sinh ở http://127.0.0.1:8040. Cửa sổ đen ghi đúng cả hai địa chỉ.
+1. Install Python and tick "Add python.exe to PATH".
+2. Double-click `chay.bat`. The first run needs the internet and takes a few minutes to install libraries into `.venv`.
+3. The browser opens http://127.0.0.1:8020. If that port is busy, Medaka uses 8021. The application page is at http://127.0.0.1:8040. The black window shows both addresses.
 
-Tắt: đóng cửa sổ đen, hoặc bấm Ctrl+C trong đó.
+To stop, close the black window or press Ctrl+C in it. Messages in that window are in Vietnamese.
 
-## Thử với hồ sơ mẫu
+## Try the sample applications
 
-Lần đầu mở có sẵn 5 hồ sơ giả lập, B01 tới B05. Nút **VI / EN / 繁** ở góc trên bên phải đổi cả giao diện sang tiếng Anh hoặc tiếng Trung phồn thể kiểu Hong Kong. Mở thẳng một thứ tiếng: http://127.0.0.1:8020/?lang=en hoặc http://127.0.0.1:8020/?lang=zh.
+Medaka starts with five made-up applications, B01 to B05. The screens open in Vietnamese. The **VI / EN / 繁** button at the top right switches to English or Hong Kong Traditional Chinese, and http://127.0.0.1:8020/?lang=en opens in English directly. The names below are those of the English screens.
 
-1. Bấm **Đăng nhập** và điền tên. Không có tài khoản hay mật khẩu, tên chỉ để ghi vào sổ ai đã duyệt gì.
-2. **Mở vòng:** đọc bộ luật rồi bấm "Duyệt bộ luật". Trang nộp chỉ nhận bài sau bước này. Sang thẻ "Giám khảo", bấm "Dùng giám khảo giả lập".
-3. **Xem lỗi:** mở B04. Với từng cảnh báo, xem trang gốc rồi chọn "Đúng là lỗi", "Hỏi đội" hoặc "Báo nhầm". Cảnh báo có con số thì thêm nút "Không phải số của đội", dùng khi máy lấy nhầm số của nơi khác. Xem hết thì sang thẻ "Quyết định", chọn "Đạt", ghi lý do rồi bấm "Ghi quyết định". Còn lỗi rõ chưa giải quyết thì Medaka hỏi thêm vì sao vẫn cho qua.
-4. **Đi tiếp:** chọn B04 ở ô góc trên bên phải, rồi làm lần lượt:
-   - Bước 5: đọc và duyệt bộ tài liệu cho giám khảo.
-   - Bước 6: chọn ít nhất 3 giám khảo. Ai đã tự khai có quan hệ với đội thì không giao được. Ai máy ngờ là có liên quan thì phải ghi lý do mới giao được.
-   - Bước 7: bấm "Dùng điểm giả lập có sẵn". Muốn tự nhập điểm thì tải bảng chấm trống ngay ở bước này.
-   - Bước 8 và 9: ghi quyết định của hội đồng, đọc và duyệt thư. Medaka không gửi thư, bạn tự chép đi gửi.
-   - Bước 10: nộp báo cáo tiến độ, dùng các tệp trong `nhanh/7-theo-doi/du-lieu-gia/B04`. Báo cáo thành một hồ sơ mới tên `B04-BC1`. Mở nó ở **Xem lỗi**, xem cảnh báo và ghi quyết định xong thì bước 10 mới có số.
-5. **Phòng hồ sơ:** chọn B04 rồi bấm "Bắt đầu". Ba trợ lý đọc to và dẫn qua từng trang, dừng ở mỗi chỗ số chưa khớp cho tới khi bạn bấm "Xem tiếp". Hỏi ở khung bên phải.
-6. **Lớp tập chấm:** bấm "Ban tổ chức", rồi "Dùng bài mẫu có sẵn". Sang "Giám khảo tập", chọn một tên, đọc bài mẫu và chấm. Nộp xong mới thấy điểm chuẩn, mình lệch bao nhiêu ở từng tiêu chí và trang làm căn cứ.
-7. **Đợt tiền:** hồ sơ được hội đồng ghi "Được chọn" ở bước 8 thì hiện ở đây. Điền tổng tiền, bấm "Chia theo mẫu", sửa số tiền và ngày rồi bấm "Duyệt lịch". Sau đó bấm "Duyệt chi" cho Đợt 1, rồi "Ghi đã chuyển" kèm số chứng từ.
-8. **Bài nộp:** duyệt bộ luật xong là có sẵn ba email mẫu tự vào đây. `HK018` đúng hạn nên máy đưa thẳng vào sổ và kiểm. `HK019` tới trễ 2 giờ 13 phút, và một thư không ghi mã hồ sơ, nên hai bài này chờ bạn quyết: bấm "Xem và quyết", ghi lý do, rồi nhận hoặc không nhận.
-9. **Nộp như thí sinh:** ở màn hình Bài nộp bấm "Mở thử", hoặc mở http://127.0.0.1:8040. Kéo hai tệp trong `mau/moi/ho-so/B02` vào rồi nộp. Vài giây sau hồ sơ tự hiện ở Bài nộp với mã `WEB-001`. Chưa có khóa AI thì tệp mẫu `B01` tới `B05` và email mẫu `HK018` dùng câu AI đã lưu sẵn, tệp khác chỉ có phần máy kiểm. Nộp lại hồ sơ mẫu thì có thêm cảnh báo trùng email, đó là máy làm đúng.
-10. **Cả vòng:** so các hồ sơ cạnh nhau theo mã, không xếp hạng. Ở đây có báo cáo vòng để in, bảng Excel để tải, và số trang, số cảnh báo máy đã làm.
+1. Choose **Sign in** and type a name. There is no account or password; the name only records who approved what.
+2. **Round setup:** read the rulebook and choose "Approve rulebook". The application page accepts nothing before this. On the "Judges" tab, choose "Use sample judges".
+3. **Review:** open B04. For each alert, look at the source page, then choose "Real issue", "Ask the team" or "False alarm". An alert with figures also has "Not the team's figure", for when the machine picked up someone else's number. When all are answered, go to the "Decide" tab, choose "Pass", give a reason and choose "Record decision". If a clear issue is still open, Medaka asks why you are letting it pass.
+4. **Next steps:** choose B04 at the top right, then go through:
+   - Step 5: read and approve the evaluation pack.
+   - Step 6: choose at least three judges. A judge who declared a link to the team cannot be assigned. A judge the machine suspects needs a written reason.
+   - Step 7: choose "Use the sample scores", or download a blank score sheet here and enter your own.
+   - Steps 8 and 9: record the panel's decision, then read and approve the letter. Medaka does not send it; you copy it and send it yourself.
+   - Step 10: submit a progress report with the files in `nhanh/7-theo-doi/du-lieu-gia/B04`. The report becomes a new application named `B04-BC1`. Open it in **Review**, answer the alerts and record a decision; step 10 then shows figures.
+5. **Application room:** choose B04, then "Start". Three assistants read aloud and walk through each page. They stop at every figure that does not match until you choose "Go on". Ask questions in the panel on the right.
+6. **Practice scoring:** choose "Organiser", then "Use the built-in sample". Switch to "Judge", pick a name, read the sample and score it. Only after submitting do you see the reference score, your gap on each criterion and the page behind it.
+7. **Payments:** an application marked "Selected" in step 8 appears here. Enter the total, choose "Split from template", adjust amounts and dates, then choose "Approve schedule". After that, choose "Approve payment" for the first payment and "Record as paid" with the voucher number.
+8. **Submissions:** three sample emails arrive once the rulebook is approved. `HK018` is on time, so it goes straight into the ledger. `HK019` is 2 hours 13 minutes late and one email has no application number, so both wait for you: choose "Review and decide", give a reason, then accept or decline.
+9. **Submit as an applicant:** open http://127.0.0.1:8040, drop in the two files from `mau/moi/ho-so/B02` and submit. A few seconds later the application appears in Submissions as `WEB-001`. Without an AI key, `B01` to `B05` and `HK018` use saved AI answers, and any other file gets code checks only. Submitting a sample again adds a repeated-email alert, which is correct.
+10. **Whole round:** compare applications side by side by number, with no ranking. You can print a round report and download an Excel table here.
 
-**Ba thứ tiếng:** giao diện dịch bằng từ điển soạn sẵn ngay trong trình duyệt, không gọi AI và không gửi gì thêm ra ngoài. Riêng câu do AI viết (giải thích chỗ lệch, tóm tắt, thư) thì AI viết luôn cả ba thứ tiếng trong cùng một lần gọi. Máy so từng con số với câu tiếng Việt; bản dịch nào lệch số hoặc sai chữ thì bỏ, chỗ đó hiện câu tiếng Việt. Lời của hồ sơ, lời người viết thêm và tệp Excel tải về giữ nguyên ngôn ngữ gốc. Thư có thêm bản dịch để đọc ở dưới; bản được duyệt vẫn là thư tiếng Việt ở trên.
+### Languages
 
-**Phòng hồ sơ** chỉ mở cho hồ sơ đã được người quyết "Đạt". Các cảnh dựng từ sổ, không gọi AI. Trợ lý chỉ nói hồ sơ ghi gì, ở trang nào; hỏi điểm, hỏi hay dở hay hỏi so với đội khác thì trợ lý từ chối.
+The screens are translated in the browser from a built-in dictionary, with no AI call. Text written by AI is written in all three languages in one call. Code compares every number with the Vietnamese sentence and drops a translation whose numbers differ. The applicants' own words, notes typed by people and downloaded Excel files stay in their original language.
 
-- **Hỏi khi chưa có khóa AI:** máy tìm trong sổ và trong chữ của hồ sơ, trả về đúng câu kèm tệp và số trang. Không gửi gì ra ngoài. Câu hỏi phải gần với chữ trong hồ sơ và cùng thứ tiếng.
-- **Hỏi khi có khóa AI:** câu hỏi và chữ của hồ sơ đó gửi tới hãng AI bạn chọn, tên thành viên, email và số điện thoại được che trước. Câu nào AI viết mà không có câu gốc trên trang, sai số hoặc có lời khen chê thì bị bỏ. AI lỗi thì máy tự tìm như khi không có khóa.
-- **Chỗ hồ sơ ghi khác nhau:** câu trả lời luôn kèm đủ hai số và hai trang, không chọn giúp.
-- **Mỗi người chỉ thấy câu mình hỏi,** để giám khảo chấm độc lập. Tên trên màn hình là tên tự điền, chưa có mật khẩu.
-- **Giọng đọc** là giọng có sẵn trong Windows, chạy trên máy. Máy không có giọng của thứ tiếng đang chọn thì trợ lý chỉ hiện chữ.
+### Application room
 
-**Lớp tập chấm** cho giám khảo chấm thử một hồ sơ mẫu trước khi chấm thật. Không gọi AI, máy chỉ trừ hai con số.
+It opens only for applications that a person has marked "Pass". The scenes are built from the ledger without AI. The assistants only say what the application says and on which page. They decline questions about scores, quality or other teams.
 
-- **Chuẩn do người đặt.** Mỗi điểm chuẩn phải có lý do, có thể kèm trang và câu làm căn cứ. Giám khảo thấy chuẩn không hợp lý thì ghi lại cho ban tổ chức.
-- **Bài có sẵn là hồ sơ giả lập,** điểm chuẩn do người làm Medaka đặt để dùng thử. Vòng thật nên bấm "Dùng hồ sơ của bạn": tệp PDF của mùa trước, đã được đội đồng ý và đã bỏ tên người. Máy không nhận tệp của hồ sơ đang xét trong vòng.
-- **Mỗi giám khảo chấm một lần,** vì nộp xong là đã thấy chuẩn. Đổi bài mẫu thì mọi người tập lại.
-- **"Phải tập xong mới nhận điểm thật"** bật sẵn khi mở lớp. Khi bật, bảng điểm có giám khảo chưa tập xong thì bước 7 chưa gộp. Tắt đi thì bước 6 chỉ ghi ai chưa tập.
-- **Lệch nhiều** là hơn mức "cần bàn" trong bộ luật, giống lúc gộp điểm thật. Medaka không sửa điểm thật theo độ lệch, không loại giám khảo nào và không đưa độ lệch vào thư hay báo cáo.
-- **Nhiều người cùng lệch một phía** ở một tiêu chí thì bảng của ban tổ chức nhắc xem lại mô tả tiêu chí hoặc điểm chuẩn.
-- Chưa có mật khẩu, nên màn hình chỉ nhắc đừng mở bài của người khác, không chặn được.
+- **Without an AI key,** Medaka searches the ledger and the text of the application and returns the matching line with its file and page. Nothing is sent out. The question must use words close to those in the application, in the same language.
+- **With an AI key,** your question and the text of that application go to the provider you chose, with member names, emails and phone numbers masked. An answer without a matching quote, with a wrong number or with praise is dropped. If AI fails, Medaka falls back to the search above.
+- **Where the files disagree,** the answer always gives both figures and both pages.
+- **People see only their own questions,** so judges can score independently.
+- **The voice** is the one built into Windows. If there is none for the chosen language, only the text is shown.
 
-**Đợt tiền** gắn lịch báo cáo với từng lần chi, cho các dự án đã được chọn. Không gọi AI, hạn và số tiền do mã tính.
+### Practice scoring
 
-- **Người lập lịch.** Bộ luật có ghi đợt tiền thì máy điền sẵn theo đó; không ghi thì gợi ý mẫu chung ba đợt 10, 45, 45 phần trăm và nói rõ là mẫu chung. Lịch chỉ có hiệu lực khi người duyệt.
-- **Nhắc hạn.** Báo cáo sắp tới hạn, quá hạn hay đang chờ quỹ xem thì hiện ngay ở đầu danh sách. Thư nhắc máy soạn sẵn, người sửa và duyệt rồi tự chép đi gửi.
-- **Tiền luôn chờ người.** Đợt trước đã duyệt và báo cáo đã nhận xong thì đợt sau mới tới lượt duyệt, máy không tự duyệt. Còn thiếu báo cáo thì không duyệt được, ghi lý do cũng không qua. Giữ lại phải ghi lý do.
-- **Medaka không chuyển tiền.** "Ghi đã chuyển" chỉ là ghi lại ngày và số chứng từ của lần chuyển ở ngân hàng.
-- **Sổ của quỹ khác bảng của đội** về một đợt đã nhận thì màn hình để cả hai số cạnh nhau, không chọn giúp.
-- Sửa lịch, bỏ một lần ghi nhầm đều giữ bản cũ trong nhật ký, kèm tên người và giờ.
-- Chưa có mật khẩu, nên ai mở được Medaka cũng ghi được "Duyệt chi" với tên tự điền. Quỹ thật cần có đăng nhập trước khi dùng phần này.
+Judges try a sample before scoring real applications. No AI is used; the machine only subtracts two numbers.
 
-**Nhờ AI viết:** ở màn hình Đi tiếp, bước 5 có nút AI viết tóm tắt, bước 9 có nút AI viết lại thư. Hai nút chỉ có khi bản đó chưa được duyệt, không bấm thì bản soạn theo mẫu vẫn dùng được. Chưa có khóa AI thì `B01` tới `B05` vẫn viết được bằng câu đã lưu, có ghi rõ là đã lưu. Riêng thư chỉ khớp khi mọi cảnh báo được đánh dấu Đúng là lỗi hoặc Hỏi đội, bạn không thêm lỗi nào và hội đồng không ghi phản hồi. Không khớp thì nút báo thiếu khóa.
+- **People set the reference score.** Each one needs a reason, and may carry a page and quote. A judge can object to it, and the organiser sees the note.
+- **The built-in sample is made up,** with reference scores set by the maker of Medaka. For a real round, use a PDF from an earlier season, with the team's consent and names removed. Medaka refuses files from the current round.
+- **Each judge scores once,** because the reference is shown afterwards. Changing the sample resets everyone.
+- **"Require practice before real scores are accepted"** is on by default. Step 7 then waits until the assigned judges have practised.
+- **A large gap** uses the same limit as real scoring. Medaka does not adjust real scores, remove judges or mention gaps in letters.
+- There are no passwords yet, so the screen can only ask people not to open each other's work.
 
-Còn hai việc phải làm ở màn hình cũ http://127.0.0.1:8020/quy-trinh: nhờ AI đọc báo cáo tiến độ (cần khóa) và tải mẫu bảng theo dõi. Hai màn hình dùng chung một sổ.
+### Payments
 
-## Điền khóa AI
+Each payment is tied to a report. No AI is used; dates and amounts are calculated by code.
 
-Medaka gọi được 12 nơi. **Bạn chỉ cần một khóa.**
+- **A person sets the schedule.** If the rulebook has no payment steps, Medaka suggests a general template of 10, 45 and 45 percent and says so. Nothing counts until a person approves it.
+- **Reminders** for reports that are due, overdue or waiting for review appear at the top of the list. Reminder letters are drafted for a person to edit, approve and send.
+- **The next payment waits** until the previous one is approved and its report is accepted. A written reason does not bypass a missing report. Holding a payment needs a reason.
+- **Medaka does not move money.** "Record as paid" only stores the date and voucher number of the bank transfer.
+- Corrections keep the old version in the log with the name and time.
+- Without accounts, anyone who can open Medaka can record "Approve payment" under any name. A real fund needs sign-in before using this part.
 
-1. Chép `.env.example` thành `.env`:
+### Let AI draft
+
+In Next steps, step 5 has a button for an AI summary and step 9 has one for rewriting the letter. They appear only while the document is not approved. The template version always works without them. Without a key, `B01` to `B05` can use saved answers, and the screen says so. The saved letter fits only if every alert was marked Real issue or Ask the team, no issue was added and the panel left no feedback.
+
+Two tasks still use the old screen at http://127.0.0.1:8020/quy-trinh: asking AI to read a progress report (needs a key) and downloading the tracking template. Both screens share one ledger.
+
+## Add an AI key
+
+Medaka can call 12 places. **You need only one key.**
+
+1. Copy `.env.example` to `.env`:
 
    ```powershell
    copy .env.example .env
    ```
 
-2. Điền khóa vào đúng dòng của hãng bạn dùng:
+2. Put the key on the line of your provider:
 
-   | Hãng | Dòng điền khóa | `MEDAKA_AI=` | Lấy khóa ở |
+   | Provider | Key line | `MEDAKA_AI=` | Get a key at |
    |---|---|---|---|
    | Google Gemini | `GEMINI_API_KEY` | `gemini` | https://aistudio.google.com/apikey |
    | OpenAI (ChatGPT) | `OPENAI_API_KEY` | `openai` | https://platform.openai.com/api-keys |
@@ -150,83 +197,83 @@ Medaka gọi được 12 nơi. **Bạn chỉ cần một khóa.**
    | Z.ai (GLM) | `GLM_API_KEY` | `glm` | https://z.ai/manage-apikey/apikey-list |
    | xAI (Grok) | `GROK_API_KEY` | `grok` | https://console.x.ai |
    | OpenRouter | `OPENROUTER_API_KEY` | `openrouter` | https://openrouter.ai/keys |
-   | SCNet | `SCNET_API_KEY` | `scnet` | https://www.scnet.ai, mục MaaS, API Key |
-   | Ollama, chạy ngay trên máy bạn | không cần khóa, điền `OLLAMA_MODEL` | `ollama` | https://ollama.com/download |
-   | Nơi khác cùng kiểu gọi với OpenAI | `RIENG_API_KEY`, `RIENG_BASE_URL`, `RIENG_MODEL` | `rieng` | nơi bạn thuê |
+   | SCNet | `SCNET_API_KEY` | `scnet` | https://www.scnet.ai, under MaaS, API Key |
+   | Ollama, on your own computer | no key; fill in `OLLAMA_MODEL` | `ollama` | https://ollama.com/download |
+   | Any other place that works like the OpenAI API | `RIENG_API_KEY`, `RIENG_BASE_URL`, `RIENG_MODEL` | `rieng` | your provider |
 
-3. Điền một khóa thì để trống `MEDAKA_AI` cũng được. Điền nhiều khóa thì phải ghi rõ, Medaka không tự chọn giúp.
-4. Thử khóa. Lệnh này chỉ gửi một câu "Hello", không gửi hồ sơ, không in khóa ra:
+3. With one key, `MEDAKA_AI` can stay empty. With several keys you must name one; Medaka does not choose for you.
+4. Test the key. This sends one "Hello", no application, and never prints the key:
 
    ```powershell
    .venv\Scripts\python.exe nhanh\ai\goi_ai.py
    ```
 
-5. Mở lại Medaka. Với Docker thì chạy lại `docker compose up --build -d`.
+5. Reopen Medaka. With Docker, run `docker compose up --build -d` again.
 
-Cần biết trước khi chọn:
+Before you choose:
 
-- **Khóa chỉ nằm trong `.env`** và không lên GitHub. Medaka không có ô nhập khóa trên trang web, vì chưa có đăng nhập. Đừng gửi tệp `.env` cho ai.
-- **Hồ sơ gửi đi đâu:** tới đúng hãng bạn chọn. Email và số điện thoại được che trước, trừ trang chỉ có ảnh. Các màn hình và trang nộp tự ghi tên hãng đó. Chọn Ollama thì hồ sơ không rời máy.
-- Hãng đang chọn bị lỗi thì Medaka báo lỗi, không tự gửi hồ sơ sang hãng khác.
-- Chọn hãng trước khi mở nhận hồ sơ. Thí sinh nộp rồi mới đổi thì điều họ đã đọc lúc nộp không còn đúng.
-- Mô hình phải đọc được ảnh, vì có trang hồ sơ chỉ là ảnh. Đổi mô hình ở dòng `..._MODEL` trong `.env`, hoặc cho từng việc trong `cau-hinh/mo-hinh.json`.
-- Gói ChatGPT Plus không kèm khóa API. Khóa SCNet loại `sk-tp-` không dùng được ở đây.
-- Google không mở khóa Gemini ở Hong Kong ([danh sách nơi được dùng](https://aistudio.google.com/docs/available-regions?hl=en)).
-- Mô hình Claude mặc định giữ nội dung 30 ngày.
-- Các con số đo trong tài liệu đều là của Gemini. Những nơi khác mới thử bằng câu trả lời giả, chưa đo đọc đúng tới đâu.
+- **Keys live only in `.env`,** which is never uploaded to GitHub. There is no key box on the web page, because there is no sign-in. Do not send `.env` to anyone.
+- **Applications go only to the provider you chose.** The screens and the application page show its name. With Ollama, applications do not leave the computer.
+- If the provider fails, Medaka reports the error. It never sends the application to another company.
+- Choose the provider before you open for applications. Changing it later makes what applicants read on the page untrue.
+- The model must be able to read images. Change the model with the `..._MODEL` lines in `.env`, or per task in `cau-hinh/mo-hinh.json`.
+- ChatGPT Plus does not include an API key. SCNet keys that start with `sk-tp-` do not work here.
+- Google does not offer Gemini keys in Hong Kong ([available regions](https://aistudio.google.com/docs/available-regions?hl=en)).
+- The default Claude model keeps content for 30 days.
+- All measured results come from Gemini. The other providers were tested with stand-in answers only.
 
-Câu AI lưu sẵn cho hồ sơ mẫu nằm ở `mau/demo/tra-loi-ai.json`, do Gemini viết và chỉ dùng khi chưa có khóa. Sửa lời dặn AI hoặc hồ sơ mẫu thì lưu lại bằng `.venv\Scripts\python.exe mau\ghi_tra_loi.py`. Lệnh này cần khóa Gemini, gửi 5 hồ sơ giả lập tới Google và mất khoảng 6 phút với khóa miễn phí.
+The saved AI answers for the samples are in `mau/demo/tra-loi-ai.json`. They were written by Gemini and are used only when there is no key. If you change the AI instructions or the samples, save them again with `.venv\Scripts\python.exe mau\ghi_tra_loi.py`. That needs a Gemini key, sends five made-up applications to Google and takes about six minutes with a free key.
 
-## Nhận hồ sơ tự động
+## Receive applications automatically
 
-Bạn chỉ chuẩn bị hai thứ: **bộ luật** và **danh sách giám khảo**, cả hai ở màn hình Mở vòng. Duyệt bộ luật xong thì hồ sơ tự vào, không phải tải lên từng bộ. Có ba đường vào, tất cả hiện chung ở màn hình **Bài nộp**:
+You prepare two things in Round setup: the **rulebook** and the **list of judges**. Once the rulebook is approved, applications arrive by themselves in three ways and appear in **Submissions**:
 
-| Đường vào | Thí sinh làm gì | Bạn làm gì |
+| Way in | What the applicant does | What you do |
 |---|---|---|
-| Trang nộp | Điền email, thả tệp, nhận biên nhận có mã hồ sơ và giờ nộp | Gửi link cho thí sinh |
-| Hộp thư | Gửi email có tệp đính kèm | Điền tài khoản vào `.env` một lần |
-| Thư mục `hop-nhan` | Không cần làm gì | Lưu email (`.eml`) hoặc tệp nén (`.zip`) vào thư mục ghi ở màn hình Bài nộp |
+| Application page | Enters an email, drops files, gets a receipt with a number and a time | Share the link |
+| Mailbox | Sends an email with attachments | Fill in the account in `.env` once |
+| `hop-nhan` folder | Nothing | Save emails (`.eml`) or archives (`.zip`) into the folder shown in Submissions |
 
-**Đúng hạn hay trễ hạn** do mã tính, không phải AI. Hạn là ngày ghi ở bộ luật cộng với giờ chốt và múi giờ. Bộ luật không ghi giờ thì Medaka lấy 23:59, bạn thấy và duyệt số này ở Mở vòng. Trong phút cuối vẫn là đúng hạn.
+**On time or late** is decided by code, not by AI. The deadline is the date in the rulebook plus a closing time and time zone. If the rulebook has no time, Medaka uses 23:59, and you see and approve that in Round setup. The last minute still counts as on time.
 
-| Máy xếp | Việc tiếp theo |
+| Sorted as | What happens next |
 |---|---|
-| Đúng hạn và rõ ràng | Máy tự đưa vào sổ rồi kiểm |
-| Trễ hạn | Giữ nguyên tệp, chưa kiểm, chưa gửi AI. Người nhận hoặc không nhận, phải ghi lý do |
-| Cần người xem | Thiếu mã hồ sơ, tệp hỏng, mã đã có người khác dùng, hồ sơ đã có quyết định, hoặc giờ gửi chưa chắc chắn |
+| On time and clear | Goes into the ledger and is checked |
+| Late | Files are kept, not checked and not sent to AI. A person accepts or declines, with a reason |
+| Needs a person | No application number, a broken file, a number used by someone else, a decision already made, or an uncertain sending time |
 
-Nộp lại trước hạn thì bản mới thay bản cũ. Nộp lại sau hạn thì bản cũ được giữ, bản mới chờ người quyết. Đang trong thời gian bổ sung thì máy dùng hạn bổ sung. Muốn nộp lại ở trang nộp, thí sinh phải có mã nộp lại ghi trên biên nhận, để người khác không đè được hồ sơ của họ.
+A new submission before the deadline replaces the earlier one. After the deadline, the earlier one stays and the new one waits for a person. During an extra round, the extra deadline applies. To resubmit on the page, applicants need the code on their receipt, so nobody else can overwrite their files.
 
-**Nối hộp thư.** Điền các dòng `MEDAKA_THU_…` trong `.env` rồi mở lại Medaka. Với Gmail thì dùng [mật khẩu ứng dụng](https://myaccount.google.com/apppasswords), không dùng mật khẩu thường. Medaka chỉ đọc thư có tệp đính kèm, mỗi phút một lần, không xóa, không gửi, không đánh dấu đã xem. Nên lập một hộp thư riêng cho cuộc thi.
+**Connect a mailbox.** Fill in the `MEDAKA_THU_…` lines in `.env` and reopen Medaka. For Gmail use an [app password](https://myaccount.google.com/apppasswords), not your normal password. Medaka reads emails with attachments once a minute. It does not delete, send or mark anything as read. A separate mailbox for the round is best.
 
-**Cho thí sinh ở ngoài vào.** Trang nộp hiện chỉ mở được trên máy đang chạy Medaka. Muốn thí sinh nộp qua mạng thì phải đặt Medaka lên máy chủ của ban tổ chức và chỉ đưa cổng 8040 ra ngoài qua HTTPS. **Đừng mở cổng 8020 ra ngoài:** màn hình của ban tổ chức chưa có mật khẩu.
+**Let applicants in from outside.** The application page opens only on the computer that runs Medaka. To accept applications over the internet, put Medaka on the organiser's server and expose only port 8040 through HTTPS. **Never expose port 8020:** the organiser's screens have no password.
 
-Đã điền khóa AI thì hồ sơ đúng hạn được gửi tới hãng AI bạn chọn ngay khi vào sổ. Trang nộp ghi rõ điều này cho thí sinh trước khi họ đồng ý.
+If an AI key is set, on-time applications are sent to that provider as soon as they enter the ledger. The application page tells applicants this before they agree.
 
-## Mở vòng mới
+## Open a new round
 
-Mỗi vòng có một sổ riêng, vòng cũ vẫn còn nguyên.
+Each round has its own ledger. Earlier rounds stay as they are.
 
-1. Vào **Mở vòng**, bấm "Tải mẫu Excel". Mẫu điền sẵn bộ luật đang chạy, bạn sửa lại theo thể lệ của mình. Làm quỹ khởi nghiệp thì bấm "Mẫu quỹ khởi nghiệp": có sẵn ba đợt tiền ở thẻ `Đợt tiền` và hai kỳ báo cáo ở thẻ `Kỳ báo cáo`. Đây là mẫu tự đặt, không phải thể lệ của quỹ nào.
-2. Bấm "Tải bộ luật lên". Sai chỗ nào thì màn hình ghi rõ thẻ nào, hàng nào. Đúng thì hiện những gì máy hiểu để bạn so với thể lệ.
-3. Bấm "Mở vòng mới với bộ luật này". Medaka tự tắt rồi mở lại trong vài giây.
-4. Đọc lại bộ luật rồi duyệt, nạp danh sách giám khảo từ Excel ("Tải bảng mẫu" ở thẻ Giám khảo), rồi gửi link trang nộp cho thí sinh.
+1. In **Round setup**, choose "Download Excel template". It is filled in with the current rulebook; edit it to match your rules. For a start-up fund, choose "Start-up fund template", which already has three payments (sheet `Đợt tiền`) and two reports (sheet `Kỳ báo cáo`). It is an invented example, not the rules of any fund.
+2. Choose "Upload rulebook". If something is wrong, the screen names the sheet and row. If it is right, it shows what the machine understood so you can compare it with your rules.
+3. Choose "Open a new round with this rulebook". Medaka restarts in a few seconds.
+4. Read the rulebook again and approve it, load the judges from Excel, then share the application page.
 
-Muốn quay lại vòng trước thì bấm "Chuyển sang vòng này" ở cùng chỗ đó. Mở bằng `chay.bat --n8n` thì phải tự tắt rồi mở lại Medaka.
+To go back, choose "Switch to this round" in the same place. If you started with `chay.bat --n8n`, close and reopen Medaka yourself.
 
-Vẫn đặt được trong `.env` như trước: `MEDAKA_CHUONG_TRINH` là mã chương trình, `MEDAKA_TEN_SO` là tên sổ. Tên sổ bắt đầu bằng `demo` thì có sẵn hồ sơ mẫu, tên khác thì trống. Vòng chọn ở màn hình được ưu tiên hơn `.env`; chuyển về vòng gốc thì `.env` lại có tác dụng.
+You can also use `.env`: `MEDAKA_CHUONG_TRINH` is the programme code and `MEDAKA_TEN_SO` is the ledger name. A ledger name that starts with `demo` contains the samples; any other name starts empty. A round chosen on screen takes priority over `.env`.
 
-## Sao lưu và khôi phục
+## Back up and restore
 
-Mỗi lần sao lưu là một thư mục riêng nằm cạnh `medaka`, tên có ngày giờ, nên bản sau không đè lên bản trước.
+Each backup is a separate folder beside `medaka`, named with the date and time.
 
-**Sao lưu với `chay.bat`.** Đóng cửa sổ Medaka rồi gõ:
+**Back up with `chay.bat`.** Close the Medaka window, then type:
 
 ```powershell
 Copy-Item -Recurse du-lieu "../medaka-sao-luu-$(Get-Date -Format yyyyMMdd-HHmm)"
 ```
 
-**Sao lưu với Docker:**
+**Back up with Docker:**
 
 ```powershell
 docker compose stop
@@ -234,13 +281,13 @@ docker compose cp medaka:/du-lieu "../medaka-sao-luu-$(Get-Date -Format yyyyMMdd
 docker compose start
 ```
 
-**Khôi phục.** Thay `20270115-0930` bằng ngày giờ của bản muốn lấy lại. Với `chay.bat`, đóng cửa sổ Medaka rồi gõ:
+**Restore.** Replace `20270115-0930` with the date and time of your backup. With `chay.bat`, close the Medaka window, then type:
 
 ```powershell
 .venv\Scripts\python.exe may-chu\khoi_phuc.py ..\medaka-sao-luu-20270115-0930
 ```
 
-Với Docker:
+With Docker:
 
 ```powershell
 docker compose down
@@ -248,167 +295,163 @@ docker compose run --rm --no-deps -v "../medaka-sao-luu-20270115-0930:/sao-luu:r
 docker compose up -d
 ```
 
-Sổ đang có không bị xóa. Nó được đổi tên thành dạng `vong-1-truoc-0115-093000`, muốn xem lại thì ghi tên đó vào `MEDAKA_TEN_SO`. Bộ luật tải lên từ màn hình cũng được đưa về theo.
+The current ledger is not deleted. It is renamed, for example to `vong-1-truoc-0115-093000`. To see it again, put that name in `MEDAKA_TEN_SO`. Rulebooks uploaded on screen are restored too.
 
-## Thêm chương trình mới
+## Write a rulebook by hand
 
-Cách dễ nhất là dùng mẫu Excel ở [Mở vòng mới](#mở-vòng-mới). Phần dưới đây dành cho ai muốn tự viết tệp luật, để có đủ mọi tùy chọn. Tệp `.json` viết xong cũng tải lên được ở cùng nút đó, khi ấy bỏ qua bước 3 và 4.
+The Excel template in [Open a new round](#open-a-new-round) is the easiest way. This section is for people who want every option. A finished `.json` file can also be uploaded with the same button; you can then skip steps 3 and 4.
 
-Mỗi cuộc thi hoặc quỹ là một tệp luật. Thêm chương trình thì thêm một tệp, không phải sửa mã. Đang có sẵn `hk-agents` (Hong Kong AI Agents Challenge), `quy-mau` và `quy-khoi-nghiep` (hai quỹ tự đặt để làm mẫu, cái sau có đợt tiền).
+Each programme is one rule file, so a new programme needs no code change. Included are `hk-agents` (Hong Kong AI Agents Challenge) and two invented examples, `quy-mau` and `quy-khoi-nghiep`; the second has payments.
 
-**Bước 1. Chép tệp mẫu.** Tên tệp chính là mã chương trình, chỉ gồm chữ thường không dấu, số và dấu gạch.
+**Step 1. Copy the sample.** The file name is the programme code: lower-case letters without accents, digits and hyphens.
 
 ```powershell
-copy cau-hinh\chuong-trinh\quy-mau.json cau-hinh\chuong-trinh\quy-truong-toi.json
+copy cau-hinh\chuong-trinh\quy-mau.json cau-hinh\chuong-trinh\my-fund.json
 ```
 
-**Bước 2. Sửa theo thể lệ của bạn.** Mở bằng Notepad hoặc VS Code. Điều nào cũng phải ghi `nguon`: lấy từ mục nào của thể lệ.
+**Step 2. Edit it to match your rules.** Every rule needs `nguon`: the section of your rules it comes from.
 
-| Mục | Ghi gì |
+| Field | What to write |
 |---|---|
-| `id`, `ten` | Mã, trùng tên tệp, và tên chương trình |
-| `ke_thua` | Giữ nguyên `"nen"` |
-| `cai_dat` | Để `{}` cũng được. Thể lệ đã trả lời một câu trong ô "Cần hỏi sớm" thì ghi ở đây để máy thôi hỏi: `nop_tre`, `diem_san` hoặc `khieu_nai`, ví dụ `"diem_san": {"gia_tri": "Không có", "nguon": "điều 6"}` |
-| `dieu_kien` | Điều kiện dự thi. Xem bảng dưới |
-| `phan_bat_buoc` | Các phần phải có trong slide. `cach_goi` là những cách đội hay đặt tiêu đề cho phần đó |
-| `slide_khac` | Tiêu đề slide khác mà đội hay có, như "Đội ngũ". Máy thấy thì không nhắc là phần lạ |
-| `nhan_video` | Những chữ đội hay viết cạnh link video demo |
-| `tieu_chi` | Tiêu chí chấm. Tổng `diem` phải đúng 100 |
-| `moc` | Các mốc, ngày viết dạng `2027-03-31` |
-| `muc` › `nhan-ho-so` | Giờ chốt `gio_nop`, múi giờ `mui_gio`. Tên mốc là hạn nộp ghi ở `moc_nop`; không ghi thì máy tìm mốc có chữ "hạn nộp" |
-| `muc` › `van-hanh` | Số lần và số ngày cho bổ sung, có cho AI đọc trang ảnh không |
-| `muc` › `cham-diem` | Số giám khảo ít nhất, lệch bao nhiêu thì phải bàn lại. `cach_gop` hiện chỉ có `"trung bình"`. `hieu_chinh_irt` để `false`, phần này chưa dùng |
-| `muc` › `thong-bao` | Có gửi phản hồi cho đội không được chọn không, hạn xác nhận và hỏi lại |
-| `muc` › `tieu-chi` | Xếp bằng chứng cạnh tiêu chí nào. Số dòng và thứ tự phải giống `tieu_chi` |
-| `muc` › `lich-tien` | Không bắt buộc. Loại tiền, tổng tiền mỗi dự án, các đợt tiền và kỳ báo cáo. Chép từ `quy-khoi-nghiep.json` rồi sửa |
+| `id`, `ten` | The code, same as the file name, and the programme name |
+| `ke_thua` | Keep `"nen"` |
+| `cai_dat` | Can be `{}`. If your rules already answer something listed under "Ask early", write it here so Medaka stops asking: `nop_tre` (late files), `diem_san` (minimum score) or `khieu_nai` (appeals) |
+| `dieu_kien` | Eligibility rules. See the table below |
+| `phan_bat_buoc` | Sections the slides must have. `cach_goi` lists the titles teams use for them |
+| `slide_khac` | Other common slide titles, so Medaka does not flag them as unknown |
+| `nhan_video` | Words teams write next to the demo video link |
+| `tieu_chi` | Scoring criteria. The `diem` values must add up to exactly 100 |
+| `moc` | Dates, written like `2027-03-31` |
+| `muc` › `nhan-ho-so` | Closing time `gio_nop`, time zone `mui_gio`, and `moc_nop`, the name of the date that is the deadline. Without it, Medaka looks for a date named "hạn nộp" |
+| `muc` › `van-hanh` | Number and length of extra rounds, and whether AI may read image pages |
+| `muc` › `cham-diem` | Minimum number of judges and the gap that needs discussion. `cach_gop` only accepts `"trung bình"` (average). Keep `hieu_chinh_irt` as `false` |
+| `muc` › `thong-bao` | Whether teams that are not selected get feedback, and the reply deadlines |
+| `muc` › `tieu-chi` | Which evidence goes beside which criterion, in the same number and order as `tieu_chi` |
+| `muc` › `lich-tien` | Optional. Currency, amount per project, payments and report periods. Copy it from `quy-khoi-nghiep.json` |
 
-Máy tự kiểm được ba điều kiện. Điều kiện khác vẫn thêm được, `truong` đặt tên gì cũng được, ví dụ `co_giay_xac_nhan`, nhưng hồ sơ nào cũng sẽ có một cảnh báo để người tự kiểm.
+Medaka checks three eligibility fields by itself. You can add others under any name, but every application will then carry an alert asking a person to check.
 
-| `truong` | Nghĩa | Ví dụ |
+| `truong` | Meaning | Example |
 |---|---|---|
-| `so_thanh_vien` | Số người trong đội | `"so_sanh": "<=", "gia_tri": 4` |
-| `co_de_an_ppt` | Có slide `.pptx` | `"so_sanh": "==", "gia_tri": true` |
-| `co_video_demo` | Có link video demo | `"so_sanh": "==", "gia_tri": true` |
+| `so_thanh_vien` | Number of team members | `"so_sanh": "<=", "gia_tri": 4` |
+| `co_de_an_ppt` | Has `.pptx` slides | `"so_sanh": "==", "gia_tri": true` |
+| `co_video_demo` | Has a demo video link | `"so_sanh": "==", "gia_tri": true` |
 
-`so_sanh` chỉ nhận `<=`, `>=`, `<`, `>`, `==`, `!=`.
-
-`noi_dung` của điều kiện là câu đội sẽ đọc trong thư, nên đổi `gia_tri` thì sửa cả câu này cho khớp. Tên phần trong `phan_bat_buoc` cũng vào thư.
+`so_sanh` accepts only `<=`, `>=`, `<`, `>`, `==` and `!=`. The `noi_dung` text of a rule is what the team reads in the letter, so change it whenever you change `gia_tri`.
 
 <details>
-<summary>Các tên dùng trong <code>muc</code> › <code>tieu-chi</code>, phải xếp đủ cả 17</summary>
+<summary>The 17 evidence names for <code>muc</code> › <code>tieu-chi</code>; all must be placed</summary>
 
-| Tên | Nghĩa | Tên | Nghĩa |
+| Name | Meaning | Name | Meaning |
 |---|---|---|---|
-| `pain_points` | Vấn đề | `pilot_weeks` | Số tuần thử nghiệm |
-| `technical_solution` | Cách làm | `accuracy` | Độ chính xác |
-| `expected_outcomes` | Kết quả mong đợi | `price_per_month` | Giá mỗi tháng |
-| `demo_video` | Video demo | `monthly_revenue` | Doanh thu một tháng |
-| `budget` | Bảng kinh phí | `annual_revenue` | Doanh thu một năm |
-| `active_users` | Số người đang dùng | `total_budget` | Tổng kinh phí |
-| `registered_users` | Số người đăng ký | `launch_date` | Tháng ra mắt |
-| `classrooms` | Số lớp đang dùng | `so_thanh_vien` | Số thành viên |
-| `partner_schools` | Số trường hợp tác | | |
+| `pain_points` | Problem | `pilot_weeks` | Weeks of pilot |
+| `technical_solution` | Solution | `accuracy` | Accuracy |
+| `expected_outcomes` | Expected outcomes | `price_per_month` | Price per month |
+| `demo_video` | Demo video | `monthly_revenue` | Monthly revenue |
+| `budget` | Budget table | `annual_revenue` | Annual revenue |
+| `active_users` | Active users | `total_budget` | Total budget |
+| `registered_users` | Registered users | `launch_date` | Launch month |
+| `classrooms` | Classes using it | `so_thanh_vien` | Number of members |
+| `partner_schools` | Partner schools | | |
 
 </details>
 
-**Bước 3. Chọn chương trình và đặt tên sổ mới** trong `.env`. Chưa có tệp này thì tạo bằng `copy .env.example .env`. Tên sổ không được bắt đầu bằng `demo`.
+**Step 3. Choose the programme and a new ledger name** in `.env`. The ledger name must not start with `demo`.
 
 ```
-MEDAKA_CHUONG_TRINH=quy-truong-toi
-MEDAKA_TEN_SO=quy-2027
+MEDAKA_CHUONG_TRINH=my-fund
+MEDAKA_TEN_SO=fund-2027
 ```
 
-**Bước 4. Kiểm tệp.** Sai chỗ nào, lệnh này nói chỗ đó.
+**Step 4. Check the file.** The command tells you what is wrong and where.
 
-Với `chay.bat` (sau khi đã chạy nó ít nhất một lần):
+With `chay.bat`, after running it at least once:
 
 ```powershell
-.venv\Scripts\python.exe nhanh\dieu-phoi\chuong_trinh.py quy-truong-toi
+.venv\Scripts\python.exe nhanh\dieu-phoi\chuong_trinh.py my-fund
 ```
 
-Với Docker, dựng lại để tệp mới vào trong rồi kiểm:
+With Docker, rebuild first so the new file is included:
 
 ```powershell
 docker compose up --build -d
-docker compose exec medaka python nhanh/dieu-phoi/chuong_trinh.py quy-truong-toi
+docker compose exec medaka python nhanh/dieu-phoi/chuong_trinh.py my-fund
 ```
 
-Đúng thì hiện "Chương trình quy-truong-toi dùng được", kèm số điều kiện, phần bắt buộc, tiêu chí và mốc máy đọc thấy. So mấy số này với thể lệ: thiếu thì có mục chưa ghi vào. Tệp còn chỗ sai thì trang Mở vòng cũng chưa cho duyệt.
+If it is right, it prints `Chương trình my-fund dùng được` ("this programme can be used") with the number of rules, sections, criteria and dates it found. Compare these with your rules.
 
-**Bước 5. Mở lại Medaka,** vào Mở vòng, đọc lại bộ luật rồi bấm duyệt. Duyệt xong mới nhận hồ sơ. Đang giữa vòng thì không đổi luật được.
+**Step 5. Reopen Medaka,** go to Round setup, read the rulebook again and approve it. Rules cannot change in the middle of a round.
 
-## Bảng điểm Excel
+### Excel score sheet
 
-Ở bước 7 của **Đi tiếp**, bấm "Tải bảng chấm trống" để có bảng ghi sẵn tên các giám khảo của hồ sơ đó. Bảng tự làm cũng được, miễn đúng dạng này:
+In step 7 of **Next steps**, choose "Download a blank score sheet". You can also make your own. Sheet and column names are in Vietnamese:
 
-- Trang `Điểm`: các cột `Hồ sơ`, `Giám khảo`, `Có quan hệ` (ghi `có` hoặc `không`), mỗi tiêu chí một cột đúng tên trong bộ luật, `Tổng`, rồi `Nhận xét: <tên tiêu chí>`. Hàng thứ hai là `Tối đa`.
-- Trang `Tổng hợp`: hai cột `Hồ sơ` và `Trung bình`.
+- Sheet `Điểm` (scores): columns `Hồ sơ` (application), `Giám khảo` (judge), `Có quan hệ` (has a link; write `có` for yes or `không` for no), one column per criterion with the exact name in the rulebook, `Tổng` (total), then `Nhận xét: <criterion>` (comment). The second row is `Tối đa` (maximum).
+- Sheet `Tổng hợp` (summary): columns `Hồ sơ` and `Trung bình` (average).
 
-Mỗi giám khảo được giao phải có một dòng cho hồ sơ. Medaka cộng lại từ đầu, chỗ nào trong bảng cộng sai hoặc còn trống thì báo và chưa gộp.
+Every assigned judge needs one row per application. Medaka adds everything up again and does not combine scores while a sum is wrong or a cell is empty.
 
-## Lỗi hay gặp
+## Common problems
 
-| Bạn thấy | Vì sao và làm gì |
+| What you see | Why, and what to do |
 |---|---|
-| `Không tìm thấy Python 3.10 trở lên` | Chưa cài Python, bản quá cũ, hoặc lúc cài quên đánh dấu "Add python.exe to PATH". Cài lại rồi bấm lại `chay.bat` |
-| `Chưa cài xong. Xem dòng lỗi ngay phía trên` | Thường là mất mạng giữa chừng. Bấm lại `chay.bat`, máy cài tiếp |
-| `chay.bat` mở ở 8021 thay vì 8020 | Cổng 8020 đang bận, thường vì cửa sổ Medaka trước còn mở. Dùng được bình thường |
-| Docker báo `port is already allocated`, `ports are not available` hoặc `Only one usage of each socket address` | Cổng đang bận, có thể vì `chay.bat` còn mở. Tắt chương trình đó, hoặc bỏ dấu `#` trước `MEDAKA_CONG`, `MEDAKA_CONG_NOP` và `MEDAKA_CONG_N8N` trong `.env` rồi chạy lại. Địa chỉ mở đổi theo, ví dụ http://127.0.0.1:8030 |
-| Trang "Medaka chưa mở được" | Trang đó ghi lý do, thường là tên sổ hoặc chương trình trong `.env` chưa đúng. Sửa rồi gõ `docker compose up --build -d` |
-| Docker báo `unhealthy` | Medaka chưa lên. Xem dòng lỗi bằng lệnh ở cuối bảng này |
-| Docker báo không kết nối được `docker daemon` hoặc `dockerDesktopLinuxEngine` | Docker Desktop chưa bật hoặc chưa lên xong |
-| Biểu mẫu n8n chưa mở được, Medaka thì đã lên | n8n lên sau. Chờ khoảng một phút rồi tải lại trang |
-| Nộp qua n8n thấy `Problem loading form` hoặc `Problem submitting response` | Thường vì chưa duyệt bộ luật. Vào Mở vòng để duyệt, rồi nộp lại |
-| `Bộ luật chưa được duyệt nên chưa nhận hồ sơ` | Như trên |
-| `Bộ luật đã khác bản được duyệt cho vòng này` | Có người sửa tệp luật giữa vòng. Trả tệp về như cũ, hoặc mở sổ mới |
-| `Sổ demo chỉ có hồ sơ mẫu của chương trình hk-agents` | Bạn đổi chương trình mà tên sổ vẫn là `demo`. Đặt `MEDAKA_TEN_SO` khác |
-| `chưa có khóa AI` | Chưa điền khóa nào trong `.env`, hoặc điền rồi mà chưa mở lại Medaka. Chỉ 5 hồ sơ mẫu và email mẫu HK018 có câu AI lưu sẵn. Nút AI viết chỉ có câu lưu sẵn cho 5 hồ sơ mẫu |
-| `AI chưa đọc được hồ sơ này` | Chưa có khóa AI, khóa sai, hết lượt hoặc hãng AI đang bận. Cảnh báo lúc này chỉ dựa trên luật nên có thể thiếu |
-| Báo khóa sai hoặc đã bị xóa | Chép thiếu khóa, điền nhầm dòng, hoặc khóa đang tắt. Chạy lại lệnh thử khóa ở mục "Điền khóa AI" |
-| Báo hết lượt hoặc hết tiền | Vào trang của hãng đó xem hạn mức và thanh toán |
-| `.env` có nhiều khóa mà AI chưa bật | Ghi rõ `MEDAKA_AI=` là hãng nào |
-| `Gemini hết hạn mức` | Khóa miễn phí hết lượt. Chờ vài phút, nếu hết lượt ngày thì chờ hôm sau |
-| Mở ra vẫn thấy giao diện cũ | Thiếu thư mục `giao-dien/ban-dung`. Tải lại mã nguồn, hoặc [dựng lại giao diện](#sửa-giao-diện) |
-| Slide chỉ hiện chữ, không hiện ảnh | Vừa nộp thì chờ một chút, ảnh tự hiện. Nếu trang báo máy chưa có LibreOffice thì cài rồi mở lại Medaka, hoặc dùng Docker |
-| Ảnh slide khác chút so với khi mở bằng PowerPoint | Medaka vẽ lại slide bằng LibreOffice với phông thay thế, nên cỡ chữ và chỗ xuống dòng có thể khác. Chữ và số để kiểm vẫn lấy thẳng từ tệp gốc |
-| `cần LibreOffice để đọc loại tệp này` | Tệp Office cũ hoặc tệp Word mà máy chưa đổi được. Cài LibreOffice rồi nộp lại, dùng Docker, hoặc nhờ đội gửi bản PDF |
-| Trang nộp báo chưa mở nhận | Chưa duyệt bộ luật, hoặc tệp luật đã đổi sau khi duyệt. Vào Mở vòng |
-| Màn hình Bài nộp báo máy chủ thư từ chối đăng nhập | Sai tài khoản, hoặc dùng mật khẩu thường thay vì mật khẩu ứng dụng. Sửa trong `.env` rồi mở lại Medaka |
-| Lưu thư vào `hop-nhan` mà Bài nộp không hiện | Tệp phải có đuôi `.eml` hoặc `.zip` và nằm đúng thư mục ghi ở màn hình Bài nộp. Outlook lưu ra `.msg` thì chọn lại kiểu lưu, hoặc nộp thẳng các tệp đính kèm |
-| `sai cú pháp ở dòng …` khi thêm chương trình | Thiếu dấu phẩy hoặc dấu ngoặc ở dòng đó hoặc dòng ngay trên |
-| `Chưa đọc được bộ luật nên màn hình tạm dừng` | Có người sửa hỏng tệp chương trình. Hồ sơ vẫn còn trong sổ. Sửa chỗ được báo rồi tải lại trang |
-| `Tệp chương trình còn chỗ phải sửa` ở trang Mở vòng | Sửa từng chỗ trang đó ghi. Lệnh ở [bước 4](#thêm-chương-trình-mới) cũng báo y như vậy |
+| `Không tìm thấy Python 3.10 trở lên` (Python 3.10 or later not found) | Python is missing, too old, or "Add python.exe to PATH" was not ticked. Install it again, then run `chay.bat` |
+| `Chưa cài xong. Xem dòng lỗi ngay phía trên` (installation not finished) | Usually the connection dropped. Run `chay.bat` again; it continues |
+| `chay.bat` opens on 8021 instead of 8020 | Port 8020 is busy, often because an earlier Medaka window is still open. It works normally |
+| Docker says `port is already allocated`, `ports are not available` or `Only one usage of each socket address` | The port is busy, perhaps because `chay.bat` is open. Close it, or remove the `#` before `MEDAKA_CONG`, `MEDAKA_CONG_NOP` and `MEDAKA_CONG_N8N` in `.env` and run again. The addresses change accordingly |
+| A page says Medaka could not open | The page gives the reason, usually a wrong ledger or programme name in `.env`. Fix it, then run `docker compose up --build -d` |
+| Docker says `unhealthy` | Medaka did not start. See the log command below the table |
+| Docker cannot reach `docker daemon` or `dockerDesktopLinuxEngine` | Docker Desktop is not running yet |
+| The n8n form does not open but Medaka does | n8n starts later. Wait about a minute and reload |
+| n8n shows `Problem loading form` or `Problem submitting response`, or Medaka says the rulebook is not approved | Approve the rulebook in Round setup, then submit again |
+| "The rulebook differs from the version approved for this round" | Someone edited the rule file during the round. Put the file back, or open a new ledger |
+| `Sổ demo chỉ có hồ sơ mẫu của chương trình hk-agents` (the demo ledger only has samples of `hk-agents`) | You changed the programme but the ledger is still `demo`. Set another `MEDAKA_TEN_SO` |
+| "This computer has no AI key" | No key in `.env`, or Medaka was not reopened after adding it. Only the samples have saved AI answers |
+| "AI has not read this application" | No key, a wrong key, no quota left or the provider is busy. The alerts come only from rule checks, so some may be missing |
+| The key is wrong or deleted | It was copied incompletely, placed on the wrong line or is switched off. Test it again as in [Add an AI key](#add-an-ai-key) |
+| No quota or credit left | Check limits and billing on the provider's site. For a free Gemini key, wait a few minutes, or until the next day if the daily limit is used up |
+| Several keys in `.env` but AI is off | Name one provider in `MEDAKA_AI=` |
+| The old screens appear | The folder `giao-dien/ban-dung` is missing. Download the source again, or [rebuild the interface](#change-the-interface) |
+| A slide shows text but no picture | Wait a moment after submitting. If the page says LibreOffice is missing, install it and reopen Medaka, or use Docker |
+| Slide pictures differ a little from PowerPoint | Medaka draws them with LibreOffice and substitute fonts. The text and numbers that are checked come straight from the original file |
+| "LibreOffice is needed to read this file type" | It is an old Office file or a Word file that could not be converted. Install LibreOffice and submit again, use Docker, or ask the team for a PDF |
+| The application page says it is not open yet | The rulebook is not approved, or its file changed after approval. Go to Round setup |
+| "The mail server refused the sign-in or access" | Wrong account, or a normal password instead of an app password. Fix `.env` and reopen Medaka |
+| An email saved in `hop-nhan` does not appear | It must end in `.eml` or `.zip` and be in the folder shown in Submissions. If Outlook saves `.msg`, choose another format or submit the attachments directly |
+| `sai cú pháp ở dòng …` (syntax error on line …) when adding a programme | A comma or bracket is missing on that line or the one above |
+| "The rulebook could not be read, so the screen is paused" | Someone broke the programme file. Applications are safe. Fix the place shown, then reload |
+| "The programme file still has parts to fix" | Fix each place listed. The command in [step 4](#write-a-rulebook-by-hand) shows the same list |
 
-Với Docker, xem dòng lỗi gần nhất bằng:
+To see the latest errors with Docker:
 
 ```powershell
 docker compose logs medaka api n8n --tail 50
 ```
 
-## Phần thêm
+## For developers
 
-### Dùng n8n khi không có Docker
+### Use n8n without Docker
 
-Cần [Node.js](https://nodejs.org/) 24 trở lên và khoảng 1,8 GB trống. Chạy `chay.bat` một lần trước, rồi cài n8n vào thư mục `medaka-n8n` nằm cạnh `medaka`. Lúc cài hiện nhiều dòng `npm warn deprecated` là bình thường, mất khoảng 7 phút:
+You need [Node.js](https://nodejs.org/) 24 or later and about 1.8 GB of space. Run `chay.bat` once, then install n8n into a folder named `medaka-n8n` beside `medaka`. It takes about seven minutes, and many `npm warn deprecated` lines are normal:
 
 ```powershell
 mkdir ..\medaka-n8n
 npm install --prefix ..\medaka-n8n n8n@2.50.20
 ```
 
-Sau đó mở cả ba phần cùng lúc:
+Then open all three parts together:
 
 ```powershell
 .\chay.bat --n8n
 ```
 
-Các địa chỉ giống bản Docker. Lần đầu n8n có thể mất khoảng ba phút mới lên. Cách này cần cả ba cổng 8020, 8016 và 5678 còn trống. Dữ liệu của n8n nằm ở `medaka-n8n\du-lieu`, không lẫn với n8n bạn đang dùng cho việc khác.
+The addresses are the same as with Docker. The first start can take about three minutes. Ports 8020, 8016 and 5678 must be free. n8n keeps its data in `medaka-n8n\du-lieu`, separate from any other n8n you use.
 
-### Sửa giao diện
+### Change the interface
 
-Mã của giao diện nằm ở repo riêng [medaka-ui-2](https://github.com/Nguyenha3006/medaka-ui-2). Ở đây chỉ có bản đã dựng, trong `giao-dien/ban-dung`, nên chạy Medaka không cần Node.js.
+The interface source is in a separate repository, [medaka-ui-2](https://github.com/Nguyenha3006/medaka-ui-2). This one holds only the built version in `giao-dien/ban-dung`, so Medaka runs without Node.js.
 
-Muốn sửa thì cài [Node.js](https://nodejs.org/) 22 trở lên, tải `medaka-ui-2` về cạnh thư mục `medaka` rồi dựng:
+To change it, install [Node.js](https://nodejs.org/) 22 or later, put `medaka-ui-2` beside `medaka` and build:
 
 ```powershell
 git clone -b noi-may-chu https://github.com/Nguyenha3006/medaka-ui-2 ../medaka-ui-2
@@ -417,25 +460,28 @@ npm install
 npm run gop
 ```
 
-Lệnh `npm run gop` dựng giao diện và chép vào `medaka`. Thêm hoặc sửa chữ trên màn hình thì chạy `npm run kiem` để biết câu nào chưa có bản tiếng Anh hoặc tiếng Hong Kong, rồi điền vào `src/dich/`. Dùng `chay.bat` thì tải lại trang là thấy. Dùng Docker thì chạy lại `docker compose up --build -d`.
+`npm run gop` builds the interface and copies it into `medaka`. After changing text, run `npm run kiem` to list sentences without an English or Hong Kong translation, then add them in `src/dich/`. With `chay.bat`, reload the page. With Docker, run `docker compose up --build -d` again.
 
-### Thư mục
+### Folders
 
-| Thư mục | Bên trong |
+Folder names and code comments are in Vietnamese.
+
+| Folder | What is inside |
 |---|---|
-| `giao-dien/` | `ban-dung` là giao diện mới đã dựng, `public` là màn hình cũ |
-| `may-chu/` | Máy chủ của màn hình |
-| `loi/`, `khuon/` | Phần đọc và so hồ sơ, bộ luật có sẵn. Đã khóa để đo, đừng sửa |
-| `nhanh/` | 7 nhánh: `dieu-phoi` và `ai` lo phần thu nhận, kiểm tra, tìm lỗi; `4-` tới `7-` là các bước sau |
-| `cau-hinh/` | Mô hình AI, các mức vận hành, chương trình tự thêm, từ ngữ để đọc hồ sơ tiếng Trung (`tieng-trung.json`), mẫu lịch chung (`lich-tien.json`) |
-| `mau/` | Hồ sơ giả lập |
-| `n8n/` | Luồng n8n |
-| `test/` | Bộ test |
-| `du-lieu/` | Sổ và tệp của các đội, tự tạo khi chạy `chay.bat`, không đưa lên git |
+| `giao-dien/` | Screens. `ban-dung` is the built interface; `public` holds the application page and the older screens |
+| `may-chu/` | The server behind the screens |
+| `loi/`, `khuon/` | Reading and comparing applications, and the built-in rulebooks. Locked for measurement, please do not edit |
+| `nhanh/` | The seven branches. `dieu-phoi` and `ai` cover intake, checking and finding issues; `4-` to `7-` are the later steps |
+| `cau-hinh/` | AI models, operating limits, added programmes, Chinese vocabulary and the general payment template |
+| `mau/` | Made-up applications and saved AI answers |
+| `do-nhom/` | Measures accuracy on applications written by other people |
+| `n8n/` | The n8n flow |
+| `test/` | Automated tests |
+| `du-lieu/` | Ledgers and team files, created when Medaka runs and never uploaded to git |
 
-### Chạy test
+### Run the tests
 
-Chạy `chay.bat` một lần trước để có `.venv`. Cả bộ có hơn 600 bài, mất khoảng 10 phút, không dùng khóa AI và không đụng tới sổ của bạn.
+Run `chay.bat` once to create `.venv`. There are more than 600 tests. They take about 10 minutes, use no AI key and do not touch your ledger.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r test\requirements.txt
@@ -443,6 +489,4 @@ cd test
 ..\.venv\Scripts\python.exe -W ignore -m unittest
 ```
 
-Chạy một tệp cho nhanh: thêm tên tệp ở cuối, ví dụ `test_goi`.
-
-Tài liệu khác: [thiết kế hệ thống](he-thong.md), [kết quả test và lỗi đã biết](bao-cao-test.md), [việc sau](viec-sau.md).
+To run one file, add its name at the end, for example `test_goi`.
