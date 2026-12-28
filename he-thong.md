@@ -40,7 +40,7 @@ Số lần và thời hạn bổ sung nằm trong bộ luật. Hết lượt ho�
 | 6 Thông báo | AI + code | Viết thư nháp | Kiểm nguồn, chặn lộ tên giám khảo |
 | 7 Theo dõi | AI + code | Đọc báo cáo tiến độ | Hạn, tiền, cột mốc |
 
-Đây là thiết kế. Cả 7 nhánh đã có mã và chạy được, mới thử trên hồ sơ giả lập. AI đọc được cả trang chỉ có ảnh, chưa đọc video. Phần nào chạy thật, phần nào chưa: xem mục “What works today” trong [README](README.md#what-works-today).
+Đây là thiết kế. Cả 7 nhánh đã có mã và chạy được, mới đo trên hồ sơ giả lập. Riêng bản đầu chỉ dùng luật đã chạy thử trên 4 hồ sơ thật, kết quả ở mục Nhánh 3. AI đọc được cả trang chỉ có ảnh, chưa đọc video. Phần nào chạy thật, phần nào chưa: xem mục “What works today” trong [README](README.md#what-works-today).
 
 Vì sao chọn vậy:
 
@@ -155,7 +155,7 @@ Giới hạn: mỗi câu hỏi tối đa **hai lượt**. Chưa rõ thì chuyể
   2. **Giữa hồ sơ và slide của cùng một đội:** ghép theo chỉ tiêu, đơn vị và thời điểm. Ví dụ ở hồ sơ giả lập B04: thuyết minh ghi thử nghiệm 10 tuần, slide ghi 12 tuần.
   3. **Tính lại:** AI chỉ ra phép tính và các số đầu vào có trích dẫn, mã tính. Gồm tổng tiền, tổng phần trăm, tăng trưởng nhiều năm, giá nhân số lượng, tổng thời gian.
 - **Hai mức kết quả:** "sai rõ" khi hai chỗ không thể cùng đúng, "cần hỏi" khi còn cách giải thích. Điều phải tra bên ngoài mới biết thì ghi "ngoài hồ sơ", Medaka không kết luận.
-- **Đã đo ở Medaka:** luật tìm được 18/20 lỗi trên hồ sơ tự soạn, nhưng chỉ đọc đúng 2/12 câu diễn đạt lạ. Trên 4 hồ sơ thật, luật tìm được 0/32 chỗ (đáp án do Claude lập, chưa có người thứ hai xác nhận). Bước đọc bằng AI vì vậy là bắt buộc; trên hồ sơ giả lập, luật cộng AI tìm được 20/20 lỗi và 12/12 câu lạ, còn trên hồ sơ thật thì chưa đo.
+- **Đã đo ở Medaka:** luật tìm được 18/20 lỗi trên hồ sơ tự soạn, nhưng chỉ đọc đúng 2/12 câu diễn đạt lạ. Trên 4 hồ sơ thật, luật tìm được 0/32 chỗ (đáp án do Claude lập, chưa có người thứ hai xác nhận). Bước đọc bằng AI vì vậy là bắt buộc. Trên hồ sơ giả lập, luật cộng AI tìm được 20/20 lỗi và 12/12 câu lạ. Bản có AI chưa đo trên hồ sơ thật. Đề án dự thi và README ghi cùng kết quả này.
 
 ### Nhánh 4. Chuẩn bị cho hội đồng
 - **Tham khảo:** trong ALCE, ở bộ ELI5, ngay cả mô hình tốt nhất khi đó cũng thiếu nguồn đầy đủ trong 50% trường hợp. [10] Để ghép giám khảo, TF-IDF trên toàn văn ngang với phương pháp học sâu, nhưng mọi thuật toán đều sai khá nhiều. [11]

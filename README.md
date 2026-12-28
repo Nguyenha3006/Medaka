@@ -6,9 +6,9 @@ Medaka never rejects an application, gives a score, sends a letter or moves mone
 
 ![Review screen: the slides say 1,240 pupils and the proposal says 860, with both source pages open beside the list of alerts](anh/review.png)
 
-**This is a prototype. Do not use it with real applicants yet.** There are no accounts or passwords, so anyone who can open this computer can open Medaka. It has only been tested on made-up applications, and the last serious faults fixed on 26 December 2026 have not been retested by an independent tester.
+**This is a prototype. Do not use it with real applicants yet.** There are no accounts or passwords, so anyone who can open this computer can open Medaka. Its accuracy has only been measured on made-up applications ([results](#what-works-today)), and the last serious faults fixed on 26 December 2026 have not been retested by an independent tester.
 
-Contents: [How it works](#how-it-works), [What works today](#what-works-today), [Where your data goes](#where-your-data-goes), [Install and run](#install-and-run), [Try the sample applications](#try-the-sample-applications), [Add an AI key](#add-an-ai-key), [Receive applications automatically](#receive-applications-automatically), [Open a new round](#open-a-new-round), [Back up and restore](#back-up-and-restore), [Write a rulebook by hand](#write-a-rulebook-by-hand), [Common problems](#common-problems), [For developers](#for-developers).
+Contents: [How it works](#how-it-works), [What works today](#what-works-today), [Where your data goes](#where-your-data-goes), [Install and run](#install-and-run), [Try the sample applications](#try-the-sample-applications), [Add an AI key](#add-an-ai-key), [Receive applications automatically](#receive-applications-automatically), [Open a new round](#open-a-new-round), [Back up and restore](#back-up-and-restore), [Write a rulebook by hand](#write-a-rulebook-by-hand), [Common problems](#common-problems), [For developers](#for-developers), [Licence](#licence).
 
 ## How it works
 
@@ -47,7 +47,9 @@ Measured on five made-up applications with 129 fields and 15 planted contradicti
 | Planted contradictions found | 14 of 15 | 15 of 15 |
 | Alerts outside the answer key | 27 | 7 |
 
-The second column is an upper limit, because the rules were fixed after seeing these files. Accuracy on applications written by other people has not been measured.
+The second column is an upper limit, because the rules were fixed after seeing these files.
+
+**Real applications: not proven yet.** Before AI reading was added, an early version that used rules only was run on four real past competition applications. It found 0 of 32 issues. That is why AI now reads every file. The answer key for that test was drafted with AI help and has not been checked by a second person. The version with AI has not been measured on real applications, and no real application is in this repository.
 
 ## Where your data goes
 
@@ -449,12 +451,11 @@ The addresses are the same as with Docker. The first start can take about three 
 
 ### Change the interface
 
-The interface source is in a separate repository, [medaka-ui-2](https://github.com/Nguyenha3006/medaka-ui-2). This one holds only the built version in `giao-dien/ban-dung`, so Medaka runs without Node.js.
+The interface source is kept in a separate repository, `medaka-ui-2`, which is **private for now**. You do not need it to run Medaka: the built interface is already here, in `giao-dien/ban-dung`. To read or change the source, open an issue here and ask for access.
 
-To change it, install [Node.js](https://nodejs.org/) 22 or later, put `medaka-ui-2` beside `medaka` and build:
+With access, install [Node.js](https://nodejs.org/) 22 or later, put `medaka-ui-2` beside `medaka` and build:
 
 ```powershell
-git clone -b noi-may-chu https://github.com/Nguyenha3006/medaka-ui-2 ../medaka-ui-2
 cd ../medaka-ui-2
 npm install
 npm run gop
@@ -481,12 +482,15 @@ Folder names and code comments are in Vietnamese.
 
 ### Run the tests
 
-Run `chay.bat` once to create `.venv`. There are more than 600 tests. They take about 10 minutes, use no AI key and do not touch your ledger.
+Run `chay.bat` once to create `.venv`. There are 610 tests in three folders. They take about 10 minutes, use no AI key and do not touch your ledger.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r test\requirements.txt
-cd test
-..\.venv\Scripts\python.exe -W ignore -m unittest
+foreach ($d in "khuon", "loi", "test") { Push-Location $d; ..\.venv\Scripts\python.exe -W ignore -m unittest; Pop-Location }
 ```
 
-To run one file, add its name at the end, for example `test_goi`.
+The three runs should report 8, 93 and 509 tests. To run one file, go into its folder and add its name, for example `cd test` and then `..\.venv\Scripts\python.exe -W ignore -m unittest test_goi`.
+
+## Licence
+
+You may read this code and run it to evaluate Medaka. Other uses need permission. See [LICENSE](LICENSE). The libraries Medaka installs keep their own licences.
