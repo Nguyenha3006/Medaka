@@ -16,7 +16,7 @@ import doc_anh  # noqa: E402
 import doc_chac  # noqa: E402
 import hoi_lai  # noqa: E402
 import kenh  # noqa: E402
-import link_video  # noqa: E402, F401  nhận link video nằm dưới tiêu đề
+import link_video  # noqa: E402  nhận link video nằm dưới tiêu đề hoặc gắn sau chữ
 import nhanh  # noqa: E402
 import api  # noqa: E402
 from so_cai import LoiSo  # noqa: E402
@@ -25,8 +25,8 @@ from goi_ai import goi_gemini  # noqa: E402
 
 
 def _tach(tep):
-    """[(tên, nội dung, các dòng)], đã gắn cờ mọi dòng có chữ mà người mở tệp không nhìn thấy, và ghi ô nào ở cột nào của bảng tính."""
-    return [(ten, nd, bang_tinh.gan(ten, nd, chu_an.xet(ten, nd, dong))) for ten, nd, dong in api._tach(tep)]
+    """[(tên, nội dung, các dòng)], đã gắn cờ mọi dòng có chữ mà người mở tệp không nhìn thấy, và ghi ô nào ở cột nào của bảng tính, chữ nào trên slide có gắn link."""
+    return [(ten, nd, link_video.gan(ten, nd, bang_tinh.gan(ten, nd, chu_an.xet(ten, nd, dong)))) for ten, nd, dong in api._tach(tep)]
 
 
 MA_SAI = "Mã hồ sơ cần từ 1 đến 80 ký tự, chỉ gồm chữ, số, dấu cách, dấu chấm, gạch ngang, gạch dưới và ngoặc đơn."

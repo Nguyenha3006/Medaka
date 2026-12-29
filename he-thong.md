@@ -120,7 +120,7 @@ Giới hạn: trigger không chặn được người mở thẳng tệp cơ s�
 
 **Bảng trong PDF:** mỗi hàng của bảng có kẻ ô là một dòng riêng, nhớ thuộc bảng nào. Hàng không ghi thời điểm hay đơn vị tiền thì lấy ở tiêu đề bảng, hoặc ở câu ngay trên bảng với đơn vị tiền ("Đơn vị tính: triệu đồng"). Tách bảng mà mất chữ thì quay về cách đọc liền trang. Mã cộng kiểm bảng tiền có dòng tổng ở cuối; có ô không phải số hoặc có tổng phụ thì không cộng. Bảng không kẻ ô thì chưa nhận ra.
 
-**Phần bắt buộc và video:** cách gọi tiếng Việt và tiếng Anh nằm trong bộ luật (`khuon/`), tầng con thêm được, không bỏ được. Nhánh 2 chỉ nói "thiếu" khi nhận ra mọi slide còn lại; còn slide mang tên lạ thì gộp thành một câu hỏi.
+**Phần bắt buộc và video:** cách gọi tiếng Việt và tiếng Anh nằm trong bộ luật (`khuon/`), tầng con thêm được, không bỏ được. Nhánh 2 chỉ nói "thiếu" khi nhận ra mọi slide còn lại; còn slide mang tên lạ thì gộp thành một câu hỏi. Link video được nhận khi viết ra cùng dòng với nhãn, ở dòng dưới nhãn, hoặc gắn sau chữ trong PPTX. Có nhắc tới video mà không thấy link thì máy chỉ rõ trang để người mở ra xem, không nói chắc là thiếu.
 
 **Tiếng Trung:** `loi/` tìm số bằng khoảng trắng nên không đọc được câu viết liền như "共有4人". `nhanh/dieu-phoi/tieng_trung.py` nối thêm vào các hàm của `loi/` lúc nạp, không sửa `loi/`; câu không có chữ Trung đi đúng đường cũ. Từ ngữ nằm ở `cau-hinh/tieng-trung.json`. `nhanh/dieu-phoi/chia_dong.py` tách câu ở dấu 。 và nối lại câu xuống dòng giữa chừng trong PDF.
 

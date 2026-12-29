@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).parent))
 import moi_truong  # noqa: E402,F401
 import duong_dan  # noqa: E402,F401
+import dich
 import loi_van
 import trang_goc
 from doi_slide import ten_pdf
@@ -392,7 +393,7 @@ class LoiVan(unittest.TestCase):
             self.assertIn("a.pdf trang 2 viết “Nhóm có 6 thành viên”. Thể lệ", d[c])
             self.assertIn("Thể lệ: Đội không quá 5 người.", d[c])
 
-    def test_tim_cau_noi_ve_so_nguoi(self):
+    def test_tim_cau_noi_ve_so_nguoi_va_video(self):
         tim = lambda c, co=None: [x["trich"] for x in loi_van.cau_so_nguoi([{"tep": "a.pdf", "vi_tri": "trang 2", "chu": c, "co": co}])]  # noqa: E731
         for c in ("Nhóm có 6 thành viên, gồm sinh viên ngành sinh học.", "Đội gồm 4 thành viên", "Đội thực hiện có 4 người, đều đã làm việc cùng nhau.", "Nhóm sáng lập có ba người", "We are a team of 5.", "Our 4-member team", "Chúng em gồm năm bạn"):
             self.assertEqual(tim(c), [c], c)
@@ -400,6 +401,33 @@ class LoiVan(unittest.TestCase):
         for c in ("Đã phỏng vấn 20 người ở ba trường", "Dự kiến nhóm có 8 thành viên vào năm sau", "Mỗi lớp có 35 học sinh", "Có 1.860 người dùng"):
             self.assertEqual(tim(c), [], c)
         self.assertEqual(tim("Nhóm có 6 thành viên", "chu_an"), [])
+        # Nhắc lại thể lệ thì không phải số người của đội.
+        for c in ("This challenge is the first example: five members at most, a PPT proposal, a demo video and four criteria weighted 30, 25, 25 and 20.", "Teams of up to 5 members", "A team of five members at most",
+                  "Each team has 4 people", "Teams have 3-5 members", "Between three and five members", "Maximum of 5 members", "5 members or fewer", "Đội tối đa 5 thành viên", "Không quá 5 thành viên", "Mỗi đội có 5 người",
+                  "Từ 3 đến 5 thành viên", "5 thành viên trở xuống", "Một thành viên phụ trách phần cứng", "One member handles the data"):
+            self.assertEqual(tim(c), [], c)
+        for c in ("Individual entry, application AB-0001", "A one-person team", "Dự thi cá nhân", "Nhóm chỉ có một người", "The limit is five members at most; our team has 4 people."):
+            self.assertEqual(tim(c), [c], c)
+        dai = "Phần mở đầu nói về trường học và các lớp đang dùng thử, chưa nhắc gì tới đội, " * 2 + "Individual entrant, Hanoi University"
+        self.assertTrue(tim(dai)[0].endswith("Individual entrant, Hanoi University") and tim(dai)[0] in dai and len(tim(dai)[0]) < 100, tim(dai))
+        # Nhắc tới video mà không thấy link: chỉ rõ chỗ để người mở ra xem.
+        dong = [{"tep": "a.pdf", "vi_tri": "trang 25", "chu": "Demo video Google Drive, 2 min 47 s", "co": None}, {"tep": "a.pdf", "vi_tri": "trang 26", "chu": "Demo videos", "co": None},
+                {"tep": "a.pdf", "vi_tri": "trang 27", "chu": "Demo video", "co": "chu_an"}]
+        gy = loi_van.cau_video(dong, ["demo video", "示範影片"])
+        self.assertEqual([(x["trang"], x["trich"]) for x in gy], [(25, "Demo video Google Drive, 2 min 47 s")])
+        ke = {"tep": "a.pdf", "vi_tri": "trang 7", "chu": "The rules ask for a PPT proposal and a demo video.", "co": None}
+        self.assertEqual(loi_van.cau_video([ke, *dong], ["demo video"]), gy)   # câu chỉ kể tới video thì nhường dòng có tên gọi đứng đầu
+        self.assertEqual([x["trang"] for x in loi_van.cau_video([ke], ["demo video"])], [7])
+        self.assertEqual(loi_van.cau_video(dong, []), [])
+        self.assertEqual(len(loi_van.cau_video([{**dong[0], "chu": "請看示範影片連結"}], ["示範影片"])), 1)
+        p = {"loai": "dieu_kien", "chi_tieu": "video", "noi_dung": "[người quyết] Có video demo", "nguon": []}
+        self.assertEqual((loi_van.muc_do(p), loi_van.muc_do({**p, "goi_y": gy})), ("ro", "xem"))
+        self.assertEqual(loi_van.dien_ta(p)["tom_tat"], "Không tìm thấy link video demo trong các tệp")
+        d = loi_van.dien_ta({**p, "goi_y": gy})
+        for c in ("tom_tat", "sua", "hoi"):
+            self.assertIn("a.pdf trang 25 viết “Demo video Google Drive, 2 min 47 s”", d[c])
+            for t in ("en", "zh"):
+                self.assertFalse(dich.con_viet(dich.dich(d[c], t)), dich.dich(d[c], t))
 
     def test_goi_dung_ten_phan_con_thieu(self):
         for nd, phan in (("không thấy phần 'Technical solution' trong đề án", "Giải pháp kỹ thuật"), ("không thấy phần 'Kết quả mong đợi' trong đề án", "Kết quả mong đợi"),

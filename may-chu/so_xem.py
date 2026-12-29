@@ -111,6 +111,11 @@ class SoXem(SoCai):
         bam = {t["id"]: t["bam"] for x in ds if x["tep_id"] for t in self._chay(c, "SELECT id, bam FROM tep WHERE id = ?", x["tep_id"])}
         return [{**{k: x[k] for k in ("id", "ho_so", "tep", "trang", "vi_tri", "trich", "thoi_diem", "truong")}, "gia_tri": x["gia_tri_goc"], "chu": loi_van._gia_tri_nguon({**x, "gia_tri": x["gia_tri_goc"]}) if x["gia_tri_goc"] else "", "bam": bam.get(x["tep_id"])} for x in ds]
 
+    def _nhan_video(self, lan):
+        """Các cách gọi video demo trong bộ luật đã dùng cho lượt chạy này, kèm cách gọi bằng chữ Trung."""
+        nhan = nhanh.khuon.nap(lan["khuon"])["nhan_video"] if lan else []
+        return [*nhan, *json.loads((duong_dan.CAU_HINH / "tieng-trung.json").read_text(encoding="utf-8-sig"))["nhan_video"]] if nhan else []
+
     def _danh_gia_cuoi(self, c, p, x):
         """Đánh giá mới nhất của người cho cảnh báo này. Máy kiểm lại vì đội khác vừa nộp thì cảnh báo có mã mới, nhưng cùng nội dung và cùng bằng chứng thì vẫn là cảnh báo đã xem."""
         if x["loai"] == "can_nguoi_xem":
@@ -135,9 +140,11 @@ class SoXem(SoCai):
             canh_bao = []
             for x in p["phat_hien"] + chua_chac:
                 x = {**x, "nguon": self._nguon(c, x)}
-                if x["loai"] == "dieu_kien" and x["chi_tieu"] == "so_thanh_vien" and not any(n["tep"] and n["gia_tri"] for n in x["nguon"]):
-                    x["ai_chua_doc"], bam = bool(not lan_1 or lan_1["loi"]), {t["ten"]: t["bam"] for t in p["tep"]}
-                    x["goi_y"] = [{"id": f"cau-{i}", "ho_so": ma, "thoi_diem": None, "truong": "so_thanh_vien", "gia_tri": None, "chu": "", "bam": bam.get(n["tep"]), **n} for i, n in enumerate(loi_van.cau_so_nguoi(self.dong(ma, p["phien_ban"])))]
+                if x["loai"] == "dieu_kien" and x["chi_tieu"] in ("so_thanh_vien", "video") and not any(n["tep"] and (n["gia_tri"] or x["chi_tieu"] == "video") for n in x["nguon"]):
+                    dong, truong, bam = self.dong(ma, p["phien_ban"]), {"video": "demo_video"}.get(x["chi_tieu"], x["chi_tieu"]), {t["ten"]: t["bam"] for t in p["tep"]}
+                    x["ai_chua_doc"] = bool(not lan_1 or lan_1["loi"])
+                    cau = loi_van.cau_video(dong, self._nhan_video(lan_1)) if truong == "demo_video" else loi_van.cau_so_nguoi(dong)
+                    x["goi_y"] = [{"id": f"cau-{i}", "ho_so": ma, "thoi_diem": None, "truong": truong, "gia_tri": None, "chu": "", "bam": bam.get(n["tep"]), **n} for i, n in enumerate(cau)]
                 chon_so = [n["id"] for n in x["nguon"] if n["gia_tri"] and n["ho_so"] == ma and n["truong"] in loi_van.TEN and n["truong"] != "danh_sach_thanh_vien"]
                 canh_bao.append({"chon_so": chon_so if x["loai"] in ("mau_thuan", "can_hoi", "doc_lech", "dieu_kien", "can_nguoi_xem") else [], **{k: x[k] for k in ("id", "loai", "chi_tieu", "quy_tac", "nguon")}, "muc": loi_van.muc_do(x), **loi_van.dien_ta(x),
                                  # Cùng quy tắc với phần đưa cho AI viết thư: không nói chuyện đội khác, không hỏi đội về lỗi đọc của máy.

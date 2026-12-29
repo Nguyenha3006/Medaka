@@ -15,6 +15,7 @@ DON_VI = {"active_users": "người", "registered_users": "người", "so_thanh_
 PHAN = {"Basic information": "Thông tin chung và đội dự án", "Industry pain points": "Vấn đề cần giải quyết", "Technical solution": "Giải pháp kỹ thuật",
         "Expected outcomes and value": "Kết quả mong đợi"}
 MUC = ("ro", "hoi", "xem")
+DAI_TRICH = 120   # câu trích trong lời cảnh báo dài nhất chừng này chữ
 _TIEN_TO = re.compile(r"^\[(hỏi lại|người quyết)\] ")
 
 
@@ -56,27 +57,55 @@ def _gia_tri_nguon(n):
     return gia_tri(n["truong"], n["gia_tri"]) + luc
 
 
-_SO_NGUOI = r"(?:\d{1,2}|một|hai|ba|bốn|tư|năm|sáu|bảy|tám|chín|mười|two|three|four|five|six|seven|eight|nine|ten)"
+_SO_NGUOI = r"(?:\d{1,2}|hai|ba|bốn|tư|năm|sáu|bảy|tám|chín|mười|two|three|four|five|six|seven|eight|nine|ten)"
 _CAU_SO_NGUOI = re.compile(rf"\b{_SO_NGUOI} thành viên\b|\b(?:nhóm|đội|đội ngũ|chúng tôi|chúng em)(?: \w+){{0,3}} (?:có|gồm|là) {_SO_NGUOI} (?:người|bạn|em|sinh viên|học sinh)\b"
                            rf"|\bteam of {_SO_NGUOI}\b|\b{_SO_NGUOI}[- ](?:team )?members?\b|\bteam (?:has|have) {_SO_NGUOI} (?:people|students)\b", re.I)
+_MOT_NGUOI = re.compile(r"\bindividual (?:entry|entrant)\b|\bsolo (?:entry|entrant|founder)\b|\b(?:one|single|1)[- ](?:person|member) team\b|\bteam of one\b|\b(?:dự thi|đăng ký|tham gia) (?:với tư cách )?cá nhân\b"
+                        r"|\bdự thi một mình\b|\b(?:nhóm|đội|đội ngũ)(?: \w+){0,3} (?:có|gồm|là) (?:đúng |duy nhất )?một (?:người|thành viên|bạn|em)\b", re.I)
+# "Tối đa năm thành viên", "five members at most", "mỗi đội có 5 người" là nhắc lại thể lệ, không phải số người của đội.
+_MUC_TRUOC = re.compile(r"(?:\b(?:at most|at least|up to|(?:no|not) (?:more|fewer|less) than|(?:more|fewer|less) than|max(?:imum)?\.?(?: of)?|min(?:imum)?\.?(?: of)?|limit(?:ed to| of)|between(?: \w+ and)?"
+                        r"|tối đa|tối thiểu|không quá|không vượt quá|nhiều nhất|ít nhất|each|every|any|mỗi|từng|các)|\b" + _SO_NGUOI + r"\s*(?:-|–|to|đến|tới))\s*:?\s*$", re.I)
+_MUC_SAU = re.compile(r"(?: (?:members?|people|students|thành viên|người))?[\s,(]*(?:(?:at most|at least|or (?:fewer|less|more)|max(?:imum)?|min(?:imum)?|per team|trở (?:xuống|lên)|là (?:tối đa|tối thiểu|nhiều nhất)|tối đa|tối thiểu|mỗi (?:đội|nhóm))\b)", re.I)
 _DU_DINH = re.compile(r"\b(?:dự kiến|sẽ|kế hoạch|mục tiêu|will|plan|hire)\b", re.I)
 
 
-def cau_so_nguoi(dong):
-    """Tối đa hai chỗ trong hồ sơ có vẻ nói đội có bao nhiêu người: [{tep, vi_tri, trang, trich}]. Chỉ để người mở ra xem, máy không lấy con số này đi so."""
+def _tim_cau(dong, tim):
+    """Tối đa hai chỗ có câu mà tim(câu) thấy: [{tep, vi_tri, trang, trich}]. Câu dài mà chỗ cần xem nằm xa thì trích từ gần chỗ đó."""
     ra = {}
     for d in dong:
         if d["co"] is None and d["chu"]:
-            for cau in re.split(r"(?<=[.!?])\s+|\n", d["chu"]):
-                if _CAU_SO_NGUOI.search(cau) and not _DU_DINH.search(cau):
+            for cau in map(str.strip, re.split(r"(?<=[.!?])\s+|\n", d["chu"])):
+                if thay := tim(cau):
+                    if len(cau) > DAI_TRICH and thay.end() > DAI_TRICH - 3:
+                        cau = cau[cau.rfind(" ", 0, max(0, thay.start() - 30)) + 1:]
                     m = re.match(r"(?:trang|slide) (\d+)", d["vi_tri"] or "")
-                    ra.setdefault((d["tep"], d["vi_tri"]), {"tep": d["tep"], "vi_tri": d["vi_tri"], "trang": int(m[1]) if m else None, "trich": cau.strip()})
+                    ra.setdefault((d["tep"], d["vi_tri"]), {"tep": d["tep"], "vi_tri": d["vi_tri"], "trang": int(m[1]) if m else None, "trich": cau})
     return list(ra.values())[:2]
+
+
+def cau_so_nguoi(dong):
+    """Tối đa hai chỗ trong hồ sơ có vẻ nói đội có bao nhiêu người. Chỉ để người mở ra xem, máy không lấy con số này đi so."""
+    def tim(cau):
+        return None if _DU_DINH.search(cau) else next((m for mau in (_CAU_SO_NGUOI, _MOT_NGUOI) for m in mau.finditer(cau) if not _MUC_TRUOC.search(cau[:m.start()]) and not _MUC_SAU.match(cau, m.end())), None)
+    return _tim_cau(dong, tim)
+
+
+def cau_video(dong, nhan):
+    """Tối đa hai chỗ nhắc tới video demo mà không viết ra địa chỉ link. nhan: các cách gọi video demo trong bộ luật. Có dòng mở đầu bằng tên gọi đó thì chỉ lấy các dòng này, vì câu văn thường chỉ kể tới video."""
+    goi = re.compile("|".join(re.escape(x) if dich.HAN.search(x) else rf"(?<!\w){re.escape(x)}(?!\w)" for x in nhan), re.I) if nhan else None
+    if not goi:
+        return []
+    dau = re.compile(rf"[\W\d]*(?:link\s+)?(?:{goi.pattern})", re.I)
+    return _tim_cau(dong, dau.match) or _tim_cau(dong, goi.search)
+
+
+def _cau_goi_y(ds):
+    return _va(f"{noi(n)} viết “{n['trich'].rstrip(' .') if len(n['trich']) <= DAI_TRICH else n['trich'][:DAI_TRICH - 3].rstrip() + '…'}”" for n in ds)
 
 
 def muc_do(p):
     """ro: lỗi rõ. hoi: máy chưa đủ căn cứ, phải hỏi đội. xem: máy đọc chưa chắc, người mở trang gốc ra xem."""
-    if p["loai"] in ("doc_lech", "khong_doc_duoc", "can_nguoi_xem"):
+    if p["loai"] in ("doc_lech", "khong_doc_duoc", "can_nguoi_xem") or p["chi_tieu"] == "video" and p.get("goi_y"):
         return "xem"
     return "hoi" if p["loai"] == "can_hoi" or p["noi_dung"].startswith("[hỏi lại]") else "ro"
 
@@ -84,7 +113,7 @@ def muc_do(p):
 def dien_ta(p):
     """{ten, tom_tat, sua, hoi} của một cảnh báo. p: {loai, chi_tieu, noi_dung, quy_tac, nguon}, nguon có cả gia_tri.
 
-    Có thể kèm goi_y (xem cau_so_nguoi) và ai_chua_doc: AI chưa đọc hồ sơ thì không được nói là hồ sơ không ghi.
+    Có thể kèm goi_y (xem cau_so_nguoi, cau_video) và ai_chua_doc: AI chưa đọc hồ sơ thì không được nói là hồ sơ không ghi.
     """
     loai, ct, ng, tho = p["loai"], p["chi_tieu"], p["nguon"], _TIEN_TO.sub("", p["noi_dung"])
     ten = TEN.get(ct, "Mục cần kiểm tra")
@@ -100,7 +129,7 @@ def dien_ta(p):
             # Lời của điều luật nằm sẵn trong cảnh báo, đúng bản đã dùng để kiểm. Mỗi chương trình một giới hạn, không ghi cứng số nào ở đây.
             luat = f"Thể lệ: {tho.split('; chưa tệp nào nêu số thành viên')[0].rstrip(' .')}."
             if not thay and (gy := p.get("goi_y")):
-                cau = _va(f"{noi(n)} viết “{n['trich'].rstrip(' .') if len(n['trich']) <= 120 else n['trich'][:117].rstrip() + '…'}”" for n in gy)
+                cau = _cau_goi_y(gy)
                 return {"ten": "Số thành viên so với thể lệ", "tom_tat": f"Máy chưa chắc đội có bao nhiêu người, bạn tự so giúp: {cau}. {luat}",
                         "sua": f"Số thành viên: {cau}. {luat} Đề nghị đội điều chỉnh cho đúng thể lệ.",
                         "hoi": f"Số thành viên: chúng tôi đọc thấy {cau}. {luat} Nhờ đội cho biết số thành viên chính thức."}
@@ -127,6 +156,11 @@ def dien_ta(p):
                 "sua": f"{ten}: {', '.join(f'{noi(n)} ghi {g}' for n, g in zip(ng, gt))}. Đề nghị đội sửa để các nơi thống nhất.",
                 "hoi": f"{ten}: chúng tôi đọc thấy {_va(f'{g} ở {noi(n)}' for n, g in zip(ng, gt))}. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào."}
 
+    if loai == "dieu_kien" and ct == "video" and (gy := p.get("goi_y")):
+        cau = _cau_goi_y(gy)
+        return {"ten": "Video demo", "tom_tat": f"Máy không thấy địa chỉ link video, nhưng {cau}. Link có thể gắn sau chữ hoặc ảnh, bạn mở trang gốc xem giúp.",
+                "sua": f"Video demo: {cau} nhưng chưa có địa chỉ link. Đề nghị đội ghi rõ địa chỉ link.",
+                "hoi": f"Video demo: {cau} nhưng chúng tôi chưa thấy địa chỉ link. Nhờ đội gửi giúp link."}
     if loai == "dieu_kien" and ct == "video":
         return {"ten": "Video demo", "tom_tat": "Không tìm thấy link video demo trong các tệp",
                 "sua": "Video demo: hồ sơ chưa có link video demo. Đề nghị đội bổ sung.",
