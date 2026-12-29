@@ -13,6 +13,7 @@ import duong_dan  # noqa: E402
 import nhanh  # noqa: E402
 from so_cai import HUONG, LoiSo, SoCai, _ma_moi, _tach_lenh, bay_gio  # noqa: E402
 
+import dich  # noqa: E402
 import loi_van  # noqa: E402
 
 KET_QUA = {"dung_la_loi": "Đúng là lỗi", "hoi_doi": "Hỏi đội", "bao_nham": "Báo nhầm", "khong_cua_doi": "Không phải số của đội"}
@@ -26,10 +27,13 @@ class LoiDaDoi(LoiSo):
 class LoiCanDoc(LoiSo):
     """Có câu không phải của thư mẫu. Người duyệt đọc lại từng câu trong .cau rồi xác nhận, hoặc sửa. .vi_sao: {câu: lý do máy thấy đáng ngờ}."""
 
-    def __init__(self, cau, vi_sao=()):
-        self.cau, self.vi_sao = cau, dict(vi_sao)
-        super().__init__(f"Chưa ghi. Có {len(cau)} câu không có trong thư mẫu. Đọc lại, chắc là không lộ điểm, thứ hạng, ý giám khảo hay chuyện đội khác thì xác nhận, không thì sửa: "
-                         + " ".join(f"“{x}”" + (f" ({self.vi_sao[x]})" if x in self.vi_sao else "") for x in cau))
+    def __init__(self, cau, vi_sao=(), thieu=()):
+        """thieu: các câu quan trọng của thư mẫu, như câu báo kết quả hay hạn trả lời, mà bản sắp duyệt không còn."""
+        self.cau, self.vi_sao = [*cau, *thieu], {**dict(vi_sao), **dict.fromkeys(thieu, "Câu này của thư mẫu đã bị xóa. Đội sẽ không biết điều này. Xác nhận nếu đúng là muốn bỏ.")}
+        ke = lambda ds, kem: " ".join(f"“{x}”" + (f" ({self.vi_sao[x]})" if kem and x in self.vi_sao else "") for x in ds)  # noqa: E731
+        super().__init__("Chưa ghi. " + " ".join(filter(None, (
+            f"Có {len(cau)} câu không có trong thư mẫu. Đọc lại, chắc là không lộ điểm, thứ hạng, ý giám khảo hay chuyện đội khác thì xác nhận, không thì sửa: {ke(cau, True)}" if cau else "",
+            f"Thư mẫu có {len(thieu)} câu quan trọng đã bị xóa. Thêm lại, hoặc xác nhận là muốn bỏ: {ke(thieu, False)}" if thieu else ""))))
 
 
 KHONG_MO_ANH = "không mở được ảnh trên trang này"
@@ -146,15 +150,15 @@ class SoXem(SoCai):
             qd = self._chay(c, "SELECT q.*, m.vi_sao, m.so_canh_bao, m.so_chua_xem, m.so_con_loi, m.ly_do_cho_qua, m.thu_may, m.thu_duyet FROM quyet_dinh q "
                                "LEFT JOIN quyet_dinh_them m ON m.quyet_dinh = q.id WHERE q.ho_so = ? AND q.phien_ban = ? ORDER BY q.id", ma, p["phien_ban"])
             ten = [b["gia_tri_goc"] for b in bc if b["truong"] == "project_name" and b["trang_thai"] == "khop"]
-            loc = lambda kq, cau: [x[cau] for x in canh_bao if x["vao_thu"] and x["danh_gia"] and x["danh_gia"]["ket_qua"] == kq] + [loi_van.loi_them(x) for x in them if x["xu_ly"] == kq]  # noqa: E731
-            h = {"ho_so": ma, "ten": ten[0] if ten else ma, "phien_ban": p["phien_ban"], "tep": p["tep"], "canh_bao": canh_bao, "nguoi_them": them, "quyet_dinh": qd,
+            dich.nho_tep(t["ten"] for t in p["tep"])
+            h = {"ho_so": ma, "ten": ten[0] if ten else self._ten_khai(c, ma) or ma, "phien_ban": p["phien_ban"], "tep": p["tep"], "canh_bao": canh_bao, "nguoi_them": them, "quyet_dinh": qd,
                  "so_muc": {m: sum(x["muc"] == m for x in canh_bao) for m in loi_van.MUC}, "da_xem": sum(bool(x["danh_gia"]) for x in canh_bao),
                  "khong_cua_doi": sorted({i for x in canh_bao if x["danh_gia"] for i in x["danh_gia"]["so_sai"]}),
                  "con_loi": [x["ten"] for x in canh_bao if x["danh_gia"] and x["danh_gia"]["ket_qua"] == "dung_la_loi"] + [x["noi_dung"] for x in them if x["xu_ly"] == "dung_la_loi"],
                  "may_chua_xong": bool(p["chua_chay"] or p["can_chay_lai"]), "ai_loi": bool(lan_1 and lan_1["loi"]),
                  "ai_bo": [{**{k: x[k] for k in ("tep", "trang", "trich", "ly_do")}, "ten": loi_van.TEN.get(x["truong"], x["truong"]), "chu": loi_van.gia_tri(x["truong"], x["gia_tri"])}
                            for x in (self._chay(c, "SELECT * FROM dong_bo WHERE lan_chay = ? ORDER BY id", lan_1["id"]) if lan_1 else [])]}
-            h["thu"] = self._soan_thu(c, h, loc("dung_la_loi", "sua"), loc("hoi_doi", "hoi"))
+            h["thu"] = self._thu_bo_sung(c, h, self.tieng_ho_so(ma, p["phien_ban"]))
             h["trang_thai"] = self._trang_thai(c, h, p["kiem_lai_sau_quyet_dinh"])
             self._them_vao(c, h)
             # Dấu của những gì đang hiện: có thêm quyết định, đánh giá, lỗi người thêm hay lần kiểm mới thì dấu này khác đi.
@@ -170,12 +174,36 @@ class SoXem(SoCai):
     def _han_bo_sung(self, c, h):
         return None
 
+    def _ten_khai(self, c, ma):
+        """Tên dự án đội tự điền khi nộp, dùng khi máy chưa đọc được tên trong tệp."""
+        return None
+
     def huong_duoc(self, ma):
         """Các hướng người xem lỗi được chọn cho hồ sơ này."""
         return HUONG
 
-    def _soan_thu(self, c, h, sua, hoi):
-        return loi_van.thu(h["ten"], sua, hoi, self._han_bo_sung(c, h))
+    def tieng_ho_so(self, ma, phien_ban):
+        """Đội viết hồ sơ bằng tiếng nào thì thư mặc định bằng tiếng đó. Người duyệt đổi được."""
+        nho = self.__dict__.setdefault("_nho_tieng", {})
+        if (ma, phien_ban) not in nho:
+            chu = " ".join(d["chu"] for d in self.dong(ma, phien_ban) if d["co"] is None)
+            if not chu:
+                return "vi"
+            nho[ma, phien_ban] = dich.doan_tieng(chu)
+        return nho[ma, phien_ban]
+
+    def _thu_bo_sung(self, c, h, tieng):
+        loc = lambda kq, cau: [dich.dich(x[cau], tieng) for x in h["canh_bao"] if x["vao_thu"] and x["danh_gia"] and x["danh_gia"]["ket_qua"] == kq] + [loi_van.loi_them(x, tieng) for x in h["nguoi_them"] if x["xu_ly"] == kq]  # noqa: E731
+        return self._soan_thu(c, h, loc("dung_la_loi", "sua"), loc("hoi_doi", "hoi"), tieng)
+
+    def thu_bo_sung(self, ma, h=None):
+        """Thư xin bổ sung ở cả ba thứ tiếng: {tieng: thư}, và thứ tiếng mặc định. Rỗng khi chưa có mục nào để hỏi."""
+        with self._mo() as c:
+            h = h or self.ho_so(ma)
+            return {t: self._thu_bo_sung(c, h, t) for t in dich.TIENG} if h["thu"] else {}
+
+    def _soan_thu(self, c, h, sua, hoi, tieng):
+        return loi_van.thu(h["ten"], sua, hoi, self._han_bo_sung(c, h), tieng=tieng)
 
     def _trang_thai(self, c, h, may_kiem_lai):
         if h["may_chua_xong"]:
@@ -309,7 +337,7 @@ class SoXem(SoCai):
             if huong == "yeu_cau_bo_sung":
                 if not h["thu"]:
                     raise LoiSo("Thư chưa có mục nào. Đánh dấu ít nhất một mục là Đúng là lỗi hoặc Hỏi đội.")
-                if thu_may != h["thu"]:
+                if thu_may not in self.thu_bo_sung(ho_so, h).values():
                     raise LoiSo("Thư nháp vừa thay đổi. Đọc lại thư rồi duyệt.")
                 thu_duyet = _bat_buoc(str(thu_duyet or "").replace("\r\n", "\n"), "nội dung thư")
             else:

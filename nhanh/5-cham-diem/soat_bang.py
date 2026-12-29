@@ -9,10 +9,15 @@ from collections import defaultdict
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter, range_boundaries
 
+import bang_tieng
 from gop import la_so
 
 O = re.compile(r"(?:(?:'([^']+)'|([\w.À-ỹ]+))!)?(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)")
 QUA_LON = 5000
+COT = ("Hồ sơ", "Giám khảo", "Có quan hệ", "Tổng")
+
+
+QUAN_HE = {"yes": "có", "no": "không", "有": "có", "是": "có", "沒有": "không", "没有": "không", "否": "không", "無": "không"}   # bảng tiếng Anh, tiếng Trung
 
 
 class LoiBang(ValueError):
@@ -31,11 +36,15 @@ def _o_dung(cong_thuc, trang):
 
 
 class Bang:
-    def __init__(self, noi_dung):
+    def __init__(self, noi_dung, tieu_chi=()):
+        import kenh   # nằm trong hàm: kenh nạp sổ, mà sổ nạp tệp này
+        kenh.xet_excel(noi_dung)
         try:
             self.ct, self.gt = load_workbook(io.BytesIO(noi_dung)), load_workbook(io.BytesIO(noi_dung), data_only=True)
         except Exception as e:
             raise LoiBang("không mở được tệp Excel") from e
+        for wb in (self.ct, self.gt):
+            bang_tieng.ve_viet(wb, {"Điểm": [*COT, *tieu_chi, *(f"Nhận xét: {t}" for t in tieu_chi)], "Tổng hợp": ["Hồ sơ", "Trung bình", "Hạng"]})
         for t in ("Điểm", "Tổng hợp"):
             if t not in self.ct.sheetnames:
                 raise LoiBang(f"thiếu trang “{t}”")
@@ -70,15 +79,15 @@ class Bang:
 
 def doc_bang(noi_dung, tieu_chi):
     """Trả ({hồ sơ: [phiếu]}, {hồ sơ hoặc '' (cả bảng): [lỗi]}). Điểm giữ nguyên như trong ô."""
-    b, loi, phieu = Bang(noi_dung), defaultdict(list), defaultdict(list)
+    b, loi, phieu = Bang(noi_dung, [t["ten"] for t in tieu_chi]), defaultdict(list), defaultdict(list)
     d = b.gt["Điểm"]
     dau = {str(o.value).strip(): o.column for o in d[1] if o.value is not None}
     cot = [dau.get(t["ten"]) for t in tieu_chi]
-    for ten in ("Hồ sơ", "Giám khảo", "Có quan hệ", "Tổng"):
+    for ten in COT:
         if ten not in dau:
             raise LoiBang(f"trang Điểm thiếu cột “{ten}”")
     ten_tc = {t["ten"] for t in tieu_chi}
-    la = [k for k in dau if k not in ten_tc | {"Hồ sơ", "Giám khảo", "Có quan hệ", "Tổng"} and not k.startswith("Nhận xét")]
+    la = [k for k in dau if k not in ten_tc | set(COT) and not k.startswith("Nhận xét")]
     if None in cot or la:
         thieu = [t["ten"] for t, c in zip(tieu_chi, cot) if c is None]
         raise LoiBang("tiêu chí khác thể lệ: " + "; ".join(filter(None, [f"thiếu {', '.join(thieu)}" if thieu else "", f"lạ {', '.join(la)}" if la else ""])))
@@ -95,6 +104,7 @@ def doc_bang(noi_dung, tieu_chi):
             loi[ma].append({"loai": "bo_trong", "noi": f"trang Điểm, dòng {r}", "noi_dung": "thiếu mã hồ sơ hoặc tên giám khảo"})
             continue
         qh = str(d.cell(r, dau["Có quan hệ"]).value or "").strip().lower()
+        qh = QUAN_HE.get(qh, "có" if re.match(r"(?:có|co|yes)\b|有", qh) else qh)   # "Có, em họ" cũng là có
         if qh not in ("có", "không"):
             loi[ma].append({"loai": "bo_trong", "noi": f"trang Điểm, dòng {r}", "noi_dung": "giám khảo chưa khai có quan hệ với đội hay không"})
         nx = [str(d.cell(r, dau[f"Nhận xét: {t['ten']}"]).value or "").strip() if f"Nhận xét: {t['ten']}" in dau else "" for t in tieu_chi]

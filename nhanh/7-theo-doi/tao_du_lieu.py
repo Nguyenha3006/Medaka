@@ -15,6 +15,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 DAY = Path(__file__).parent
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
+import bang_tieng  # noqa: E402
 from tinh import CAM_KET, TRANG, loi_van, ngay, tien  # noqa: E402
 
 NGAY_XET = D(2027, 9, 15)  # ngày giả lập, để mọi mốc trong dữ liệu có ý nghĩa
@@ -139,7 +140,7 @@ def _so(gt, te="VND"):
     return float(m[1]) if m else gt
 
 
-def mau_trong(d, lich=None):
+def mau_trong(d, lich=None, tieng="vi"):
     """Bảng theo dõi trống cho một dự án vừa được chọn, trang Cam kết điền sẵn từ hồ sơ gốc. d: SoTheoDoi.theo_doi(mã). lich: SoLich.lich(mã), có thì điền sẵn đợt tiền và hạn báo cáo đã duyệt.
 
     Hồ sơ ghi hai số khác nhau thì để trống ô đó và ghi cả hai ra trang Ghi chú, người phụ trách hỏi đội rồi điền.
@@ -153,9 +154,10 @@ def mau_trong(d, lich=None):
         cam_ket.append([ten[k], _so(so[0], te) if len(so) == 1 else None])
         if len(so) > 1:
             lech.append(f"{ten[k]}: hồ sơ gốc ghi " + " và ".join(f"{loi_van.gia_tri(k, x['gia_tri'])} ({x['noi']})" for x in ds) + ". Hỏi đội rồi điền vào trang Cam kết.")
-    return _bang({"Cam kết": cam_ket, **san}, [f"Bảng theo dõi của {d['ho_so']}, {d['ten']}. Điền các trang trước, mỗi dòng một mục. Tên tệp trong cột chứng từ phải trùng tên tệp nộp kèm.",
+    bang = _bang({"Cam kết": cam_ket, **san}, [f"Bảng theo dõi của {d['ho_so']}, {d['ten']}. Điền các trang trước, mỗi dòng một mục. Tên tệp trong cột chứng từ phải trùng tên tệp nộp kèm.",
                                        "Ngày ghi dạng ngày của Excel. Tiền chỉ ghi số, không ghi chữ “triệu”.",
                                        *([f"Trang Giải ngân và Báo cáo đã điền sẵn theo lịch được duyệt, số tiền tính bằng {te}. Đội điền thêm số đã nhận, ngày nhận và ngày nộp."] if co_lich else []), *lech])
+    return bang_tieng.sang(bang, tieng, {t: 2 for t in TRANG if t != "Cam kết"})
 
 
 if __name__ == "__main__":

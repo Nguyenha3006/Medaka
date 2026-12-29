@@ -13,8 +13,9 @@ DS = [
 ]
 
 
-def mau_trong():
+def mau_trong(tieng="vi"):
     """Bảng giám khảo để điền: hàng tên cột và một dòng ví dụ, dòng đó xóa đi khi dùng."""
+    import bang_tieng
     from so_phan_cong import COT
     wb = Workbook()
     w = wb.active
@@ -26,7 +27,7 @@ def mau_trong():
         w.column_dimensions[o.column_letter].width = 30
     ra = io.BytesIO()
     wb.save(ra)
-    return ra.getvalue()
+    return bang_tieng.sang(ra.getvalue(), tieng)
 
 
 def giao_thu(so, ma, nguoi="Người thử", ten=("Giám khảo thử 1", "Giám khảo thử 2", "Giám khảo thử 3")):

@@ -6,7 +6,7 @@ Medaka never rejects an application, gives a score, sends a letter or moves mone
 
 ![Review screen: the slides say 1,240 pupils and the proposal says 860, with both source pages open beside the list of alerts](anh/review.png)
 
-**This is a prototype. Do not use it with real applicants yet.** There are no accounts or passwords, so anyone who can open this computer can open Medaka. Its accuracy has only been measured on made-up applications ([results](#what-works-today)), and the last serious faults fixed on 26 December 2026 have not been retested by an independent tester.
+**This is a prototype. Do not use it with real applicants yet.** It runs on one computer and has never been used in a real round. Its accuracy has only been measured on made-up applications ([results](#what-works-today)). An AI agent that took no part in the coding was asked only to look for faults. Its first report listed 28. On rechecking the fixes it found 21 closed, 7 partly closed and 8 new faults, two of them serious. Two more rechecks on 29 December found five serious and eight medium faults in all, which were fixed the same day. The last four fixes were tested with that agent's own cases, but the agent has not looked at them again. This is not a review by people, and no outside security audit has been done.
 
 Contents: [How it works](#how-it-works), [What works today](#what-works-today), [Where your data goes](#where-your-data-goes), [Install and run](#install-and-run), [Try the sample applications](#try-the-sample-applications), [Add an AI key](#add-an-ai-key), [Receive applications automatically](#receive-applications-automatically), [Open a new round](#open-a-new-round), [Back up and restore](#back-up-and-restore), [Write a rulebook by hand](#write-a-rulebook-by-hand), [Common problems](#common-problems), [For developers](#for-developers), [Licence](#licence).
 
@@ -31,13 +31,14 @@ The full design, with the research behind it, is in [he-thong.md](he-thong.md) (
 |---|---|
 | Collect applications from a web page, a mailbox, a folder or an upload | Works. The mailbox was tested with a stand-in mail server |
 | Check completeness, format, eligibility and conflicts of interest | Works |
-| Find missing, repeated and clashing data | Partly. No statistical outliers yet |
+| Find missing, repeated and clashing data | Works. Figures far from the rest of the round are marked once at least five applications give that figure |
 | One-page brief and evaluation pack | Works. Every number is checked against the ledger |
-| Combine scores and flag large gaps | Works |
-| Letters and to-do lists | Partly. The approved letter is in Vietnamese; English and Chinese versions are for reading |
-| Progress reports, milestones and payments | Partly. Receipts are counted, but their content is not read |
-| Images, scans and video | Partly. Images and scans are read. Video is stored but not watched |
-| Accounts, passwords and roles | Not built |
+| Assign judges | Works. One confirmation covers the whole round; people with a possible link to a team are never suggested |
+| Combine scores and flag large gaps | Works. Judges score on screen or in Excel |
+| Letters and to-do lists | Works. Letters can be approved in English, Hong Kong Traditional Chinese or Vietnamese |
+| Progress reports, milestones and payments | Works. Amounts, dates and invoice numbers on receipts are compared with the claim. Receipts that are only a picture go to a person |
+| Images, scans and video | Partly. Images, scans and subtitle files (`.srt`, `.vtt`) are read. The picture in a video is not watched |
+| Accounts, passwords and roles | Works. Six roles; the ledger records the signed-in person |
 
 Measured on five made-up applications with 129 fields and 15 planted contradictions, using Gemini 3.5 Flash-Lite:
 
@@ -55,7 +56,7 @@ The second column is an upper limit, because the rules were fixed after seeing t
 
 - Applications, scores and decisions stay on your computer. They are still there after you close Medaka.
 - Medaka only opens on `127.0.0.1`. Other computers on the network cannot reach it.
-- **With an AI key, the text of the applications you submit is sent to that AI provider,** and so are the questions you ask in the Application room. Emails and phone numbers are masked first, except on pages that are only an image. Names in applications are not masked when files are read.
+- **With an AI key, the text of the applications you submit is sent to that AI provider,** and so are the questions you ask in the Application room. Emails, phone numbers, ID card numbers and people's names are replaced with labels such as `[person_1]` first, and put back when the answer returns. The masking works from surname lists, titles and member lists, so some names still slip through. In a blind test on 29 December 2026, written by an AI agent that had not seen the code, 13 of 75 names were still readable, 4 of them among the 47 full names. Names inside pictures are not masked. Pages that are only an image are sent unmasked. To see what would be sent for a file, run `python nhanh/ai/che_ten.py <file>`.
 - With a free Gemini key, Google may use that content to improve its products. Use a paid key for real applications.
 - Without a key, Medaka sends no application to any AI. The n8n form page does load fonts and icons from the internet.
 
@@ -118,14 +119,14 @@ To stop, close the black window or press Ctrl+C in it. Messages in that window a
 
 Medaka starts with five made-up applications, B01 to B05. The screens open in Vietnamese. The **VI / EN / 繁** button at the top right switches to English or Hong Kong Traditional Chinese, and http://127.0.0.1:8020/?lang=en opens in English directly. The names below are those of the English screens.
 
-1. Choose **Sign in** and type a name. There is no account or password; the name only records who approved what.
+1. On first opening, create the round owner's account with a password of at least 10 characters. To add other people, open **Accounts**, choose a role and give them the one-time code shown. They choose their own password. See [Accounts and roles](#accounts-and-roles).
 2. **Round setup:** read the rulebook and choose "Approve rulebook". The application page accepts nothing before this. On the "Judges" tab, choose "Use sample judges".
 3. **Review:** open B04. For each alert, look at the source page, then choose "Real issue", "Ask the team" or "False alarm". An alert with figures also has "Not the team's figure", for when the machine picked up someone else's number. When all are answered, go to the "Decide" tab, choose "Pass", give a reason and choose "Record decision". If a clear issue is still open, Medaka asks why you are letting it pass.
 4. **Next steps:** choose B04 at the top right, then go through:
    - Step 5: read and approve the evaluation pack.
-   - Step 6: choose at least three judges. A judge who declared a link to the team cannot be assigned. A judge the machine suspects needs a written reason.
-   - Step 7: choose "Use the sample scores", or download a blank score sheet here and enter your own.
-   - Steps 8 and 9: record the panel's decision, then read and approve the letter. Medaka does not send it; you copy it and send it yourself.
+   - Step 6: choose at least three judges, or go back to **Overview** and confirm the suggestions for the whole round at once. A judge who declared a link to the team cannot be assigned. A judge the machine suspects needs a written reason. A declaration counts as "no link" only when Medaka can read the whole sentence as a clear no; anything else goes to a person.
+   - Step 7: judges with an account score on their own screen, and Medaka combines the scores when the last one is in. A judge who ticks "I have a connection with this team" is not counted, and only the organiser can reopen that sheet. That declaration stays when the team sends a new version. A score table from Excel never replaces on-screen scores unless you confirm it, and it cannot bring back the scores of a judge who declared a connection. You can also choose "Use the sample scores", or download a blank score sheet and enter your own.
+   - Steps 8 and 9: record the panel's decision, then choose the language of the letter, read it and approve it. A copy in the language of your screen is shown below it for checking. Medaka does not send it; you copy it and send it yourself.
    - Step 10: submit a progress report with the files in `nhanh/7-theo-doi/du-lieu-gia/B04`. The report becomes a new application named `B04-BC1`. Open it in **Review**, answer the alerts and record a decision; step 10 then shows figures.
 5. **Application room:** choose B04, then "Start". Three assistants read aloud and walk through each page. They stop at every figure that does not match until you choose "Go on". Ask questions in the panel on the right.
 6. **Practice scoring:** choose "Organiser", then "Use the built-in sample". Switch to "Judge", pick a name, read the sample and score it. Only after submitting do you see the reference score, your gap on each criterion and the page behind it.
@@ -133,6 +134,24 @@ Medaka starts with five made-up applications, B01 to B05. The screens open in Vi
 8. **Submissions:** three sample emails arrive once the rulebook is approved. `HK018` is on time, so it goes straight into the ledger. `HK019` is 2 hours 13 minutes late and one email has no application number, so both wait for you: choose "Review and decide", give a reason, then accept or decline.
 9. **Submit as an applicant:** open http://127.0.0.1:8040, drop in the two files from `mau/moi/ho-so/B02` and submit. A few seconds later the application appears in Submissions as `WEB-001`. Without an AI key, `B01` to `B05` and `HK018` use saved AI answers, and any other file gets code checks only. Submitting a sample again adds a repeated-email alert, which is correct.
 10. **Whole round:** compare applications side by side by number, with no ranking. You can print a round report and download an Excel table here.
+
+### Accounts and roles
+
+| Role | Can do |
+|---|---|
+| Round owner | Everything, including the rulebook and accounts |
+| Reviewer | Review alerts, decide "Pass" or "Ask the team", approve the pack and assign judges |
+| Panel | Record the panel's decision and approve letters |
+| Judge | Open only assigned applications, score them and see only their own scores |
+| Payments | Set the payment schedule and approve or hold payments |
+| View only | Read, change nothing |
+
+- The name in the ledger comes from the signed-in account, not from what the browser sends.
+- Five wrong passwords lock that name for 15 minutes on every unknown browser. A browser that has signed in to the account before has its own allowance, so a stranger who keeps guessing cannot lock you out. On a browser you have never used, wait 15 minutes or issue a new code. A session ends after 12 idle hours or 7 days.
+- Passwords are stored only as salted scrypt hashes in `du-lieu/tai-khoan.db`.
+- If the round owner forgets the password, run `python may-chu/tai_khoan.py cap-lai <login name>` on this computer. It prints a one-time code.
+- n8n uses a machine key in `du-lieu/khoa-may.txt`. It can read progress and ask for AI drafts, but cannot approve anything.
+- Someone with full access to this computer can still open the database files directly.
 
 ### Languages
 
@@ -143,7 +162,7 @@ The screens are translated in the browser from a built-in dictionary, with no AI
 It opens only for applications that a person has marked "Pass". The scenes are built from the ledger without AI. The assistants only say what the application says and on which page. They decline questions about scores, quality or other teams.
 
 - **Without an AI key,** Medaka searches the ledger and the text of the application and returns the matching line with its file and page. Nothing is sent out. The question must use words close to those in the application, in the same language.
-- **With an AI key,** your question and the text of that application go to the provider you chose, with member names, emails and phone numbers masked. An answer without a matching quote, with a wrong number or with praise is dropped. If AI fails, Medaka falls back to the search above.
+- **With an AI key,** your question and the text of that application go to the provider you chose, with names, emails and phone numbers masked. An answer without a matching quote, with a wrong number or with praise is dropped. If AI fails, Medaka falls back to the search above.
 - **Where the files disagree,** the answer always gives both figures and both pages.
 - **People see only their own questions,** so judges can score independently.
 - **The voice** is the one built into Windows. If there is none for the chosen language, only the text is shown.
@@ -157,7 +176,7 @@ Judges try a sample before scoring real applications. No AI is used; the machine
 - **Each judge scores once,** because the reference is shown afterwards. Changing the sample resets everyone.
 - **"Require practice before real scores are accepted"** is on by default. Step 7 then waits until the assigned judges have practised.
 - **A large gap** uses the same limit as real scoring. Medaka does not adjust real scores, remove judges or mention gaps in letters.
-- There are no passwords yet, so the screen can only ask people not to open each other's work.
+- Judges can open only their own practice result. The organiser sees everyone's.
 
 ### Payments
 
@@ -168,7 +187,8 @@ Each payment is tied to a report. No AI is used; dates and amounts are calculate
 - **The next payment waits** until the previous one is approved and its report is accepted. A written reason does not bypass a missing report. Holding a payment needs a reason.
 - **Medaka does not move money.** "Record as paid" only stores the date and voucher number of the bank transfer.
 - Corrections keep the old version in the log with the name and time.
-- Without accounts, anyone who can open Medaka can record "Approve payment" under any name. A real fund needs sign-in before using this part.
+- Only the round owner and people with the Payments role can approve or hold a payment.
+- **Receipts are compared with the claim.** Medaka flags an amount that is not on the receipt, matches only one line instead of the total, or is in another currency. It also flags a date more than 31 days away, several rows that add up to more than one receipt, and a receipt used twice, also across projects: the same file, or the same seller and invoice number even when the amount was changed. Two shops that both have an invoice number 45 are not a match. Amounts written only in words are read in Vietnamese and Chinese, not in English. A person decides what each alert means.
 
 ### Let AI draft
 
@@ -214,7 +234,7 @@ Medaka can call 12 places. **You need only one key.**
 
 Before you choose:
 
-- **Keys live only in `.env`,** which is never uploaded to GitHub. There is no key box on the web page, because there is no sign-in. Do not send `.env` to anyone.
+- **Keys live only in `.env`,** which is never uploaded to GitHub. There is no key box on the web page, so a key never passes through the browser. Do not send `.env` to anyone.
 - **Applications go only to the provider you chose.** The screens and the application page show its name. With Ollama, applications do not leave the computer.
 - If the provider fails, Medaka reports the error. It never sends the application to another company.
 - Choose the provider before you open for applications. Changing it later makes what applicants read on the page untrue.
@@ -248,7 +268,7 @@ A new submission before the deadline replaces the earlier one. After the deadlin
 
 **Connect a mailbox.** Fill in the `MEDAKA_THU_…` lines in `.env` and reopen Medaka. For Gmail use an [app password](https://myaccount.google.com/apppasswords), not your normal password. Medaka reads emails with attachments once a minute. It does not delete, send or mark anything as read. A separate mailbox for the round is best.
 
-**Let applicants in from outside.** The application page opens only on the computer that runs Medaka. To accept applications over the internet, put Medaka on the organiser's server and expose only port 8040 through HTTPS. **Never expose port 8020:** the organiser's screens have no password.
+**Let applicants in from outside.** The application page opens only on the computer that runs Medaka. To accept applications over the internet, put Medaka on the organiser's server and expose only port 8040 through HTTPS. **Do not expose port 8020:** the organiser's screens have passwords, but they have only been tested on one computer, without HTTPS.
 
 If an AI key is set, on-time applications are sent to that provider as soon as they enter the ledger. The application page tells applicants this before they agree.
 
@@ -256,7 +276,9 @@ If an AI key is set, on-time applications are sent to that provider as soon as t
 
 Each round has its own ledger. Earlier rounds stay as they are.
 
-1. In **Round setup**, choose "Download Excel template". It is filled in with the current rulebook; edit it to match your rules. For a start-up fund, choose "Start-up fund template", which already has three payments (sheet `Đợt tiền`) and two reports (sheet `Kỳ báo cáo`). It is an invented example, not the rules of any fund.
+1. In **Round setup**, choose "Download Excel template". It is filled in with the current rulebook; edit it to match your rules. Templates follow the screen language: English, Traditional Chinese or Vietnamese. Medaka reads back all three.
+   - For a start-up fund, choose "Start-up fund template", which already has three payments (sheet `Payments`) and two reports (sheet `Report periods`). It is an invented example, not the rules of any fund.
+   - For a Hong Kong university fund, choose "HKUST template" or "CUHK template". They were drafted from the public TSSSU rules, and neither university has reviewed them. Cells the rules do not cover are left blank for you to fill in.
 2. Choose "Upload rulebook". If something is wrong, the screen names the sheet and row. If it is right, it shows what the machine understood so you can compare it with your rules.
 3. Choose "Open a new round with this rulebook". Medaka restarts in a few seconds.
 4. Read the rulebook again and approve it, load the judges from Excel, then share the application page.
@@ -386,10 +408,14 @@ If it is right, it prints `Chương trình my-fund dùng được` ("this progra
 
 ### Excel score sheet
 
-In step 7 of **Next steps**, choose "Download a blank score sheet". You can also make your own. Sheet and column names are in Vietnamese:
+In step 7 of **Next steps**, choose "Download a blank score sheet". It follows the screen language. You can also make your own, with sheet and column names in one language only:
 
-- Sheet `Điểm` (scores): columns `Hồ sơ` (application), `Giám khảo` (judge), `Có quan hệ` (has a link; write `có` for yes or `không` for no), one column per criterion with the exact name in the rulebook, `Tổng` (total), then `Nhận xét: <criterion>` (comment). The second row is `Tối đa` (maximum).
-- Sheet `Tổng hợp` (summary): columns `Hồ sơ` and `Trung bình` (average).
+| | English | Traditional Chinese | Vietnamese |
+|---|---|---|---|
+| Sheet with one row per judge | `Scores` | `評分` | `Điểm` |
+| Its columns | `Application`, `Judge`, `Related to the team` (`Yes` or `No`), one column per criterion with the exact name in the rulebook, `Total`, then `Comment: <criterion>` | `申請`, `評審`, `與隊伍有關係` (`是` or `否`), criteria, `總分`, `評語：<criterion>` | `Hồ sơ`, `Giám khảo`, `Có quan hệ` (`có` or `không`), criteria, `Tổng`, `Nhận xét: <criterion>` |
+| Second row | `Maximum` | `滿分` | `Tối đa` |
+| Sheet with the averages | `Summary`: `Application`, `Average` | `總表`: `申請`, `平均分` | `Tổng hợp`: `Hồ sơ`, `Trung bình` |
 
 Every assigned judge needs one row per application. Medaka adds everything up again and does not combine scores while a sum is wrong or a cell is empty.
 
@@ -482,14 +508,14 @@ Folder names and code comments are in Vietnamese.
 
 ### Run the tests
 
-Run `chay.bat` once to create `.venv`. There are 610 tests in three folders. They take about 10 minutes, use no AI key and do not touch your ledger.
+Run `chay.bat` once to create `.venv`. There are 829 tests in three folders. They take about 10 minutes, use no AI key and do not touch your ledger.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r test\requirements.txt
 foreach ($d in "khuon", "loi", "test") { Push-Location $d; ..\.venv\Scripts\python.exe -W ignore -m unittest; Pop-Location }
 ```
 
-The three runs should report 8, 93 and 509 tests. To run one file, go into its folder and add its name, for example `cd test` and then `..\.venv\Scripts\python.exe -W ignore -m unittest test_goi`.
+The three runs should report 8, 93 and 728 tests. To run one file, go into its folder and add its name, for example `cd test` and then `..\.venv\Scripts\python.exe -W ignore -m unittest test_goi`.
 
 ## Licence
 

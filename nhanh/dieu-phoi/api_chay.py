@@ -1,6 +1,7 @@
 """API cho n8n khi dùng thật: nhận hồ sơ, nhận báo cáo, chạy nhánh 1, 2, 3 và lượt "3 hỏi 1". Không có đường nào ghi quyết định thay người.
 
 loi/api.py giữ nguyên để làm mốc khi đo. n8n/mo.py và docker-compose.yml mở tệp này; MEDAKA_SO là thư mục sổ chung với màn hình.
+Người gọi phải gửi khóa máy (may-chu/cua.py), trừ lúc hỏi máy còn chạy không.
 """
 import base64
 import binascii
@@ -17,6 +18,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 import api  # noqa: E402
 import chuong_trinh  # noqa: E402
+import cua  # noqa: E402
 import hoi_lai  # noqa: E402
 import nhan  # noqa: E402
 from so_cai import MAC_DINH, LoiSo  # noqa: E402
@@ -41,6 +43,15 @@ class NopBaoCao(BaseModel):
 
 
 app = FastAPI(title="Medaka cho n8n", docs_url=None, redoc_url=None)
+
+
+@app.middleware("http")
+async def _khoa(yc, tiep):
+    if "MEDAKA_THU" not in os.environ and yc.url.path != "/suc-khoe" and not cua.dung_khoa(yc.headers.get(cua.DAU_KHOA)):
+        return JSONResponse({"detail": "Thiếu khóa máy, hoặc khóa đã đổi. Nhập lại luồng vào n8n."}, 401)
+    return await tiep(yc)
+
+
 so = lru_cache(lambda: SoTheoDoi(os.environ.get("MEDAKA_SO") or MAC_DINH))
 
 

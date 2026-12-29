@@ -53,15 +53,23 @@ def gan(ten, noi_dung, dong):
     try:
         wb, o = load_workbook(io.BytesIO(noi_dung), data_only=True, read_only=True), {}
         for ws in wb:
-            for i, hang in enumerate(ws.iter_rows(max_row=TOI_DA + 1), 1):
-                co = [x for x in hang if x.value is not None]
-                if co and i <= TOI_DA:
+            for i, hang in tieng_trung.hang_that(ws):
+                if i > TOI_DA:
+                    break
+                if co := [x for x in hang if x.value is not None]:
                     te = {t for x in co if _la_so(x.value) for t in _loai_tien_o(x.number_format)}
                     o[f"{ws.title}, hàng {i}"] = {"o": [[x.column, x.value if _la_so(x.value) else None] for x in co], **({"te": te.pop()} if len(te) == 1 else {}), **({"an": True} if ws.sheet_state != "visible" else {})}
         wb.close()
     except Exception:   # lõi đã mở được tệp này; ở đây không mở được thì để như cũ
-        return dong
-    return [{**d, **o.get(d["vi_tri"], {})} for d in dong]
+        o = {}
+    ra = []
+    for d in dong:
+        an = set(d.get("cot_an", ()))
+        d = {k: v for k, v in d.items() if k != "cot_an"}
+        if d["co"] is None and (x := o.get(d["vi_tri"])):   # dòng chữ ẩn không có số để cộng; ô ẩn thì bỏ khỏi hàng cho khớp với chữ còn lại
+            d = {**d, **x, "o": [c for c in x["o"] if c[0] not in an]}
+        ra.append(d)
+    return ra
 
 
 def _la_so(v):

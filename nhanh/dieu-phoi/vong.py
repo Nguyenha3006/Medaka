@@ -1,15 +1,18 @@
 """Nhìn cả vòng một lượt: bảng so sánh các hồ sơ, khối lượng máy đã làm và báo cáo vòng để in. Chỉ đọc sổ.
 
 Bảng so sánh xếp theo mã hồ sơ, không xếp hạng và không đề nghị chọn ai. Ô nào hồ sơ ghi nhiều số khác nhau thì hiện đủ các số.
+Số khác xa phần lớn hồ sơ còn lại thì ghi chú để người xem hỏi cách đếm, không coi là lỗi và không đụng tới thứ tự.
 Phần khối lượng chỉ đếm những gì có trong sổ. Thời gian tiết kiệm phụ thuộc cách mỗi ban tổ chức làm tay, nên không tự nêu con số.
 """
 import io
+import math
 import re
 import sys
 from collections import Counter
 from datetime import datetime
 from html import escape
 from pathlib import Path
+from statistics import median
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
@@ -44,11 +47,55 @@ def _o(bc, truong, h):
     ra = []
     for nhom in lap_ban._nhom(ds):
         luc = nhom[0]["thoi_diem"] if all(b["thoi_diem"] for b in nhom) and truong != "launch_date" else None
-        ra.append({"chu": loi_van.gia_tri(truong, nhom[0]["gia_tri_goc"]), "phu": ", ".join(filter(None, [luc and loi_van.gia_tri("", luc), "kế hoạch" if all(b["loai"] == "kế hoạch" for b in nhom) else ""])),
+        ra.append({"gt": nhom[0]["gia_tri_goc"], "chu": loi_van.gia_tri(truong, nhom[0]["gia_tri_goc"]), "phu": ", ".join(filter(None, [luc and loi_van.gia_tri("", luc), "kế hoạch" if all(b["loai"] == "kế hoạch" for b in nhom) else ""])),
                    "noi": list(dict.fromkeys(loi_van.noi(b) for b in nhom))})
     if not ra and truong == "so_thanh_vien" and (ten := {b["gia_tri_goc"].casefold() for b in bc if b["truong"] == "danh_sach_thanh_vien" and b["trang_thai"] == "khop" and b["gia_tri_goc"]}):
-        ra.append({"chu": f"{len(ten)} tên", "phu": "đếm từ danh sách", "noi": list(dict.fromkeys(loi_van.noi(b) for b in bc if b["truong"] == "danh_sach_thanh_vien" and b["trang_thai"] == "khop"))})
+        ra.append({"gt": "", "chu": f"{len(ten)} tên", "phu": "đếm từ danh sách", "noi": list(dict.fromkeys(loi_van.noi(b) for b in bc if b["truong"] == "danh_sach_thanh_vien" and b["trang_thai"] == "khop"))})
     return ra
+
+
+IT_NHAT, NGUONG, BOI = 5, 3.5, 3   # ít hồ sơ hơn thì "mức giữa" không nói lên gì; 3,5 là ngưỡng thường dùng cho độ lệch tuyệt đối trung vị; và phải gấp ít nhất 3 lần
+
+
+def _tri(gt, truong=""):
+    """'VND 81000000' -> ('VND', 81000000.0), '1860' -> ('', 1860.0). Không phải số dương thì None. Riêng độ chính xác thì 0% vẫn là một con số."""
+    m = re.fullmatch(r"(?:([A-Z]{3}) )?(\d+(?:\.\d+)?)", str(gt))
+    return (m[1] or "", float(m[2])) if m and (float(m[2]) > 0 or truong == "accuracy") else None
+
+
+def so_khac_xa(ds, truong):
+    """{mã hồ sơ: {trường: câu ghi chú}} cho các số khác xa mức giữa của cả vòng. Tiền thì so trong cùng loại tiền.
+
+    So theo tỉ lệ (logarit), vì 100 và 1.000 người dùng cách nhau như 1.000 và 10.000. Độ chính xác là phần trăm nên so theo điểm phần trăm."""
+    ra = {}
+    for t in truong:
+        if t in ("launch_date", "so_thanh_vien"):   # tháng không phải số lượng; số thành viên đã có thể lệ kiểm
+            continue
+        nhom = {}
+        for x in ds:
+            for te in {v[0] for o in x["o"][t] if (v := _tri(o["gt"], t))}:
+                nhom.setdefault(te, {})[x["ho_so"]] = [v[1] for o in x["o"][t] if (v := _tri(o["gt"], t)) and v[0] == te]
+        for te, theo in nhom.items():
+            if len(theo) < IT_NHAT:
+                continue
+            f = (lambda v: v) if t == "accuracy" else math.log
+            giua = median(median(map(f, v)) for v in theo.values())
+            mad = median(abs(median(map(f, v)) - giua) for v in theo.values())
+            for ma, v in theo.items():
+                lech = [f(s) - giua for s in v]
+                gan = min(lech, key=abs)   # hồ sơ ghi hai số thì chỉ nhắc khi cả hai đều khác xa
+                if min(lech) < 0 < max(lech) or abs(gan) < (15 if t == "accuracy" else math.log(BOI)) or 0.6745 * abs(gan) <= NGUONG * mad:
+                    continue
+                muc = loi_van.gia_tri(t, f"{te} {_gon(giua if t == 'accuracy' else math.exp(giua))}".strip())
+                cach = f"{'Cao' if gan > 0 else 'Thấp'} hơn {loi_van.so(round(abs(gan)))} điểm phần trăm so với" if t == "accuracy" else f"{'Gấp' if gan > 0 else 'Chỉ bằng 1 phần'} {loi_van.so(round(math.exp(abs(gan)), 0 if abs(gan) > math.log(10) else 1))}{' lần' if gan > 0 else ' của'}"
+                ra.setdefault(ma, {})[t] = f"{cach} mức giữa của {len(theo)} hồ sơ ({muc}). Nên hỏi đội cách tính."
+    return ra
+
+
+def _gon(x):
+    """Mức giữa chỉ để tham khảo, làm tròn còn 3 chữ số có nghĩa."""
+    x = float(f"{x:.3g}")
+    return int(x) if x == int(x) else x
 
 
 def _dem_xem(canh_bao):
@@ -81,6 +128,9 @@ def lay(so):
         buoc = {x["ho_so"]: x for x in tong.tat_ca(so)}
         ds = [_mot(so, h, buoc[h["ho_so"]]) for h in hs]
     truong = [{"ma": t, "ten": loi_van.TEN[t]} for t in lap_ban.SO_LIEU if any(d["o"][t] for d in ds)]
+    xa = so_khac_xa(ds, [t["ma"] for t in truong])
+    for d in ds:
+        d["xa"] = xa.get(d["ho_so"], {})
     lam = {k: sum(d["lam"][k] for d in ds) for k in ("tep", "trang", "so_lieu", "canh_bao")}
     do = [d["lam"] for d in ds if d["lam"]["da_do"]]
     lam |= {"giay": round(sum(x["giay"] for x in do), 1), "ho_so_do": len(do), "trang_do": sum(x["trang"] for x in do)}
@@ -124,7 +174,7 @@ def bao_cao(so):
     than += ("<section><h2>So sánh các hồ sơ</h2><p class=\"ghi\">Xếp theo mã hồ sơ, không xếp hạng. Ô nền vàng là hồ sơ ghi nhiều số khác nhau và chưa rõ số nào đúng.</p>"
              '<table class="so-sanh"><tr><th></th>' + "".join(f"<th>{ten(x)}</th>" for x in ds) + "</tr>")
     for t in d["truong"]:
-        than += f"<tr><th>{escape(t['ten'])}</th>" + "".join(f'<td{" class=lech" if t["ma"] in x["lech"] else ""}>' + ("".join(f'<p><b>{escape(o["chu"])}</b>' + (f' <span class="phu">{escape(o["phu"])}</span>' if o["phu"] else "") + f'<br/><span class="ng">{escape("; ".join(o["noi"][:2]))}</span></p>' for o in x["o"][t["ma"]]) or "—") + "</td>" for x in ds) + "</tr>"
+        than += f"<tr><th>{escape(t['ten'])}</th>" + "".join(f'<td{" class=lech" if t["ma"] in x["lech"] else ""}>' + ("".join(f'<p><b>{escape(o["chu"])}</b>' + (f' <span class="phu">{escape(o["phu"])}</span>' if o["phu"] else "") + f'<br/><span class="ng">{escape("; ".join(o["noi"][:2]))}</span></p>' for o in x["o"][t["ma"]]) or "—") + (f'<p class="phu">{escape(x["xa"][t["ma"]])}</p>' if t["ma"] in x["xa"] else "") + "</td>" for x in ds) + "</tr>"
     if any(x["cong_sai"] for x in ds):
         than += "<tr><th>Bảng kinh phí cộng sai</th>" + "".join(f"<td>{escape(x['cong_sai'] or '') or '—'}</td>" for x in ds) + "</tr>"
     than += "<tr><th>Còn thiếu</th>" + "".join(f"<td>{', '.join(map(escape, dict.fromkeys(x['thieu']))) or '—'}</td>" for x in ds) + "</tr></table></section>"
@@ -149,8 +199,9 @@ def _css():
     return (duong_dan.HOI_DONG / "ban-in.css").read_text(encoding="utf-8")
 
 
-def bang_tinh(so):
+def bang_tinh(so, tieng="vi"):
     """Bảng so sánh thành tệp Excel. Mỗi ô ghi đủ các số và nơi ghi."""
+    import bang_tieng
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     d, wb = lay(so), Workbook()
@@ -159,7 +210,7 @@ def bang_tinh(so):
     an_toan = lambda s: "'" + s if s[:1] in "=+-@" else s  # noqa: E731  (tên dự án là chữ của đội, không để thành công thức)
     ws.append(["", *(an_toan(f"{x['ho_so']} {x['ten']}") for x in d["ho_so"])])
     for t in d["truong"]:
-        ws.append([t["ten"], *("\n".join(f"{o['chu']}{' (' + o['phu'] + ')' if o['phu'] else ''}, {'; '.join(o['noi'])}" for o in x["o"][t["ma"]]) for x in d["ho_so"])])
+        ws.append([t["ten"], *("\n".join(f"{o['chu']}{' (' + o['phu'] + ')' if o['phu'] else ''}, {'; '.join(o['noi'])}" for o in x["o"][t["ma"]]) + ("\n" + x["xa"][t["ma"]] if t["ma"] in x["xa"] else "") for x in d["ho_so"])])
         for x, c in zip(d["ho_so"], ws[ws.max_row][1:]):
             if t["ma"] in x["lech"]:
                 c.fill = PatternFill("solid", fgColor="FFF3B0")
@@ -173,4 +224,4 @@ def bang_tinh(so):
     for i in range(1, ws.max_column + 1):
         ws.column_dimensions[ws.cell(1, i).column_letter].width = 26 if i == 1 else 38
     wb.save(ra := io.BytesIO())
-    return ra.getvalue()
+    return bang_tieng.sang(ra.getvalue(), tieng, hang_ten=True)

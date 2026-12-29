@@ -19,6 +19,7 @@ import goi_ai  # noqa: E402
 import kenh  # noqa: E402
 import so_luat  # noqa: E402
 import tiep_nhan  # noqa: E402
+from so_cai import LoiSo  # noqa: E402
 
 TRANG = duong_dan.GIAO_DIEN / "public" / "cong-nop.html"
 TOI_DA = 200 * 2**20
@@ -73,7 +74,11 @@ def tao_cong(so):
                 tep = [(t.filename, t.file) for t in f.getlist("tep") if not isinstance(t, str) and t.filename and t.size]
                 if not EMAIL.fullmatch(gui):
                     return _loi("email")
-                if ma and tiep_nhan._ma_sai(ma):
+                try:
+                    sai = ma and tiep_nhan._ma_sai(ma, so)
+                except LoiSo:   # sổ có hai mã chỉ khác chữ hoa chữ thường: vẫn nhận, để người ở bước Nhận hồ sơ chọn
+                    sai = False
+                if sai:
                     return _loi("ma")
                 if not tep:
                     return _loi("khong_tep")

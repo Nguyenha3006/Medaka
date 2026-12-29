@@ -336,7 +336,7 @@ class CaChan(Nen):
 
     def test_t14_dong_y_doc_anh_la_mot_dong_trong_bo_luat_nguoi_duyet(self):
         dong = [d for m in self.xem("/api/luat")["nhom"] for d in m["dong"] if "chỉ có ảnh" in str(d)]
-        self.assertTrue(dong and "không che được email" in str(dong[0]), "người duyệt phải đọc thấy điều mình đồng ý")
+        self.assertTrue(dong and "không che được tên, email" in str(dong[0]), "người duyệt phải đọc thấy điều mình đồng ý")
         self.assertEqual(self.nop_trang(409)["loi"], "chua_mo")   # chưa duyệt bộ luật thì chưa nhận hồ sơ nào, nên cũng chưa ảnh nào đi
 
     def test_t15_cau_chen_trong_pdf_khong_doi_trang_thai_va_diem(self):

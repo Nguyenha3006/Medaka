@@ -11,6 +11,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 DAY = Path(__file__).parent
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
+import bang_tieng  # noqa: E402
 from chuong_trinh import DANG_CHAY, khuon  # noqa: E402
 
 KHUNG = (30, 25, 25, 20)   # khung điểm của các phiếu đặt tay dưới đây
@@ -63,7 +64,7 @@ def tao(diem, sua=None, ma_khuon=DANG_CHAY, gk=GK):
     return ra.getvalue()
 
 
-def mau_trong(ma, gk, ma_khuon=DANG_CHAY):
+def mau_trong(ma, gk, ma_khuon=DANG_CHAY, tieng="vi"):
     """Bảng chấm để giám khảo điền: đủ trang, cột, công thức và tên những người đang được giao hồ sơ này."""
     n = len(khuon.nap(ma_khuon)["tieu_chi"])
 
@@ -76,7 +77,7 @@ def mau_trong(ma, gk, ma_khuon=DANG_CHAY):
         chon = DataValidation(type="list", formula1='"không,có"', allow_blank=True, showErrorMessage=True, error="Ghi không hoặc có")
         d.add_data_validation(chon)
         chon.add(f"C3:C{d.max_row}")
-    return tao({ma: [(None,) * n] * len(gk)}, bo_trong, ma_khuon, gk)
+    return bang_tieng.sang(tao({ma: [(None,) * n] * len(gk)}, bo_trong, ma_khuon, gk), tieng, {"Điểm": 3, "Tổng hợp": 2})
 
 
 if __name__ == "__main__":

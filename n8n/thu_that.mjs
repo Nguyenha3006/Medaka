@@ -7,8 +7,15 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 const N8N = process.env.MEDAKA_N8N ?? 'http://127.0.0.1:5678', MAN = process.env.MEDAKA_MAN ?? 'http://127.0.0.1:8020', MA = process.argv[2] ?? 'B04', N = 'Người thử';
 const day = path.join(import.meta.dirname, '../mau/moi/ho-so', MA), GIA = path.join(import.meta.dirname, '../nhanh/7-theo-doi/du-lieu-gia', MA), bat = Date.now(), giay = () => ((Date.now() - bat) / 1000).toFixed(0) + 's';
-const get = async d => (await fetch(MAN + d)).json();
-const post = async (d, x) => { const r = await fetch(MAN + d, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }); assert.equal(r.status, 200, d + ' ' + await r.clone().text()); return r.json(); };
+// Medaka đòi đăng nhập: đặt MEDAKA_TK và MEDAKA_MK là tài khoản chủ vòng của sổ thử. Không ghi hai thứ này vào tệp nào.
+let banh = '';
+if (process.env.MEDAKA_TK) {
+  const r = await fetch(MAN + '/api/tai-khoan/vao', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dang_nhap: process.env.MEDAKA_TK, mat_khau: process.env.MEDAKA_MK }) });
+  assert.equal(r.status, 200, 'đăng nhập Medaka ' + await r.clone().text());
+  banh = r.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
+}
+const get = async d => (await fetch(MAN + d, { headers: { cookie: banh } })).json();
+const post = async (d, x) => { const r = await fetch(MAN + d, { method: 'POST', headers: { 'content-type': 'application/json', cookie: banh }, body: JSON.stringify(x) }); assert.equal(r.status, 200, d + ' ' + await r.clone().text()); return r.json(); };
 
 /** Gửi một biểu mẫu, chờ tới biểu mẫu kế tiếp. Trả đường dẫn, hoặc null khi luồng đã xong. */
 async function gui(url, o) {

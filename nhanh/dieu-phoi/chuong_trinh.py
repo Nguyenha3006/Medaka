@@ -100,7 +100,7 @@ def han_nop(ma):
 
 def cach_xep(ma):
     """Ai xếp mục bằng chứng vào tiêu chí, in trong bộ tài liệu chấm."""
-    return f"theo tệp chương trình {ma}" if ma in cac_rieng() else muc("tieu-chi")["trang_thai"]
+    return "theo bộ luật ban tổ chức đã duyệt" if ma in cac_rieng() else muc("tieu-chi")["trang_thai"]
 
 
 def _la_ngay(x):

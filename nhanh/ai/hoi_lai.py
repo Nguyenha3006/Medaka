@@ -13,7 +13,7 @@ import duong_dan  # noqa: E402
 import tieng_trung  # noqa: E402, F401  nạp trước loi/
 import dich_ai  # noqa: E402
 from ai_doc import LoiAI, _nguyen_van, tach_trang  # noqa: E402
-from goi_ai import cho_viec, goi_gemini, nhan  # noqa: E402
+from goi_ai import cho_viec, goi_gemini, kem_ten, nhan  # noqa: E402
 from doc_tep import cho_ai  # noqa: E402
 from noi_trich import tim_cau  # noqa: E402
 from viet import CHU, KHEN_CHE, _doi_tuong, bam, so_la  # noqa: E402
@@ -94,6 +94,6 @@ def hoi(so, ho_so, phien_ban, goi=goi_gemini):
     muc = muc[:TOI_DA]
     if not muc:
         return {"ho_so": ho_so, "phien_ban": phien_ban, "da_ro": 0, "chua_ro": 0, "loi": None}
-    ten, kq = {m["ma"]: m["id"] for m in muc}, doc_lai(muc, trang, cho_viec(goi, "hoi_lai"))
+    ten, kq = {m["ma"]: m["id"] for m in muc}, doc_lai(muc, trang, cho_viec(kem_ten(goi, so, ho_so, phien_ban), "hoi_lai"))
     so.ghi_hoi_lai(lan["id"], [(luot, {ten[k]: v for k, v in dat.items()}, {ten[k]: v for k, v in hong.items()}, loi) for luot, dat, hong, loi in kq], nhan("hoi_lai"), bam(LOI_DAN)[:12])
     return {"ho_so": ho_so, "phien_ban": phien_ban, "da_ro": sum(len(x[1]) for x in kq), "chua_ro": len(kq[-1][2]), "loi": kq[-1][3]}

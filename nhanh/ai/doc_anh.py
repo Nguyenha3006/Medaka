@@ -1,6 +1,6 @@
 """Nhánh 1 đọc trang chỉ có ảnh: AI chép lại chữ trên ảnh, mã đưa vào cùng chỗ với chữ của trang khác và ghi rõ là đọc từ ảnh.
 
-Ảnh không che được email và số điện thoại, nên chỉ chạy khi ban tổ chức đã duyệt mức "ai_doc_anh" trong bộ luật.
+Ảnh không che được tên, email và số điện thoại, nên chỉ chạy khi ban tổ chức đã duyệt mức "ai_doc_anh" trong bộ luật.
 Cảnh báo "trang không có chữ" vẫn giữ: người phải mở ảnh gốc ra so.
 """
 import base64
@@ -91,7 +91,7 @@ def _anh_cua(duong, ten, trang):
 def doc(so, ho_so, phien_ban, goi=goi_anh):
     """Đọc các trang chỉ có ảnh chưa đọc được lần nào. Trả số trang đọc được. so: SoXem trở lên."""
     n = 0
-    for tep_id, ten, bam, trang in so.trang_can_doc_anh(ho_so, phien_ban)[:TOI_DA]:
+    for tep_id, ten, bam, trang in [x for x in so.trang_can_doc_anh(ho_so, phien_ban) if x[1].lower().endswith((".pdf", ".pptx"))][:TOI_DA]:   # bảng tính có thể có dòng cần người xem, nhưng không có trang ảnh
         dong = loi = None
         try:
             anh = _anh_cua(so.thu_muc / "tep" / bam, ten, trang)

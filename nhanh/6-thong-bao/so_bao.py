@@ -10,9 +10,11 @@ DAY = Path(__file__).parent
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
 import chuong_trinh  # noqa: E402
+import dich  # noqa: E402
 import thu  # noqa: E402
-from so_cham import SoCham, lap_ban  # noqa: E402
-from goi_ai import goi_gemini  # noqa: E402
+from so_cham import lap_ban  # noqa: E402
+from so_phieu import SoPhieu  # noqa: E402
+from goi_ai import goi_gemini, kem_ten  # noqa: E402
 from so_duyet import viet  # noqa: E402
 from ai_doc import _che  # noqa: E402
 from so_cai import LoiSo, _ma_moi, bay_gio  # noqa: E402
@@ -21,6 +23,7 @@ from so_xem import KHONG_SO, LoiCanDoc, LoiDaDoi, _bat_buoc, con_moi  # noqa: E4
 BANG = {"hoi_dong": "id", "thu_duyet": "id", "viec": "id"}
 MAY = "Medaka"
 CHO_QUYET_LAI = "Hồ sơ hoặc điểm vừa có thay đổi sau quyết định này. Thư và việc bên dưới vẫn giữ nguyên. Muốn sửa hoặc duyệt thư thì người xem lỗi, và hội đồng nếu cần, quyết lại trước."
+CHUA_DICH = "Câu này còn chữ tiếng Việt, trong khi thư viết bằng tiếng khác."
 DUNG_SOM = ("khong_dat", "qua_han")
 
 
@@ -31,15 +34,15 @@ def _cau_hinh():
 @lru_cache(1)
 def _chu_chung():
     """Chữ dùng chung của chương trình: bộ luật, cấu hình, thư mẫu. Đội khác đặt tên trùng mấy chữ này thì không phải dấu hiệu nói về đội đó."""
-    return " ".join([*(p.read_text(encoding="utf-8") for g in (duong_dan.KHUON, duong_dan.CAU_HINH) for p in sorted(g.rglob("*.json"))), *(thu.soan(k, "", "", "", "x", ["x"], date(2027, 1, 1)) for k in thu.MO),
-                     lap_ban.loi_van.thu("", ["x"], ["x"], date(2027, 1, 1)), lap_ban.loi_van.thu("", ["x"], ["x"], date(2027, 1, 1), True)])
+    return " ".join([*(p.read_text(encoding="utf-8") for g in (duong_dan.KHUON, duong_dan.CAU_HINH) for p in sorted(g.rglob("*.json"))), *(thu.soan(k, "", "", "", "x", ["x"], date(2027, 1, 1), t) for t in dich.TIENG for k in thu.KET_QUA),
+                     *(lap_ban.loi_van.thu("", ["x"], ["x"], date(2027, 1, 1), bc, t) for t in dich.TIENG for bc in (False, True))])
 
 
 def _ngay(luc):
     return datetime.fromisoformat(luc).astimezone().date()
 
 
-class SoBao(SoCham):
+class SoBao(SoPhieu):
     def __init__(self, thu_muc):
         super().__init__(thu_muc)
         self._tao_bang(DAY / "so_bao.sql", BANG)
@@ -125,38 +128,48 @@ class SoBao(SoCham):
                 raise LoiSo(f"Chưa có cấu hình thông báo cho chương trình {lan['khuon']}.")
             return {**ch[lan["khuon"]], "ten": lap_ban.khuon.nap(lan["khuon"])["ten"]}
 
-    def _lam_ro(self, ma, ca_nguoi_them=True):
+    def _lam_ro(self, ma, ca_nguoi_them=True, tieng="vi"):
         h = self.ho_so(ma)
-        return [x["hoi"] for x in h["canh_bao"] if x["vao_thu"] and x["danh_gia"] and x["danh_gia"]["ket_qua"] in ("dung_la_loi", "hoi_doi")] + \
-               [lap_ban.loi_van.loi_them(x) for x in h["nguoi_them"] if ca_nguoi_them]
+        return [dich.dich(x["hoi"], tieng) for x in h["canh_bao"] if x["vao_thu"] and x["danh_gia"] and x["danh_gia"]["ket_qua"] in ("dung_la_loi", "hoi_doi")] + \
+               [lap_ban.loi_van.loi_them(x, tieng) for x in h["nguoi_them"] if ca_nguoi_them]
 
     def _cung_doi(self, ma):
         """Các mã hồ sơ của cùng một đội với hồ sơ này."""
         return {ma}
 
-    def _soat(self, ma, chu, *ly_do):
-        return self._xet(ma, chu, *ly_do)[0]
+    def _soat(self, ma, chu, *ly_do, tieng="vi"):
+        return self._xet(ma, chu, *ly_do, tieng=tieng)[0]
 
-    def _soat_het(self, ma, chu, mau, da_doc, da_duyet=""):
+    def _soat_het(self, ma, chu, mau, da_doc, da_duyet="", tieng="vi", goc=""):
         """Cho lần duyệt thư. Không mẫu nào bắt hết lời viết tự do, nên mọi câu không phải do máy soạn theo mẫu đều cần người duyệt đọc lại một lần.
 
         mau: các câu máy soạn theo mẫu từ hồ sơ của chính đội, đội đã biết nên không soát: "20/25 lớp" trong hồ sơ không phải là điểm.
+        goc: thư máy soạn. Câu báo kết quả, hạn trả lời, dòng số lệch hay lời hội đồng mà bị xóa hẳn thì cũng phải hỏi.
         da_doc: các câu người duyệt đã xác nhận là không lộ gì. da_duyet: bản đã duyệt trước của chính thư này; câu cũ thì không hỏi lại, trừ câu đáng ngờ.
         """
         con = thu.ngoai_mau(chu, mau)
-        loi, nghi = self._xet(ma, "\n".join(con))
+        loi, nghi = self._xet(ma, "\n".join(con), tieng=tieng)
         if loi:
             raise LoiSo("Chưa duyệt được, thư " + "; ".join(loi) + ".")
+        for x in self._chua_dich(ma, chu, tieng):
+            nghi[x] = f"{nghi[x]} {CHUA_DICH}" if x in nghi else CHUA_DICH
         cu, doc = set(thu.cac_cau(da_duyet)), set(da_doc or ())
-        if can := [x for x in [*nghi, *(x for x in con if x not in nghi and x not in cu)] if x not in doc]:
-            raise LoiCanDoc(can, {x: nghi[x] for x in can if x in nghi})
+        can = [x for x in [*nghi, *(x for x in con if x not in nghi and x not in cu)] if x not in doc]
+        thieu = [x for x in thu.bi_xoa(goc, chu, mau, tieng) if x not in doc]
+        if can or thieu:
+            raise LoiCanDoc(can, {x: nghi[x] for x in can if x in nghi}, thieu)
 
-    def _xet(self, ma, chu, *ly_do):
+    def _chua_dich(self, ma, chu, tieng):
+        """Câu còn chữ tiếng Việt trong thư tiếng khác. Tên đội và lời trích trong ngoặc kép thì để nguyên là đúng."""
+        ten = self.ho_so(ma)["ten"]
+        return [x for x in thu.cac_cau(chu) if dich.con_viet(x.replace(ten, " "))] if tieng != "vi" else []
+
+    def _xet(self, ma, chu, *ly_do, tieng="vi"):
         """(phải chặn, còn ngờ). Lấy từ sổ danh sách cấm để so. ly_do: lý do nội bộ đang được ghi cùng lúc. Kết quả soát không cho biết giám khảo nào chấm bao nhiêu."""
         with self._mo() as c:
             for x in self.ho_so(ma)["canh_bao"]:
                 for cau in filter(None, (x["sua"], x["hoi"])) if x["vao_thu"] else ():
-                    chu = chu.replace(cau, " ")
+                    chu = chu.replace(dich.dich(cau, tieng), " ")
             gk = {r["t"] for r in self._chay(c, "SELECT giam_khao AS t FROM phieu_cham UNION SELECT ten FROM giam_khao")}
             kq = [json.loads(r["ket_qua"]) for r in self._chay(c, "SELECT ket_qua FROM lan_gop WHERE ho_so = ? AND ket_qua IS NOT NULL", ma)]
             tong = {float(k[x]) for k in kq for x in ("tong", "tong_thap", "tong_cao")}
@@ -189,11 +202,12 @@ class SoBao(SoCham):
             h = super().quyet(ho_so, phien_ban, nguoi, huong, ly_do, **them)
             if huong == "yeu_cau_bo_sung":
                 q = h["quyet_dinh"][-1]
-                self._soat_het(ho_so, q["thu_duyet"], "\n".join(thu.ngoai_mau(q["thu_may"], "\n".join(lap_ban.loi_van.loi_them(x) for x in h["nguoi_them"]))), da_doc)
+                t = lap_ban.loi_van.tieng_thu(q["thu_may"]) or "vi"
+                self._soat_het(ho_so, q["thu_duyet"], "\n".join(thu.ngoai_mau(q["thu_may"], "\n".join(lap_ban.loi_van.loi_them(x, t) for x in h["nguoi_them"]))), da_doc, tieng=t, goc=q["thu_may"])
             return h
 
-    def thong_bao(self, ma):
-        """Mọi thứ phần thông báo cần. Căn cứ của quyết định vừa đổi thì chỉ còn thư đã duyệt để đọc, việc thì vẫn làm tiếp; hết khi hội đồng ghi quyết định khác."""
+    def thong_bao(self, ma, tieng=None):
+        """Mọi thứ phần thông báo cần. tieng: thứ tiếng của thư, bỏ trống thì theo thư đã duyệt, chưa duyệt thì theo tiếng đội viết hồ sơ. Căn cứ của quyết định vừa đổi thì chỉ còn thư đã duyệt để đọc, việc thì vẫn làm tiếp; hết khi hội đồng ghi quyết định khác."""
         with self._mo() as c:
             hd, (can_cu, duoc) = self.hoi_dong(ma), self.can_cu(ma)
             ra = {"ho_so": ma, "phien_ban": self.phien_ban_moi_nhat(ma), "can_cu": can_cu, "hoi_dong": hd, "chon_duoc": duoc if can_cu else [], "chua_quyet_duoc": None if can_cu else duoc, "thu": None, "thu_cu": None, "tam_dung": None, "viec": []}
@@ -207,12 +221,28 @@ class SoBao(SoCham):
             han = _ngay(hd["luc"]) + timedelta(days=luat["xac_nhan_ngay" if hd["ket_qua"] == "duoc_chon" else "hoi_lai_ngay"])
             vao = self._vao_thu(ma, hd)
             nhap = self._nhap(c, "thu", ma, vao)
-            soan = lambda x: thu.soan(hd["ket_qua"], ma, h["ten"], luat["ten"], x["phan_hoi"], x["lam_ro"], han)  # noqa: E731
-            may, mau = soan(nhap["ket_qua"] if nhap else vao), soan(vao)
-            # Phần do máy tự soạn: thư không có lời hội đồng, lỗi người thêm hay câu AI viết lại.
-            khung = "\n".join([soan({"phan_hoi": None, "lam_ro": self._lam_ro(ma, False) if vao["lam_ro"] else []}), thu.PHAN_HOI, thu.LAM_RO])
-            ra["thu"] = {"may": may, "mau": mau, "khung": khung, "ai": nhap, "ai_viet_duoc": bool(vao["phan_hoi"] or vao["lam_ro"]), "dich": nhap["ket_qua"].get("dich", []) if nhap else [], "loi": self._soat(ma, "\n".join(thu.ngoai_mau(may, khung))), "duyet": duyet[0] if duyet else None}
+            t = tieng or (duyet and lap_ban.loi_van.tieng_thu(duyet[0]["thu_may"])) or self.tieng_ho_so(ma, ra["phien_ban"])
+            may, mau, khung = self._ba_ban(ma, hd, h, luat, vao, nhap, han, t)
+            ra["thu"] = {"tieng": t, "may": may, "mau": mau, "khung": khung, "ai": nhap, "ai_viet_duoc": bool(vao["phan_hoi"] or vao["lam_ro"]), "dich": nhap["ket_qua"].get("dich", []) if nhap else [],
+                         "chua_dich": self._chua_dich(ma, may, t), "loi": self._soat(ma, "\n".join(thu.ngoai_mau(may, khung)), tieng=t), "duyet": duyet[0] if duyet else None}
             return ra
+
+    def _ba_ban(self, ma, hd, h, luat, vao, nhap, han, t):
+        """Thư ở thứ tiếng t: (bản đang dùng, bản theo mẫu, phần do máy tự soạn). Lời AI viết lại thì lấy đúng bản dịch AI đã viết và máy đã kiểm; đoạn nào không có bản dịch thì dùng câu theo mẫu."""
+        soan = lambda phan_hoi, lam_ro: thu.soan(hd["ket_qua"], ma, h["ten"], luat["ten"], phan_hoi, lam_ro, han, t)  # noqa: E731
+        mau_ro = self._lam_ro(ma, tieng=t) if vao["lam_ro"] else []
+        mau = may = soan(vao["phan_hoi"], mau_ro)
+        if nhap:
+            kq = nhap["ket_qua"]
+            ban = lambda chu, goc: chu if t == "vi" else next((x[t] for x in kq.get("dich", []) if x.get("vi") == chu and x.get(t)), goc)  # noqa: E731
+            may = soan(kq["phan_hoi"] and ban(kq["phan_hoi"], vao["phan_hoi"]), [ban(x, goc) for x, goc in zip(kq["lam_ro"], mau_ro)])
+        # Phần máy tự soạn: thư không có lời hội đồng, lỗi người thêm hay câu AI viết lại.
+        return may, mau, "\n".join([soan(None, self._lam_ro(ma, False, t) if vao["lam_ro"] else []), thu.LOI_THU[t]["phan_hoi"], thu.LOI_THU[t]["lam_ro"]])
+
+    def thu_cac_tieng(self, ma, t=None):
+        """Thư nháp ở cả ba thứ tiếng để người duyệt chọn: {tieng: {may, mau, chua_dich}}. Rỗng khi chưa có thư."""
+        with self._mo():
+            return {k: {x: b["thu"][x] for x in ("may", "mau", "chua_dich")} for k in dich.TIENG if (b := self.thong_bao(ma, k))["thu"]} if (t or self.thong_bao(ma))["thu"] else {}
 
     def _vao_thu(self, ma, hd):
         return {"hoi_dong": hd["id"], "phan_hoi": hd["phan_hoi"], "lam_ro": self._lam_ro(ma) if hd["ket_qua"] == "duoc_chon" else []}
@@ -230,7 +260,7 @@ class SoBao(SoCham):
 
         def lam(v):
             kho = {}   # email và điện thoại được che trước khi gửi, viết xong thì trả lại
-            kq = viet.thu(_che(v["phan_hoi"] or "", kho), [_che(x, kho) for x in v["lam_ro"]], lambda chu: self._soat(ho_so, chu), goi)
+            kq = viet.thu(_che(v["phan_hoi"] or "", kho), [_che(x, kho) for x in v["lam_ro"]], lambda chu: self._soat(ho_so, chu), kem_ten(goi, self, ho_so))
 
             def tra_lai(s):
                 for nhan, goc in kho.items():
@@ -244,7 +274,8 @@ class SoBao(SoCham):
         """Duyệt từng thư một. duyet_da_xem: mã bản đã duyệt mà trang đang hiện. Duyệt xong thư vẫn nằm trong sổ, người tự gửi bằng hộp thư của mình."""
         nguoi, noi_dung = _bat_buoc(nguoi, "tên người duyệt thư"), _bat_buoc(str(noi_dung or "").replace("\r\n", "\n"), "nội dung thư")
         with self._mo() as c:
-            t = self.thong_bao(ho_so)
+            tieng = lap_ban.loi_van.tieng_thu(thu_may)
+            t = self.thong_bao(ho_so, tieng)
             if not t["thu"]:
                 raise LoiDaDoi(t["tam_dung"]) if t["hoi_dong"] else LoiSo("Chưa có quyết định của hội đồng nên chưa có thư để duyệt.")
             if t["hoi_dong"]["id"] != hoi_dong:
@@ -254,7 +285,7 @@ class SoBao(SoCham):
             truoc = t["thu"]["duyet"]
             if not truoc or truoc["thu"] != noi_dung:
                 con_moi(truoc, duyet_da_xem, "duyệt một bản khác của thư này")
-                self._soat_het(ho_so, noi_dung, t["thu"]["khung"], da_doc, truoc["thu"] if truoc else "")
+                self._soat_het(ho_so, noi_dung, t["thu"]["khung"], da_doc, truoc["thu"] if truoc else "", tieng or "vi", thu_may)
                 self._them(c, "thu_duyet", id=_ma_moi(), hoi_dong=hoi_dong, thu_may=thu_may, thu=noi_dung, nguoi=nguoi, luc=bay_gio())
             return self.thong_bao(ho_so)
 

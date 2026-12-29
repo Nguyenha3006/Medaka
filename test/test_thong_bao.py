@@ -318,6 +318,55 @@ class Thu(Nen):
                     "Hội đồng quan tâm điểm mạnh là 71 lớp đã dùng.", "Cuộc họp thứ 3 tuần sau.", "Hãy xếp thứ tự ưu tiên các trường.", "Người đứng đầu nhóm cần nêu vai trò.", "Kinh phí 61 triệu đồng, xem trang 61.","Nhờ đội làm rõ 3 điểm cần sửa, hạn 25/12/2026.", "Đội có 11 điểm trường ở hai huyện.", "Thử nghiệm 12 tuần, 690 người, 39.000 đồng.", "Điểm đội cần nói rõ là bảng kinh phí."):
             self.assertEqual(thu.soat(chu, ["Giám khảo thử 1"], ["Vườn Chữ", "B01"], [71.33, 61.0]), [], chu)
 
+    def test_xoa_cau_bao_ket_qua_hay_han_thi_hoi(self):
+        self.toi_diem()
+        t = self.quyet()
+        may = t["thu"]["may"]
+        chinh = thu.cau_chinh(may)
+        self.assertTrue(any("được chọn" in c for c in chinh), chinh)
+        for c in chinh:
+            r = self.c.post("/api/duyet-thu", json={"ho_so": "B04", "hoi_dong": t["hoi_dong"]["id"], "thu_may": may, "noi_dung": may.replace(c, ""), "nguoi": "Dung"})
+            self.assertEqual((r.status_code, "đã bị xóa" in r.text), (409, True), c)
+        self.duyet(t)   # để nguyên thì không hỏi gì
+
+    def test_xoa_phan_hoi_hoi_dong_thi_hoi_o_ca_ba_tieng(self):
+        self.toi_diem()
+        t = self.quyet(ket_qua="khong_duoc_chon", phan_hoi="Đội cần nói rõ cách thử nghiệm. Nên thêm số lớp đã dùng.")
+        for tieng in ("vi", "en", "zh"):
+            may = t["thu"]["cac"][tieng]["may"]
+            loi = "Đội cần nói rõ cách thử nghiệm. Nên thêm số lớp đã dùng."
+            self.assertIn(loi, may)
+            gui = lambda chu, doc=(): self.c.post("/api/duyet-thu", json={"ho_so": "B04", "hoi_dong": t["hoi_dong"]["id"], "thu_may": may, "noi_dung": chu, "nguoi": "Dung", "da_doc": list(doc)})  # noqa: B023,E731
+            r = gui(may.replace(loi, ""))
+            self.assertEqual((r.status_code, "đã bị xóa" in r.text, loi in r.json()["can_doc"]), (409, True, True), (tieng, r.text))
+            with self.assertRaises(LoiCanDoc) as e:   # xóa một nửa cũng hỏi
+                self.so._soat_het("B04", may.replace(" Nên thêm số lớp đã dùng.", ""), may.replace(loi, ""), (), tieng=tieng, goc=may)
+            self.assertIn("Nên thêm số lớp đã dùng.", e.exception.cau)
+        # Đọc lại rồi xác nhận thì duyệt được.
+        may = t["thu"]["cac"]["vi"]["may"]
+        gui = lambda doc: self.c.post("/api/duyet-thu", json={"ho_so": "B04", "hoi_dong": t["hoi_dong"]["id"], "thu_may": may, "noi_dung": may.replace(loi, ""), "nguoi": "Dung", "da_doc": doc})  # noqa: E731
+        self.assertEqual(gui(gui([]).json()["can_doc"]).status_code, 200)
+
+    def test_xoa_dong_so_lech_khoi_thu_bo_sung_thi_hoi_o_ca_ba_tieng(self):
+        h = self.c.get("/api/ho-so/B05").json()
+        for x in h["canh_bao"]:
+            self.so.danh_gia("B05", 1, x["id"], "hoi_doi", "An")
+        h = self.c.get("/api/ho-so/B05").json()
+        gui = lambda may, chu, doc=(): self.c.post("/api/quyet-dinh", json={"ho_so": "B05", "phien_ban": 1, "dau": h["dau"], "nguoi": "An", "huong": "yeu_cau_bo_sung", "ly_do": "cần làm rõ", "thu_may": may, "thu_duyet": chu, "da_doc": list(doc)})  # noqa: E731
+        for tieng in ("vi", "en", "zh"):
+            may = h["thu_cac"][tieng]
+            muc = [d for d in may.split("\n") if re.match(r"\d+[.)] ", d)]
+            self.assertGreater(len(muc), 1, may)
+            for d in muc:
+                r = gui(may, may.replace(d + "\n", ""))
+                self.assertEqual((r.status_code, "đã bị xóa" in r.text, len(r.json()["can_doc"] or ())), (409, True, 1), (tieng, d, r.text))
+            # Đánh lại số hay đổi thứ tự thì không phải là xóa. Sửa mục 2 rồi xóa mục 1 thì vẫn thấy mục 1 bị xóa.
+            self.assertEqual(thu.bi_xoa(may, may.replace(muc[0], "9. " + muc[0].split(" ", 1)[1]), may, tieng), [])
+            sua = may.replace(muc[0] + "\n", "").replace(muc[1], muc[1] + " OK")
+            self.assertEqual(len(thu.bi_xoa(may, sua, may, tieng)), 1, (tieng, sua))
+        bo = may.replace(muc[0] + "\n", "")
+        self.assertEqual(gui(may, bo, gui(may, bo).json()["can_doc"]).status_code, 200)
+
     def test_duyet_tung_thu_va_luu_ca_hai_ban(self):
         self.toi_diem()
         t = self.quyet()

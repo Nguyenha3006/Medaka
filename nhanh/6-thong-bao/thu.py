@@ -7,40 +7,53 @@ Thư chỉ dùng phần hội đồng viết cho đội và những điểm ngư
 import re
 import sys
 import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
+import dich  # noqa: E402
 from lien_quan import HAN, _dau, cac_ten, cho_nhac, gon, tim_nguoi  # noqa: E402
 
 KET_QUA = {"duoc_chon": "Được chọn", "khong_duoc_chon": "Không được chọn", "khong_dat": "Không đạt điều kiện", "qua_han": "Quá hạn nộp"}
-MO = {
+MO = {"vi": {
     "duoc_chon": "Chúng tôi vui mừng báo hồ sơ {ma} của đội đã được chọn trong {ct}.",
     "khong_duoc_chon": "Cảm ơn đội đã gửi hồ sơ {ma} tới {ct}. Hội đồng đã xem xét và chưa chọn hồ sơ của đội ở vòng này.",
     "khong_dat": "Cảm ơn đội đã gửi hồ sơ {ma} tới {ct}. Hồ sơ của đội chưa đạt điều kiện tham gia nên không vào vòng chấm.",
-    "qua_han": "Cảm ơn đội đã gửi hồ sơ {ma} tới {ct}. Hồ sơ của đội được ghi nhận là nộp quá hạn nên không vào vòng chấm."}
+    "qua_han": "Cảm ơn đội đã gửi hồ sơ {ma} tới {ct}. Hồ sơ của đội được ghi nhận là nộp quá hạn nên không vào vòng chấm."},
+    "en": {
+    "duoc_chon": "We are pleased to let you know that application {ma} has been selected in {ct}.",
+    "khong_duoc_chon": "Thank you for submitting application {ma} to {ct}. The panel has reviewed it and has not selected it in this round.",
+    "khong_dat": "Thank you for submitting application {ma} to {ct}. The application does not meet the entry requirements, so it did not go on to scoring.",
+    "qua_han": "Thank you for submitting application {ma} to {ct}. The application was recorded as received after the deadline, so it did not go on to scoring."},
+    "zh": {
+    "duoc_chon": "我們很高興通知你們，申請 {ma} 已在 {ct} 中獲選。",
+    "khong_duoc_chon": "感謝你們向 {ct} 提交申請 {ma}。評審委員會已審閱你們的申請，本輪未有選取。",
+    "khong_dat": "感謝你們向 {ct} 提交申請 {ma}。由於申請未符合參加條件，因此沒有進入評分階段。",
+    "qua_han": "感謝你們向 {ct} 提交申請 {ma}。由於申請記錄為逾期提交，因此沒有進入評分階段。"}}
+LOI_THU = {
+    "vi": {"chao": "Kính gửi đội {ten},", "phan_hoi": "Phản hồi của hội đồng:", "lam_ro": "Trước khi chốt kế hoạch, nhờ đội làm rõ:", "xac_nhan": "Nhờ đội trả lời thư này để xác nhận tham gia, hạn {han}.",
+           "chi_bao": "Thư này chỉ báo kết quả xét chọn. Cột mốc và lịch giải ngân sẽ được trao đổi riêng.", "hoi_lai": "Nếu cần hỏi lại, đội trả lời thư này trước ngày {han}.", "ket": "Trân trọng,\nBan tổ chức"},
+    "en": {"chao": "Dear {ten} team,", "phan_hoi": "Feedback from the panel:", "lam_ro": "Before the plan is finalised, please clarify:", "xac_nhan": "Please reply to this letter by {han} to confirm that you are taking part.",
+           "chi_bao": "This letter only gives the selection result. Milestones and the payment schedule will be discussed separately.", "hoi_lai": "If you have any questions, please reply to this letter before {han}.", "ket": "Yours sincerely,\nThe organisers"},
+    "zh": {"chao": "致 {ten} 團隊：", "phan_hoi": "評審委員會的意見：", "lam_ro": "在落實計劃之前，請說明以下各點：", "xac_nhan": "請於 {han}或之前回覆本函，確認參加。",
+           "chi_bao": "本函只通知甄選結果。里程碑和撥款時間表將另行商議。", "hoi_lai": "如有查詢，請於 {han}之前回覆本函。", "ket": "主辦機構謹啟"}}
 
 
-PHAN_HOI, LAM_RO = "Phản hồi của hội đồng:", "Trước khi chốt kế hoạch, nhờ đội làm rõ:"
-
-
-def ngay_vn(d):
-    return f"{d.day}/{d.month}/{d.year}"
-
-
-def soan(ket_qua, ma, ten, chuong_trinh, phan_hoi, lam_ro, han):
-    """phan_hoi: lời hội đồng viết cho đội, có thể trống. lam_ro: các điểm người xem đã xác nhận. han: ngày đội cần trả lời."""
-    doan = [f"Kính gửi đội {ten},", MO[ket_qua].format(ma=ma, ct=chuong_trinh)]
+def soan(ket_qua, ma, ten, chuong_trinh, phan_hoi, lam_ro, han, tieng="vi"):
+    """phan_hoi: lời hội đồng viết cho đội, có thể trống. lam_ro: các điểm người xem đã xác nhận, đã ở đúng thứ tiếng của thư. han: ngày đội cần trả lời."""
+    k, han = LOI_THU[tieng], dich.ngay(han, tieng)
+    doan = [k["chao"].format(ten=ten), MO[tieng][ket_qua].format(ma=ma, ct=chuong_trinh)]
     if phan_hoi:
-        doan.append(PHAN_HOI + "\n" + phan_hoi)
+        doan.append(k["phan_hoi"] + "\n" + phan_hoi)
     if ket_qua == "duoc_chon":
-        doan.append(f"Nhờ đội trả lời thư này để xác nhận tham gia, hạn {ngay_vn(han)}.")
+        doan.append(k["xac_nhan"].format(han=han))
         if lam_ro:
-            doan.append(LAM_RO + "\n" + "\n".join(f"- {x}" for x in lam_ro))
-        doan.append("Thư này chỉ báo kết quả xét chọn. Cột mốc và lịch giải ngân sẽ được trao đổi riêng.")
+            doan.append(k["lam_ro"] + "\n" + "\n".join(f"- {x}" for x in lam_ro))
+        doan.append(k["chi_bao"])
     else:
-        doan.append(f"Nếu cần hỏi lại, đội trả lời thư này trước ngày {ngay_vn(han)}.")
-    return "\n\n".join([*doan, "Trân trọng,\nBan tổ chức"])
+        doan.append(k["hoi_lai"].format(han=han))
+    return "\n\n".join([*doan, k["ket"]])
 
 
 def _mau(s):
@@ -51,7 +64,7 @@ def _mau(s):
 # "điểm" không phải lúc nào cũng là điểm chấm: "11 điểm trường", "tăng 9 điểm phần trăm".
 KHAC_DIEM = r"\s*(?:trường|thử|dùng|bán|cần|đến|mạnh|yếu|phần trăm|lấy|mẫu|khảo sát|triển khai|chung|mới|giao|phát|đón|dừng|truy cập|tiếp nhận)\b"
 DON_VI = r"\s*(?:%|phần trăm|học sinh|sinh viên|giáo viên|thành viên|người|em|bạn|thầy|cô|phụ huynh|lớp|trường|nhóm|đội|hồ sơ|phiếu|câu|bài|tiết|buổi|giờ|phút|ngày|tuần|tháng|năm|lượt|mẫu|máy|thiết bị|hộ|xã|huyện|tỉnh|quận|phòng|khoản|mục|trang|slide|địa|đồng|nghìn|ngàn|triệu|tỷ|tỉ|k|đô|vnd|hkd|usd)(?!\w)"
-CAU = re.compile(r"[!?;\n]+|\.(?!\d)")
+CAU = re.compile(r"[!?;\n。！？；]+|\.(?!\d)")
 SO = re.compile(r"(?<![\w/.,])\d+(?:[.,]\d+)*(?:(?=\s?đ(?![\w]))|(?![\w/]|[.,]\d))")
 SAU_DIEM = _mau(rf"\s*điểm\b(?!{KHAC_DIEM})")
 SAU_DON_VI = _mau(DON_VI)
@@ -89,6 +102,38 @@ DONG_SO = re.compile(r"^\W*[^\d\n]{2,80}?\s*[:=–-]\s*(\d+(?:[.,]\d+)?)\s*(?:đ
 NGHI = _mau(r"\bgiám khảo\b|\b(?:người|ban) chấm\b|\bnhóm được chọn\b|\b(?:hồ sơ|đội)\s+(?:khác|còn lại|dẫn đầu|được chọn|trúng tuyển|mạnh nhất|tốt nhất|yếu nhất)\b|\bmặt bằng (?:chung|vòng|hồ sơ|các)\b|\bsuýt\b|\bsát nút\b|\bgần được chọn\b|\b(?:mức|ngưỡng) (?:được )?(?:chọn|đỗ|đậu)\b"
             r"|\bđiểm (?:chuẩn|sàn)\b|\bthứ bậc\b|\bxếp loại\b|\bso với (?:các|những|nhiều) (?:đội|hồ sơ)\b|\b(?:tốt|cao|thấp|yếu|kém|mạnh) nhất (?:vòng|trong (?:vòng|số)|các (?:đội|hồ sơ))\b|\b(?:giữa|cuối|đầu|đáy) (?:bảng|danh sách)(?!\s*(?:kinh phí|chi|tính|số liệu|dữ liệu|này))\b"
             r"|\b(?:nhóm|nửa) (?:trên|dưới|giữa|cuối)\b(?!\s*(?:của\s+)?(?:năm|tháng|quý|kỳ|học kỳ|buổi|tiết|giờ|trang|slide|video|bài))|\b(?:nằm|ở)\s+(?:[^\W\d_]+\s+){0,2}\d+/\d+\s*(?:hồ sơ|đội)\b|\b(?:judges?|ranking|out of)\b")
+
+
+# Cùng những điều cấm ấy trong tiếng Anh và tiếng Trung. Chạy với mọi thư, vì người viết có thể trộn tiếng.
+_i = lambda s: re.compile(s, re.I)  # noqa: E731
+_NHIEU = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|some|several|most|many|all|a few|a|another|half|\d+)"
+_GK_EN = r"(?:judges?|jurors?|panell?ists?|assessors?|examiners?|panel members?|members? of the (?:panel|jury))"
+_DOI_EN = r"(?:teams?|applications?|applicants?|entries|entrants?|submissions?)"
+_SO_HAN = r"(?:\d+|[一二兩两三四五六七八九十百]+)"
+_DOI_HAN = r"(?:團隊|团队|隊伍|队伍|申請|申请|參賽者|参赛者|參賽隊|作品)"
+_GK_HAN = r"(?:評審委員|评审委员|評審|评审|評判|評委|评委|裁判)(?!委員會|委员会|會|会|團|团)"
+DIEM_KHAC = _i(r"\b(?:scored?|scoring|marks?|marked|graded?|rated?)\b(?:\s+[a-z]+){0,4}\s*[:=]?\s*\d+(?:\.\d+)?(?!\d|\s*(?:%|percent|students?|users?|teams?|schools?|classes|weeks?|months?|days?|minutes?))|(?<![\w.,/])\d+(?:\.\d+)?\s*(?:points?|marks?)\b(?!\s+(?:below|above|to|that|of)\s+(?:clarify|correct))"
+               rf"|(?:總分|总分|平均分|得分|評分|评分|分數|分数|合格線|及格線|及格线)[^。\n\d]{{0,12}}\d|(?<![\w.,/])\d+(?:\.\d+)?\s*分(?!鐘|钟|析|之|類|类|別|别|享|行|店|校|支|配|工|組|组|階|阶|期|段|部|佈|布)")
+HANG_KHAC = _i(rf"\brank(?:ed|ing|ings|s)?\b|\b(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|last)\s+(?:place|position|overall)\b|\b\d+(?:st|nd|rd|th)\s+(?:out\s+)?of\b|\b(?:top|bottom)\s+(?:\d+|three|five|ten|half|quarter|third)\b|\bplaced?\s+\d|\b(?:ahead|behind)\s+(?:of\s+)?(?:{_NHIEU}|the)\s+(?:other\s+)?{_DOI_EN}\b"
+               rf"|\b(?:higher|lower|better|worse|stronger|weaker)\s+than\s+(?:[a-z]+\s+){{0,3}}{_DOI_EN}\b|\b{_DOI_EN}\s+(?:scored|ranked|performed|did)\s+(?:higher|lower|better|worse)\b|\b(?:runner-?up|shortlist(?:ed)? above)\b"
+               rf"|排名|排行|名次|第\s*{_SO_HAN}\s*名|(?:前|後|后|首|末|頭)\s*{_SO_HAN}\s*名|倒數|倒数|末位|(?:比|較|较|優於|优于|高於|高于|低於|低于|落後|落后)[^。\n]{{0,6}}{_DOI_HAN}")
+GK_KHAC = _i(rf"\b{_NHIEU}\s+(?:of\s+(?:the|our)\s+)?(?:[a-z]+\s+)?{_GK_EN}\b|\bjudge\s+(?:no\.?\s*)?(?:\d|[A-Z]\b)|(?:{_SO_HAN}|多|幾|几|某|有|部分|大部分|大多數|半數)\s*(?:位|名|個|个)?\s*{_GK_HAN}")
+HUA_KHAC = _i(r"\b(?:will|shall)\s+(?:[a-z]+\s+)?(?:be\s+(?:selected|chosen|funded|awarded|paid|accepted)|(?:receive|get)\s+(?:the\s+|your\s+)?(?:funding|funds|grant|money|award|payment))\b|\b(?:we\s+)?(?:guarantee|promise)\b|\b(?:certain|sure|guaranteed)\s+to\s+(?:be|win|receive)\b"
+              r"|(?:保證|保证|承諾|承诺|確保|确保)[^。\n]{0,8}(?:獲選|获选|入選|入选|撥款|拨款|資助|资助)|(?:必定|一定|肯定)(?:會|会)?(?:獲|获|入選|入选|得到)|(?:將|将)(?:會|会)?(?:獲得?|获得?)(?:撥款|拨款|資助|资助|選|选)")
+NGHI_KHAC = _i(rf"\b{_GK_EN}\b|\b(?:other|another|the remaining|the winning|the strongest|the weakest)\s+{_DOI_EN}\b|\b(?:scores?|marks|cut-?off|pass mark|threshold)\b|\bcompared\s+(?:with|to)\b|\b(?:nearly|almost|narrowly)\b"
+               rf"|{_GK_HAN}|(?:其他|其它|別的|别的|獲選的|获选的)\s*{_DOI_HAN}|總分|总分|得分|評分|评分|分數|分数|差一點|差一点|險些")
+NOI_DUNG_KHAC = _i(r"\b(?:students?|pupils?|learners?|classes|classroom|quiz(?:zes)?|exams?|tests?|homework|lessons?|users?|teachers?|parents?|essays?)\b|學生|学生|班|測驗|测验|考試|考试|功課|作業|作业|課|课|老師|老师|家長|家长|用戶|用户")
+
+
+def _khac(chu):
+    """Điểm, thứ hạng, giám khảo và lời hứa viết bằng tiếng Anh hay tiếng Trung: (chắc chắn, còn ngờ), mỗi phần là [(loại, chữ)]."""
+    chac, ngo = [], []
+    for cau in CAU.split(chu):
+        ngoai = bool(NOI_DUNG_KHAC.search(cau))
+        for loai, mau in (("diem", DIEM_KHAC), ("diem", HANG_KHAC), ("gk", GK_KHAC), ("hua", HUA_KHAC)):
+            (ngo if ngoai and loai != "gk" else chac).extend((loai, " ".join(m[0].split())) for m in mau.finditer(cau))
+        ngo += [("nghi", " ".join(m[0].split())) for m in NGHI_KHAC.finditer(cau)]
+    return chac, ngo
 
 
 def _so(s):
@@ -181,11 +226,11 @@ def _hang(chu):
 
 
 def cac_cau(chu):
-    """Từng câu của thư, bỏ dấu đầu dòng. Số thứ tự đứng riêng được gộp vào câu sau nó."""
-    ra, cho = [], ""
-    for d in unicodedata.normalize("NFC", chu).split("\n"):
-        for c in re.split(r"(?<=[!?;])|(?<=\.)(?=\s)", re.sub(r"^\s*[-*•–]\s+", "", d)):
-            c = " ".join(f"{cho} {c}".split())
+    """Từng câu của thư, bỏ dấu đầu dòng. Số thứ tự đứng riêng được gộp vào câu sau nó. Tên tệp và tên trang tính như "1. Dự toán" không bị cắt đôi."""
+    ra, cho, giu = [], "", []
+    for d in dich.che_cho(unicodedata.normalize("NFC", chu), giu).split("\n"):
+        for c in re.split(r"(?<=[!?;。！？；])|(?<=\.)(?=\s)", re.sub(r"^\s*[-*•–]\s+", "", d)):
+            c = " ".join(f"{cho} {dich.mo_cho(c, giu)}".split())
             cho = c if re.fullmatch(r"\d{1,2}[.)]", c) else ""
             if not cho and re.search(r"\w", c):
                 ra.append(c)
@@ -195,11 +240,46 @@ def cac_cau(chu):
     return ra
 
 
+CO_NGAY = re.compile(r"\d{1,2}/\d{1,2}/\d{4}|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}|\d{4} 年 ?\d{1,2} 月 ?\d{1,2} 日")
+
+
+def cau_chinh(goc):
+    """Các câu của thư máy soạn mà thiếu thì đội không biết kết quả hoặc hạn trả lời."""
+    bao = [re.escape(m).replace(r"\{ma\}", ".+").replace(r"\{ct\}", ".+") for t in MO.values() for m in t.values()]
+    doan = "\n".join(d for d in goc.split("\n") if not re.match(r"\s*(?:-|\d+\.) ", d))
+    ket_qua = [c for d in doan.split("\n") if any(re.fullmatch(m, d) for m in bao) for c in cac_cau(d)[-1:]]
+    return [*ket_qua, *(c for c in cac_cau(doan) if CO_NGAY.search(c) and c not in ket_qua)]
+
+
+def _bo_so(c):
+    return re.sub(r"^(?:\d|1\d|20)[.)] ", "", c)
+
+
 def ngoai_mau(chu, mau):
     """Các câu của thư không có trong mau (các câu máy tự soạn theo mẫu). Đánh lại số thứ tự thì vẫn là câu đó."""
-    bo_so = lambda c: re.sub(r"^(?:\d|1\d|20)[.)] ", "", c)  # noqa: E731
-    co = {bo_so(c) for c in cac_cau(mau)}
-    return [c for c in dict.fromkeys(cac_cau(chu)) if bo_so(c) not in co]
+    co = {_bo_so(c) for c in cac_cau(mau)}
+    return [c for c in dict.fromkeys(cac_cau(chu)) if _bo_so(c) not in co]
+
+
+def bi_xoa(goc, chu, mau, tieng="vi"):
+    """Những gì thư máy soạn có mà bản sắp duyệt không còn: câu báo kết quả, câu có hạn trả lời, từng mục liệt kê (số lệch, phần thiếu) và lời của hội đồng hay người xem.
+
+    Người duyệt được bỏ, nhưng phải thấy mình đang bỏ gì. Mỗi dòng của thư gộp thành một mục để hỏi một lần. Câu chỉ bị sửa thì đã hỏi ở phần câu ngoài mẫu.
+    """
+    chinh, ngoai, cu, co = cau_chinh(goc), set(ngoai_mau(goc, mau)), {_bo_so(c) for c in cac_cau(goc)}, {_bo_so(c) for c in cac_cau(chu)}
+    dong = [[c] for c in chinh]
+    for d in goc.split("\n"):
+        muc = bool(re.match(r"\s*(?:[-*•–]|\d+[.)])\s", d))
+        dong.append([c for c in cac_cau(d) if c not in chinh and (muc or c in ngoai)])
+    mat = [[c for c in ds if _bo_so(c) not in co] for ds in dong]
+    moi = [c for c in dict.fromkeys(cac_cau(chu)) if _bo_so(c) not in cu]
+    for y in moi:   # mỗi câu mới chỉ thay cho một câu cũ, kẻo sửa mục 2 thì việc xóa mục 1 không ai thấy
+        gan = max(((SequenceMatcher(None, _bo_so(x), _bo_so(y)).ratio(), i, x) for i, ds in enumerate(mat) for x in ds), default=(0, 0, ""))
+        if gan[0] > 0.6:
+            mat[gan[1]].remove(gan[2])
+    # Lời tiếng Việt trong thư tiếng khác thì máy đã nhắc dịch. Người duyệt viết bản dịch vào thì đó là sửa, không phải xóa.
+    dich_roi = moi and tieng != "vi"
+    return list(dict.fromkeys(" ".join(ds) for ds in mat if ds and not (dich_roi and all(dich.con_viet(c) for c in ds))))
 
 
 def _chuoi(s):
@@ -296,6 +376,9 @@ def xet(chu, ten_giam_khao, chuyen_doi_khac, diem, diem_tieu_chi=(), noi_bo=(), 
     ra += [f"hứa kết quả “{m[0]}”" for m, nhe in hua if not nhe]
     ngo += [*((x, f"“{x}” có thể là điểm.") for x in d_ngo), *((x, f"“{x}” có thể nói về thứ hạng, đội khác hoặc ý giám khảo.") for x in [*h_ngo, *(m[0].strip() for m in NGHI.finditer(rieng))]),
             *((m[0], f"“{m[0]}” nghe như hứa kết quả.") for m, nhe in hua if nhe)]
+    (k_chac, k_ngo), ten = _khac(rieng), {"diem": "có điểm hoặc thứ hạng", "gk": "nói về từng giám khảo", "hua": "hứa kết quả"}
+    ra += [f"{ten[loai]} “{x}”" for loai, x in k_chac]
+    ngo += [(x, f"“{x}” có thể nói về thứ hạng, đội khác hoặc ý giám khảo.") for _, x in k_ngo]
     nghi, goc, che = {}, cac_cau(chu), cac_cau(rieng)
     for i, c in enumerate(goc):
         if vs := list(dict.fromkeys(ly for x, ly in ngo if " ".join(x.split()) in (che[i] if len(che) == len(goc) else c) or " ".join(x.split()) in c)):

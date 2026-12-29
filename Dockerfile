@@ -6,7 +6,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends libreoffice-impress libreoffice-writer libreoffice-calc \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 1000 medaka \
- && install -d -o medaka -g medaka /du-lieu
+ && install -d -o medaka -g medaka /du-lieu /khoa
 
 # Phông thay cho phông của Office. Thiếu chữ Hán hay ký hiệu thì ảnh slide mất hẳn chỗ đó.
 # Không cài Caladea (bản thay Cambria hay dùng) vì nó không có chữ tiếng Việt; Cambria chuyển sang Noto Serif.
@@ -24,5 +24,5 @@ RUN sed -nE 's/^([A-Z_]+)=.*/\1=${\1}/p' .env.example > .env
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 MEDAKA_DU_LIEU=/du-lieu MEDAKA_NGHE=0.0.0.0
 USER medaka
-VOLUME /du-lieu
+VOLUME ["/du-lieu", "/khoa"]
 CMD ["python", "-W", "ignore", "may-chu/may_chu.py"]

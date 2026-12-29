@@ -3,25 +3,41 @@
 Phần đọc tệp trong loi/ đã khóa và chỉ bắt chữ trắng tuyệt đối trên slide. Ở đây đọc lại chính tệp đó rồi gắn cờ "chu_an" cho dòng nào có chữ ẩn;
 dòng có cờ này không tới AI, không vào bản cho giám khảo, và người xem lỗi thấy một cảnh báo. Chữ trắng trên nền tối là chữ thấy được.
 """
+import colorsys
 import ctypes
 import io
 import math
 import re
+from datetime import date, time, timedelta
 from pathlib import Path
 
 import pdfplumber
 import pypdfium2
 import pypdfium2.raw as pdfium
 from lxml import etree
+from openpyxl import load_workbook
+from openpyxl.cell.cell import ERROR_CODES
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.formatting.rule import Rule
+from openpyxl.formula import Tokenizer
+from openpyxl.packaging.relationship import get_dependents, get_rels_path
+from openpyxl.styles import GradientFill
+from openpyxl.styles.differential import DifferentialStyle
+from openpyxl.utils import column_index_from_string
+from openpyxl.utils.datetime import to_excel
+from openpyxl.worksheet.cell_range import CellRange, MultiCellRange
+from openpyxl.worksheet.table import Table, TableStyleInfo
 from PIL import Image, ImageChops, ImageDraw
 from pptx import Presentation
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
 
 import chia_dong
+import khoa_pdf
 import tieng_trung
 from doc_tep import _co_anh, _khung_chu, _trang_pdf
 from hinh_dang import duong_bao
+from so_cai import LoiSo
 
 A, P = "{http://schemas.openxmlformats.org/drawingml/2006/main}", "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 TUONG_PHAN = 1.3   # dưới mức này mắt thường không đọc được; xám nhạt D9D9D9 trên nền trắng là 1,4
@@ -33,6 +49,7 @@ NET_DAY = 6 * PT   # đường kẻ dày từ mức này trở lên thì che đ�
 MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 TRONG_SUOT = (0, 0, 0, 0)
+ANH_NEN = 64_000_000   # điểm ảnh; ảnh lớn hơn thì mở ra tốn vài trăm MB, để người mở trang xem
 # Kiểu bảng có sẵn của PowerPoint mà tệp không ghi lại cách tô: Medium Style 2 (kiểu mặc định), và hai kiểu không tô.
 BANG_CO_SAN = {"{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}": "accent1", "{21E4AEA4-8DFA-4A89-87EB-49C32662AFE0}": "accent2", "{F5AB1C69-6EDB-4FF4-983F-18BD219EF322}": "accent3", "{00A15C55-8517-42AA-B614-E9B94910E393}": "accent4",
                "{7DF18680-E054-41AD-8BC1-D1AEF772440D}": "accent5", "{93296810-A885-4BE3-A3E7-6D5BEEA58F35}": "accent6", "{073A0DAA-6AF3-43AB-8588-CEC1D06C72B9}": "dk1",
@@ -42,10 +59,36 @@ BANG_CO_SAN = {"{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}": "accent1", "{21E4AEA4-8
 def xet(ten, noi_dung, dong):
     """dong: các dòng doc_tep() đã tách từ chính tệp này. Trả danh sách cùng dạng, đã gắn cờ chữ ẩn."""
     duoi = Path(ten).suffix.lower()
-    if duoi not in (".pptx", ".pdf"):
-        return dong
-    return [{"tep": ten, "vi_tri": v, "chu": tieng_trung.chuan(c), "co": co, **({"bang": b} if b else {}), **({"dau_muc": them[0]} if them and them[0] else {})}
-            for v, c, co, b, *them in (_pptx if duoi == ".pptx" else _pdf)(noi_dung)]
+    try:
+        with tieng_trung.han(2 * tieng_trung.HAN_DOC, tieng_trung.cua_nop(ten, noi_dung)):   # còn phải vẽ trang và so màu nên lâu gấp đôi lõi
+            if duoi not in (".pptx", ".pdf"):
+                return _cat_dai(_bang_an(noi_dung, dong) if duoi == ".xlsx" else dong)
+            cac = list((_pptx if duoi == ".pptx" else _pdf)(noi_dung))
+    except Exception as e:
+        if q := tieng_trung.qua_lon(e):
+            raise LoiSo(f"{ten}: {q}.") from e
+        raise
+    return _cat_dai([{"tep": ten, "vi_tri": v, "chu": tieng_trung.chuan(c), "co": co, **({"bang": b} if b else {}), **({"dau_muc": them[0]} if them and them[0] else {})} for v, c, co, b, *them in cac])
+
+
+DAI = 2000   # một dòng dài hơn mức này thì chia nhỏ: các mẫu tìm chữ chạy chậm dần theo độ dài dòng, và tệp cố ý làm dòng rất dài có thể làm máy đứng
+_DAY_SO = re.compile(r"\d(?:[.,]?\d){39,}")   # không số liệu nào có tới 40 chữ số
+
+
+def _cat_dai(dong):
+    ra = []
+    for d in dong:
+        c = d["chu"]
+        if len(c) >= 40:
+            c = _DAY_SO.sub("(dãy số dài hơn 40 chữ số)", c)
+        while len(c) > DAI:
+            i = c.rfind(" ", DAI // 2, DAI)
+            i = DAI if i < 0 else i
+            ra.append({**d, "chu": c[:i].strip()})
+            c = c[i:].strip()
+        if c or not d["chu"]:
+            ra.append(d if c == d["chu"] else {**d, "chu": c})
+    return ra
 
 
 def _gop(cac_dong, vi_tri):
@@ -57,6 +100,458 @@ def _gop(cac_dong, vi_tri):
         elif an:
             ra.append((vi_tri, " / ".join(an), "chu_an", None))
             an = []
+    return ra
+
+
+# --- XLSX: hàng, cột, trang bị ẩn; chữ trùng màu ô, kể cả do định dạng có điều kiện; chữ quá nhỏ; định dạng ;;;; ô nằm dưới ô gộp
+
+TRANG, DEN = (255,) * 3, (0,) * 3
+CHU_DE = ("lt1", "dk1", "lt2", "dk2", *(f"accent{i}" for i in range(1, 7)), "hlink", "folHlink")   # thứ tự Excel đánh số màu chủ đề
+MAU_TEN = {"BLACK": DEN, "WHITE": TRANG, "RED": (255, 0, 0), "GREEN": (0, 255, 0), "BLUE": (0, 0, 255), "YELLOW": (255, 255, 0), "MAGENTA": (255, 0, 255), "CYAN": (0, 255, 255)}
+X14 = "{http://schemas.microsoft.com/office/spreadsheetml/2009/9/main}"
+XM = "{http://schemas.microsoft.com/office/excel/2006/main}"
+HEP = 0.5   # cột hẹp hơn mức này (đơn vị của Excel) thì không thấy chữ nào
+THUT = 40   # bậc thụt lề đẩy chữ đi xa hơn nửa màn hình; người làm bảng dùng một tới năm bậc. Mỗi bậc rộng chừng 1,3 chữ
+NHIEU_VIEC = 2_000_000   # số lần so ô với vùng trong một tệp; tệp người làm ra không tới một phần mười
+NHIEU_TINH = 60_000   # số công thức điều kiện tính thử trong một tệp; quá mức này thì coi là chưa chắc
+
+
+def _mau_chu_de(wb):
+    """Mười hai màu chủ đề của tệp. Không đọc được thì chỉ biết hai màu đầu là trắng và đen."""
+    ra = [TRANG, DEN, *[None] * 10]
+    try:
+        bo = etree.fromstring(wb.loaded_theme, etree.XMLParser(resolve_entities=False, no_network=True)).find(f".//{A}clrScheme")
+        for i, t in enumerate(CHU_DE):
+            x = bo.find(A + t)[0]
+            v = {"window": "FFFFFF", "windowText": "000000"}.get(x.get("val")) or x.get("lastClr") or x.get("val")
+            ra[i] = tuple(bytes.fromhex(v))
+    except (etree.XMLSyntaxError, TypeError, ValueError, AttributeError, IndexError):
+        pass
+    return ra
+
+
+def _mau_o(m, mac_dinh, mau):
+    """Màu (r, g, b) của chữ hay nền một ô. mau: (màu chủ đề, bảng màu đánh số). None là không tính được, coi như thấy được."""
+    if m is None or m.type == "auto":
+        return mac_dinh
+    ra = None
+    if m.type == "rgb" and re.fullmatch(r"[0-9A-Fa-f]{8}", str(m.rgb)):
+        ra = tuple(bytes.fromhex(m.rgb[2:])) if m.rgb != "00000000" else mac_dinh
+    elif m.type == "theme" and 0 <= m.theme < len(mau[0]):
+        ra = mau[0][m.theme]
+    elif m.type == "indexed":
+        ra = {64: DEN, 65: TRANG}.get(m.indexed) or (tuple(bytes.fromhex(mau[1][m.indexed][-6:])) if 0 <= m.indexed < len(mau[1]) else None)
+    if ra and m.tint:   # tint kéo màu về phía trắng hoặc đen
+        h, l, s = colorsys.rgb_to_hls(*(k / 255 for k in ra))
+        ra = tuple(255 * k for k in colorsys.hls_to_rgb(h, min(1, max(0, l * (1 + m.tint) if m.tint < 0 else l * (1 - m.tint) + m.tint)), s))
+    return ra
+
+
+def _nen_o(ve, mau):
+    """Các màu có trong nền một ô: một màu, hai màu của hoa văn, hoặc các mốc của nền chuyển màu."""
+    if isinstance(ve, GradientFill):
+        return [_mau_o(k.color, TRANG, mau) for k in ve.stop] or [TRANG]
+    if ve is None or ve.patternType in (None, "none"):
+        return [TRANG]
+    return [_mau_o(ve.fgColor, TRANG, mau)] if ve.patternType == "solid" else [_mau_o(ve.fgColor, DEN, mau), _mau_o(ve.bgColor, TRANG, mau)]
+
+
+def _nen_dk(ve, mau):
+    """Nền do định dạng có điều kiện: Excel ghi màu tô ở bgColor, vài phần mềm ghi ở fgColor. None là luật này không đổi nền."""
+    if ve is None or isinstance(ve, GradientFill):
+        return _nen_o(ve, mau) if ve else None
+    cac = [_mau_o(m, None, mau) for m in (ve.bgColor, ve.fgColor) if m is not None and not (m.type == "rgb" and m.rgb == "00000000")]
+    return (cac[:1] if ve.patternType in (None, "solid") else cac) or None
+
+
+def _dau_so(gt):
+    """'+', '-', '0' cho số và ngày; 'chu' cho chữ. Excel chọn phần nào của định dạng số theo dấu này."""
+    if isinstance(gt, (int, float)) and not isinstance(gt, bool):
+        return "+" if gt > 0 else "-" if gt < 0 else "0"
+    return "+" if isinstance(gt, (date, time, timedelta)) else "chu"
+
+
+def _o_an(dau, co, chu, nen, dinh_dang, mau):
+    """Người mở tệp không thấy giá trị: chữ quá nhỏ, định dạng số không in gì, hoặc chữ trùng màu với mọi màu có trong nền."""
+    if co and co < CO_PDF:
+        return True
+    tho = str(dinh_dang or "").split(";")
+    phan = [re.sub(r'"|[_*].|\\ ', "", x).strip() for x in tho]
+    i = (3 if len(phan) > 3 else None) if dau == "chu" else {"+": 0, "-": 1, "0": 2}[dau]
+    i = 0 if dau != "chu" and i >= len(phan) else i
+    if i is not None and dau != "0" and not phan[i] and dinh_dang:
+        return True
+    if m := re.match(r"\s*\[(?:(black|white|red|green|blue|yellow|magenta|cyan)|color ?(\d{1,2}))\]", tho[i or 0], re.I) if i is not None or phan[0].endswith(("General", "@")) else None:   # "[White]General"
+        chu = MAU_TEN[m[1].upper()] if m[1] else tuple(bytes.fromhex(mau[1][int(m[2]) + 7][-6:])) if int(m[2]) + 7 < len(mau[1]) else chu
+    return bool(chu) and all(n and _tuong_phan(chu, n) < TUONG_PHAN for n in nen)
+
+
+# Tính thử công thức của định dạng có điều kiện. Chỉ biết phép tính và hàm thường gặp; gặp cái khác thì ném _ChuaBiet và nơi gọi coi là chưa chắc.
+class _ChuaBiet(Exception):
+    pass
+
+
+LOI_O = object()   # ô hoặc phép tính đang báo lỗi, như #N/A
+_BAC = {"=": 1, "<>": 1, "<": 1, ">": 1, "<=": 1, ">=": 1, "&": 2, "+": 3, "-": 3, "*": 4, "/": 4, "^": 5}
+
+
+def _gt(v):
+    return LOI_O if isinstance(v, str) and v in ERROR_CODES else to_excel(v) if isinstance(v, (date, time, timedelta)) else str(v) if isinstance(v, CellRichText) else v
+
+
+def _la(v, kieu):
+    """Đổi về số hoặc chữ như Excel tự đổi."""
+    if kieu is str:
+        return "" if v is None else str(v).upper() if isinstance(v, bool) else f"{v:.15g}" if isinstance(v, float) else str(v)
+    try:
+        return float(v or 0)
+    except ValueError:
+        return LOI_O
+
+
+def _phep(p, a, b):
+    if LOI_O in (a, b):
+        return LOI_O
+    if p == "&":
+        return _la(a, str) + _la(b, str)
+    if p in "+-*/^":
+        a, b = _la(a, float), _la(b, float)
+        try:
+            v = LOI_O if LOI_O in (a, b) else a + b if p == "+" else a - b if p == "-" else a * b if p == "*" else a / b if p == "/" else a ** b
+        except ArithmeticError:
+            v = LOI_O
+        return LOI_O if isinstance(v, complex) else v
+    a, b = ({str: "", bool: False}.get(type(y), 0) if x is None else x for x, y in ((a, b), (b, a)))
+    x, y = ((2, v) if isinstance(v, bool) else (1, v.casefold()) if isinstance(v, str) else (0, round(v, 9)) for v in (a, b))   # số đứng trước chữ, chữ đứng trước TRUE, FALSE
+    return {"=": x == y, "<>": x != y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y}[p]
+
+
+def _tim(can, chu, tu=1):
+    if re.search(r"[?*~]", _la(can, str)):
+        raise _ChuaBiet
+    i = _la(chu, str).casefold().find(_la(can, str).casefold(), int(_la(tu, float)) - 1)
+    return i + 1 if i >= 0 else LOI_O
+
+
+_HAM = {"TRUE": lambda: True, "FALSE": lambda: False, "NOT": lambda a: not a, "AND": lambda *a: all(a), "OR": lambda *a: any(a), "ISBLANK": lambda a: a is None, "ISNUMBER": lambda a: type(a) in (int, float),
+        "ISTEXT": lambda a: isinstance(a, str), "ISNONTEXT": lambda a: not isinstance(a, str), "ISLOGICAL": lambda a: isinstance(a, bool), "LEN": lambda a: len(_la(a, str)), "TRIM": lambda a: " ".join(_la(a, str).split()),
+        "UPPER": lambda a: _la(a, str).upper(), "LOWER": lambda a: _la(a, str).lower(), "LEFT": lambda a, n=1: _la(a, str)[:int(n)], "RIGHT": lambda a, n=1: _la(a, str)[-int(n):] if n else "", "EXACT": lambda a, b: _la(a, str) == _la(b, str),
+        "SEARCH": _tim, "ABS": lambda a: abs(_la(a, float)), "MOD": lambda a, b: _la(a, float) % _la(b, float), "ISEVEN": lambda a: int(_la(a, float)) % 2 == 0, "ISODD": lambda a: int(_la(a, float)) % 2 == 1}
+
+
+def _tinh(ct, o, goc, gia_tri):
+    """Giá trị của công thức ct tại ô o. goc: (hàng, cột) góc trên trái của vùng áp luật, vì ô ghi trong công thức tính lệch theo góc này."""
+    if len(ct) > 500:
+        raise _ChuaBiet
+    ds = [t for t in Tokenizer("=" + ct.lstrip("=")).items if t.type != "WHITE-SPACE"][::-1]
+
+    def o_nhac(s):
+        m = re.fullmatch(r"(\$?)([A-Z]{1,3})(\$?)(\d{1,7})", s)
+        if not m:
+            raise _ChuaBiet
+        return _gt(gia_tri.get((int(m[4]) + (0 if m[3] else o.row - goc[0]), column_index_from_string(m[2]) + (0 if m[1] else o.column - goc[1]))))
+
+    def doc(bac=0):
+        t = ds.pop()
+        if t.type == "OPERATOR-PREFIX":
+            v = _phep(t.value, 0, doc(9))
+        elif t.type == "OPERAND":
+            v = (t.value[1:-1].replace('""', '"') if t.subtype == "TEXT" else float(t.value) if t.subtype == "NUMBER" else t.value.upper() == "TRUE" if t.subtype == "LOGICAL" else LOI_O if t.subtype == "ERROR" else o_nhac(t.value))
+        elif t.type == "PAREN" and t.subtype == "OPEN":
+            v = doc()
+            ds.pop()
+        elif t.type == "FUNC" and t.subtype == "OPEN":
+            v = ham(t.value[:-1].upper().removeprefix("_XLFN."))
+        else:
+            raise _ChuaBiet
+        while ds and ds[-1].type in ("OPERATOR-INFIX", "OPERATOR-POSTFIX"):
+            if ds[-1].type == "OPERATOR-POSTFIX":
+                ds.pop()
+                v = _phep("/", v, 100)
+            elif (b := _BAC.get(ds[-1].value, 0)) > bac:
+                v = _phep(ds.pop().value, v, doc(b))
+            else:
+                break
+        return v
+
+    def ham(ten):
+        dau = []
+        while not (ds[-1].type == "FUNC" and ds[-1].subtype == "CLOSE"):
+            if ds[-1].type == "SEP":
+                ds.pop()
+            dau.append(None if ds[-1].type == "SEP" or ds[-1].type == "FUNC" and ds[-1].subtype == "CLOSE" else doc())
+        ds.pop()
+        if ten in ("ISERROR", "ISERR", "ISNA"):   # ISNA chỉ đúng với #N/A, còn ở đây không giữ loại lỗi
+            if ten != "ISERROR" and dau[0] is LOI_O:
+                raise _ChuaBiet
+            return dau[0] is LOI_O
+        if ten == "IFERROR":
+            return dau[1] if dau[0] is LOI_O else dau[0]
+        if ten == "IF":
+            return LOI_O if dau[0] is LOI_O else dau[1] if dau[0] else dau[2] if len(dau) > 2 else False
+        if ten in ("ROW", "COLUMN") and not dau:
+            return o.row if ten == "ROW" else o.column
+        if ten not in _HAM:
+            raise _ChuaBiet
+        try:
+            return LOI_O if LOI_O in dau else _HAM[ten](*dau)
+        except (ArithmeticError, ValueError):
+            return LOI_O
+    v = doc()
+    if ds:
+        raise _ChuaBiet
+    return v
+
+
+class _Trang:
+    """Một trang tính: các ô có thật và mọi thứ quyết định người mở tệp có thấy ô đó không."""
+
+    def __init__(self, wb, ws, mau, nho):
+        self.wb, self.mau, self.nho, self.hang = wb, mau, nho, list(tieng_trung.hang_that(ws, True))
+        bo = ws.bo_doc
+        co = lambda x, k: x.get(k) in ("1", "true")  # noqa: E731
+        self.kin, kho = ws.sheet_state != "visible", bo.__dict__.get("sheet_format")
+        self.cot, co_ghi, self.rong = set(), set(), {}
+        for d in bo.column_dimensions.values():
+            cot = range(int(d["min"]), min(int(d.get("max", d["min"])), 16384) + 1)
+            co_ghi.update(cot)
+            if d.get("width") is not None:
+                self.rong.update(dict.fromkeys(cot, float(d["width"])))
+            if co(d, "hidden") or d.get("width") is not None and float(d["width"]) < HEP:
+                self.cot.update(cot)
+        if kho is not None and kho.defaultColWidth is not None and kho.defaultColWidth < HEP:   # trang đặt sẵn mọi cột rộng 0, trừ cột ghi riêng
+            self.cot |= set(range(1, 16385)) - co_ghi
+        thap = kho is not None and kho.customHeight and kho.defaultRowHeight is not None and kho.defaultRowHeight < 2
+        self.hang_an = {i for i, _ in self.hang if (d := bo.row_dimensions.get(str(i), {})) is not None and (co(d, "hidden") or (float(d["ht"]) < 2 if d.get("ht") is not None else thap))}
+        self.hang_dk = {int(i) for i, d in bo.row_dimensions.items() if co(d, "hidden")}
+        # Ba loại vùng: ô gộp, bảng có kiểu (Excel tự tô nền khi mở, tệp không ghi màu đó vào ô), định dạng có điều kiện.
+        vung = [(k.min_row, k.min_col, k.max_row, k.max_col, "gop", None) for g in (bo.merged_cells.mergeCell if bo.merged_cells else ()) for k in (CellRange(g.ref),)]
+        vung += [(k.min_row, k.min_col, k.max_row, k.max_col, "bang", t) for t in self._bang(ws, bo) for k in (CellRange(t.ref),)]
+        for cac, luat in self._dieu_kien(bo):
+            goc = min(k.min_row for k in cac), min(k.min_col for k in cac)
+            vung += [(k.min_row, k.min_col, k.max_row, k.max_col, "dk", (q, goc)) for k in cac for q in luat]
+        self.vung = self._theo_hang(sorted(vung, key=lambda v: v[0]))
+        self.gia_tri = {(o.row, o.column): o.value for _, h in self.hang for o in h} if any(v[4] == "dk" for v in vung) else {}
+
+    def _bang(self, ws, bo):
+        if not bo.tables.tablePart:
+            return []
+        noi = get_dependents(self.wb._archive, get_rels_path(ws._worksheet_path))
+        return [Table.from_tree(etree.fromstring(self.wb._archive.read(noi.get(t.id).target), etree.XMLParser(resolve_entities=False, no_network=True))) for t in bo.tables.tablePart]
+
+    def _dieu_kien(self, bo):
+        """[(các vùng, các luật có thể làm đổi cách hiện của ô)], cả kiểu cũ lẫn kiểu mới ghi ở phần mở rộng của trang."""
+        ra = []
+        for cf in bo.formatting:
+            for q in cf.rules:
+                q.dxf = self.wb._differential_styles[q.dxfId] if q.dxfId is not None and q.dxfId < len(self.wb._differential_styles.styles) else None
+            ra.append((list(cf.sqref.ranges), cf.rules))
+        for e in bo.mo_rong.iter(f"{X14}conditionalFormatting") if bo.mo_rong is not None else ():
+            luat = []
+            for x in e.iter(f"{X14}cfRule"):
+                q = Rule(type=x.get("type"), priority=int(x.get("priority", "0")), operator=x.get("operator"), formula=[f.text or "" for f in x.iter(f"{XM}f")], stopIfTrue=x.get("stopIfTrue") in ("1", "true"))
+                q.dxf = DifferentialStyle.from_tree(d) if (d := x.find(f"{X14}dxf")) is not None else None
+                luat.append(q)
+            ra.append((list(MultiCellRange(e.findtext(f"{XM}sqref") or "").ranges), luat))
+        dung = lambda q: q.dxf and (q.dxf.font and q.dxf.font.color or q.dxf.fill or q.dxf.numFmt) or q.colorScale or any(k is not None and k.showValue is False for k in (q.dataBar, q.iconSet))  # noqa: E731
+        return [(cac, luat) for cac, ds in ra if cac and (luat := [q for q in ds if dung(q)])]
+
+    def _theo_hang(self, vung):
+        """{số hàng: các vùng chạm hàng đó}, chỉ tính những hàng có ô."""
+        ra, mo, k, viec = {}, [], 0, 0
+        for i, hang in self.hang if vung else ():
+            while k < len(vung) and vung[k][0] <= i:
+                mo.append(vung[k])
+                k += 1
+            mo = [v for v in mo if v[2] >= i]
+            if mo:
+                ra[i] = mo
+            viec += len(mo) * len(hang)
+            if viec > NHIEU_VIEC:
+                raise tieng_trung.QuaLon("bảng tính có quá nhiều vùng gộp ô hoặc định dạng có điều kiện. Bỏ bớt định dạng rồi nộp lại")
+        return ra
+
+    def _bi_day(self, o, chu, co, gop, ke):
+        """Thụt lề hoặc "thu nhỏ cho vừa ô" làm chữ ra khỏi chỗ nhìn thấy. ke: ô bên phải có chữ, nên chữ không tràn sang được."""
+        khoa = "lề", o._style_id
+        if khoa not in self.nho:
+            a = o.alignment
+            self.nho[khoa] = (a.indent or 0, bool(a.shrink_to_fit) and not a.wrap_text) if a else (0, False)
+        thut, thu = self.nho[khoa]
+        if not thut and not thu:
+            return False
+        rong = sum(self.rong.get(c, 8.43) for c in (range(gop[1], gop[3] + 1) if gop else (o.column,)))
+        return thut >= THUT or ke and 1.3 * thut >= rong or thu and (co or 11) * max(0, rong - 1.3 * thut) / max(1, len(chu)) < 1.5
+
+    def _nen_bang(self, t, o):
+        """Nền do kiểu bảng tô ở ô này; (None,) là tô đậm, None là không tô hoặc tô nhạt. Chỗ nào tô đậm thì lấy theo màu Excel hiện ra ở cả 60 kiểu có sẵn."""
+        k, r = t.tableStyleInfo or TableStyleInfo(name="TableStyleMedium2"), CellRange(t.ref)   # tệp không ghi kiểu thì coi như kiểu mặc định của Excel
+        dau, tong = o.row == r.min_row and t.headerRowCount != 0, o.row == r.max_row and bool(t.totalsRowCount)
+        ria = [ten for ten, co, cot in (("firstColumn", k.showFirstColumn, r.min_col), ("lastColumn", k.showLastColumn, r.max_col)) if co and o.column == cot]
+        if m := re.fullmatch(r"TableStyle(Light|Medium|Dark)(\d+)", k.name or ""):
+            so = int(m[2])
+            dam = {"Light": dau and 8 <= so <= 14, "Medium": dau and so <= 21 or ria and 8 <= so <= 21 or tong and 8 <= so <= 14, "Dark": dau and so <= 11 or so <= 7}[m[1]]
+            return (None,) if dam else None
+        kieu = self._kieu_rieng().get(k.name, {})
+        for ten in ["headerRow"] * dau + ["totalRow"] * tong + ria:
+            if ten in kieu:
+                return kieu[ten]
+        soc = [x for x, co in (("firstRowStripe", k.showRowStripes), ("secondRowStripe", k.showRowStripes), ("firstColumnStripe", k.showColumnStripes), ("secondColumnStripe", k.showColumnStripes)) if co and x in kieu]
+        return (None,) if soc else kieu.get("wholeTable")   # không tính ô rơi vào sọc nào
+
+    def _kieu_rieng(self):
+        """{tên kiểu bảng tự đặt: {phần của bảng: các màu nền}}, chỉ các phần có tô nền."""
+        if "kiểu bảng" not in self.nho:
+            goc, dxf, ra = etree.fromstring(self.wb._archive.read("xl/styles.xml"), etree.XMLParser(resolve_entities=False, no_network=True)), self.wb._differential_styles, {}
+            for k in goc.iterfind("{*}tableStyles/{*}tableStyle"):
+                for x in k:
+                    so = int(x.get("dxfId") or -1)
+                    if 0 <= so < len(dxf.styles) and (nen := _nen_dk(dxf[so].fill, self.mau)):
+                        ra.setdefault(k.get("name"), {})[x.get("type")] = tuple(nen)
+            self.nho["kiểu bảng"] = ra
+        return self.nho["kiểu bảng"]
+
+    def _dung(self, q, goc, o):
+        """Luật q có áp vào ô o không. None: máy không tính được."""
+        so_, self.nho["tinh"] = _dau_so(o.value) != "chu", self.nho.get("tinh", 0) + 1
+        if q.type in ("colorScale", "dataBar", "iconSet", "top10", "aboveAverage", "timePeriod"):
+            return so_ and (True if q.type in ("colorScale", "dataBar", "iconSet") else None)
+        if self.nho["tinh"] > NHIEU_TINH:
+            return None
+        try:
+            gt = [_tinh(f, o, goc, self.gia_tri) for f in q.formula or ()]
+            if q.type == "cellIs":
+                x = _gt(o.value)
+                if q.operator in ("between", "notBetween"):
+                    trong = any(_phep(">=", x, a) is True and _phep("<=", x, b) is True for a, b in (gt[:2], gt[1::-1]))
+                    return trong == (q.operator == "between") and LOI_O not in (x, *gt)
+                p = {"equal": "=", "notEqual": "<>", "lessThan": "<", "lessThanOrEqual": "<=", "greaterThan": ">", "greaterThanOrEqual": ">="}[q.operator]
+                return _phep(p, x, gt[0]) is True
+            if gt and q.type not in ("duplicateValues", "uniqueValues"):
+                return gt[0] is not LOI_O and bool(_la(gt[0], float) is not LOI_O and gt[0])
+            if q.text and (v := _la(_gt(o.value), str).casefold()) is not None:
+                c = q.text.casefold()
+                return {"containsText": c in v, "notContainsText": c not in v, "beginsWith": v.startswith(c), "endsWith": v.endswith(c)}.get(q.type)
+        except Exception:   # công thức sai cú pháp, hoặc dùng thứ máy chưa biết
+            pass
+        return None
+
+    def _an(self, o, co, chu, luat, nen_bang):
+        """Ô có bị giấu không khi đúng các luật này được áp. luat xếp theo thứ tự ưu tiên: luật đứng trước quyết trước."""
+        dau, dinh_dang, nen = _dau_so(o.value), o.number_format, None
+        mau_chu = None
+        for q in luat:
+            if dau != "chu" and any(k is not None and k.showValue is False for k in (q.dataBar, q.iconSet)):
+                return True   # chỉ hiện thanh màu hoặc biểu tượng, không hiện số
+            if q.colorScale and nen is None:
+                nen = [_mau_o(m, None, self.mau) for m in q.colorScale.color]
+            if q.dxf:
+                mau_chu = mau_chu or q.dxf.font and _mau_o(q.dxf.font.color, None, self.mau)
+                nen = nen or _nen_dk(q.dxf.fill, self.mau)
+                dinh_dang = q.dxf.numFmt.formatCode if q.dxf.numFmt and dinh_dang == o.number_format else dinh_dang
+        if nen is None:
+            nen = nen_bang if nen_bang and getattr(o.fill, "patternType", None) in (None, "none") and not isinstance(o.fill, GradientFill) else _nen_o(o.fill, self.mau)
+        return _o_an(dau, co, mau_chu or chu, nen, dinh_dang, self.mau)
+
+    def _thay(self, o, co, chu, dk, nen_bang):
+        """'an', 'hien' hoặc 'chua_ro'."""
+        khoa = o._style_id, _dau_so(o.value), co, chu, nen_bang
+        def thu(luat):
+            k = (*khoa, *(id(q) for q in luat))
+            if k not in self.nho:
+                self.nho[k] = self._an(o, co, chu, luat, nen_bang)
+            return self.nho[k]
+        dk = sorted(dk, key=lambda x: x[0].priority or 0)
+        moi = lambda ds: [[q for j, q in enumerate(ds) if n >> j & 1] for n in range(2 ** len(ds))]  # noqa: E731
+        if len(dk) <= 5 and len({thu(x) for x in moi([q for q, _ in dk])}) == 1:   # luật nào áp cũng ra như nhau, không cần tính công thức
+            return "an" if thu([]) else "hien"
+        chac, ngo = [], []
+        for q, goc in dk:
+            kq = self._dung(q, goc, o)
+            if kq is not False:
+                chac.append(q)
+                ngo += [q] * (kq is None)
+            if kq and q.stopIfTrue:
+                break
+        cach = {thu([q for q in chac if q not in bo]) for bo in moi(ngo[:5])}
+        return "chua_ro" if len(cach) > 1 else "an" if cach.pop() else "hien"
+
+    def xet(self):
+        """[(số hàng, [chữ còn thấy], [cột ẩn], [chữ ẩn], [chữ chưa chắc])] của các hàng có gì đó không thấy."""
+        for i, hang in self.hang:
+            tieng_trung.con_gio()
+            con, cot, an, ngo = [], [], [], []
+            vung, co_chu = self.vung.get(i, ()), {o.column for o in hang if o.value is not None}
+            for o in hang:
+                if o.value is None:
+                    continue
+                cua = [v for v in vung if v[1] <= o.column <= v[3]]
+                gop = next((v for v in cua if v[4] == "gop"), None)
+                kin, chu = self.kin or i in self.hang_an or o.column in self.cot, str(o.value).replace("x005F_", "")
+                if gop:   # chữ của ô gộp hiện ở góc trên trái và trải ra cả vùng; giá trị ghi ở các ô khác trong vùng thì không ai thấy
+                    kin = self.kin or (o.row, o.column) != gop[:2] or all(c in self.cot for c in range(gop[1], gop[3] + 1)) or i in self.hang_an and all(r in self.hang_dk for r in range(gop[0] + 1, gop[2] + 1))
+                dk, nen_bang = [v[5] for v in cua if v[4] == "dk"], next((n for v in cua if v[4] == "bang" and (n := self._nen_bang(v[5], o))), None)
+                f = o.font
+                goc = f and f.sz, f and _mau_o(f.color, DEN, self.mau) if f and f.color else DEN
+                if kin or self._bi_day(o, chu, goc[0], gop, (gop[3] if gop else o.column) + 1 in co_chu):
+                    tt = "an"
+                elif isinstance(o.value, CellRichText):   # một ô có nhiều đoạn chữ, mỗi đoạn một màu
+                    doan = [(str(x), self._thay(o, *((x.font.sz or goc[0], _mau_o(x.font.color, DEN, self.mau) if x.font.color else goc[1]) if isinstance(x, TextBlock) else goc), dk, nen_bang)) for x in o.value]
+                    if giau := "".join(c for c, t in doan if t == "an").strip():
+                        chu = "".join(c for c, t in doan if t != "an").strip()
+                        an.append(giau)
+                        if not chu:
+                            cot.append(o.column)
+                            continue
+                    tt = "chua_ro" if any(t == "chua_ro" and c.strip() for c, t in doan) else "hien"
+                else:
+                    tt = self._thay(o, *goc, dk, nen_bang)
+                if tt == "an":
+                    cot.append(o.column)
+                    an.append(chu)
+                else:
+                    con.append(chu)
+                    ngo += [chu] * (tt == "chua_ro")
+            if an or ngo:
+                yield i, con, cot, an, ngo
+
+
+def _bang_an(noi_dung, dong):
+    """Tách ô người mở tệp không thấy ra khỏi các dòng. Mỗi trang tính gộp thành một dòng có cờ, để người xem chỉ gặp một cảnh báo."""
+    hien, an, ngo = {}, {}, {}   # {"Trang, hàng 3": (chữ còn thấy, các cột ẩn)}, {trang: [chữ ẩn]}, {trang: [chữ chưa chắc]}
+    try:
+        wb = load_workbook(io.BytesIO(noi_dung), data_only=True, read_only=True, rich_text=True)
+        mau, nho = (_mau_chu_de(wb), wb._colors), {}
+        for ws in wb:
+            for i, con, cot, a, n in _Trang(wb, ws, mau, nho).xet():
+                if a:
+                    hien[f"{ws.title}, hàng {i}"] = " | ".join(con), cot
+                    an.setdefault(ws.title, []).append(" | ".join(a))
+                if n:
+                    hien.setdefault(f"{ws.title}, hàng {i}", (None, []))
+                    ngo.setdefault(ws.title, []).append(" | ".join(n))
+        wb.close()
+    except tieng_trung.QuaLon:
+        raise
+    except Exception:   # lõi đã mở được tệp này theo cách khác; không soi được thì để như cũ
+        return dong
+    ra, da = [], set()
+    for d in dong:
+        if d["vi_tri"] not in hien or d["co"] is not None:
+            ra.append(d)
+            continue
+        trang = d["vi_tri"].rsplit(", hàng ", 1)[0]
+        chu, cot = hien[d["vi_tri"]]
+        if chu is None:
+            ra.append(d)
+        elif chu:
+            ra.append({**d, "chu": chu, "cot_an": cot})
+        if trang not in da:
+            da.add(trang)
+            if trang in an:
+                ra.append({**d, "chu": " / ".join(an[trang]), "co": "chu_an"})
+            if trang in ngo:   # máy không chắc người xem thấy chữ này: vẫn đọc như lời của đội, nhưng nhờ người mở trang ra xem
+                ra.append({**d, "chu": " / ".join(ngo[trang]), "co": "khong_doc_duoc"})
     return ra
 
 
@@ -233,7 +728,7 @@ class _Slide:
         except KeyError:   # tệp nhắc tới một ảnh không có trong đó
             return lambda u, v: None
         if tep.partname not in self.kho:
-            self.kho[tep.partname] = _thu_nho(tep.blob)
+            self.kho[tep.partname] = _thu_nho(tep.blob, self.kho)
         anh = self.kho[tep.partname]
         if anh is None:
             return lambda u, v: None
@@ -491,9 +986,16 @@ class _Slide:
         return None
 
     # Chữ
+    def _ppr(self, doan):
+        """Phần định dạng đoạn. Nhớ của đoạn đang xét: đoạn không có phần này thì mỗi lần tìm là đi qua mọi mẩu chữ trong đoạn."""
+        nho = self.nho.get("pPr")
+        if not nho or nho[0] is not doan:
+            nho = self.nho["pPr"] = doan, doan.find(f"{A}pPr")
+        return nho[1]
+
     def _kieu_chu(self, sh, tc, doan, run):
         """Các chỗ quy định kiểu chữ, từ gần tới xa."""
-        muc = int((doan.find(f"{A}pPr").get("lvl") if doan.find(f"{A}pPr") is not None else None) or 0) + 1
+        muc = int((pr.get("lvl") if (pr := self._ppr(doan)) is not None else None) or 0) + 1
         if run is not None:
             yield run.find(f"{A}rPr")
         if tc is not None:
@@ -501,6 +1003,14 @@ class _Slide:
                 yield k.find(f"{A}tcTxStyle")
         if sh is None or tc is not None:
             return
+        khoa = "kiểu", id(sh._element), muc
+        if khoa not in self.nho:   # mọi đoạn trong khung dùng chung; hỏi python-pptx từng đoạn thì slide 4.000 dòng mất nửa phút
+            self.giu.append(sh._element)
+            self.nho[khoa] = list(self._kieu_hinh(sh, muc))
+        yield from self.nho[khoa]
+
+    def _kieu_hinh(self, sh, muc):
+        """Phần quy định kiểu chữ nằm ở hình, ở ô giữ chỗ của bố cục và ở slide mẫu."""
         la_o = sh._element.tag == f"{P}sp" and sh.is_placeholder
         x = sh
         while x is not None:
@@ -523,9 +1033,13 @@ class _Slide:
         if not khung:
             return None, None
         than = doan.getparent()
-        x, bp = sh if tc is None else None, [than.find(f"{A}bodyPr")] if tc is None else [tc.find(f"{A}tcPr")]
-        while tc is None and x is not None and x._element.tag == f"{P}sp" and x.is_placeholder and (x := getattr(x, "_base_placeholder", None)) is not None:
-            bp.append(x._element.find(f"{P}txBody/{A}bodyPr"))
+        if ("khung", id(than)) not in self.nho:
+            x, bp = sh if tc is None else None, [than.find(f"{A}bodyPr")] if tc is None else [tc.find(f"{A}tcPr")]
+            while tc is None and x is not None and x._element.tag == f"{P}sp" and x.is_placeholder and (x := getattr(x, "_base_placeholder", None)) is not None:
+                bp.append(x._element.find(f"{P}txBody/{A}bodyPr"))
+            self.giu.append(than)
+            self.nho["khung", id(than)] = bp
+        bp = self.nho["khung", id(than)]
         lay = lambda ten, macdinh: next((b.get(ten) for b in bp if b is not None and b.get(ten)), macdinh)  # noqa: E731
         if lay("vert", "horz") != "horz":
             return khung, (0, 0, khung.w, khung.h)
@@ -539,9 +1053,9 @@ class _Slide:
             self.giu.append(than)
             self.nho[id(than)] = self._xep(sh, tc, than, rong, thu, khong_xuong_dong)
         cac_doan, y = self.nho[id(than)]
-        *cac, chay, co = cac_doan[doan]
+        *cac, chay = cac_doan[doan]
         if run is not None and len(chay) > 1 and cac[4] == 1:
-            cac[4:] = sum(_be(k, co) for k in chay[:chay.index(run)]), _be(run, co)
+            cac[4:] = chay[run]
         else:
             cac[4:] = 0, None
         neo, tren, cao = lay("anchor", "t"), t, khung.h - t - b
@@ -552,31 +1066,33 @@ class _Slide:
         elif thu == 1 and y > cao > 0 and any(z is not None and z.find(f"{A}normAutofit") is not None for z in bp):   # PowerPoint sẽ tự thu chữ cho vừa khung
             cac[:2], y = [k * cao / y for k in cac[:2]], cao
         tren += {"ctr": (cao - y) / 2, "b": cao - y}.get(neo, 0)
-        canh = doan.find(f"{A}pPr").get("algn") if doan.find(f"{A}pPr") is not None else None
+        canh = pr.get("algn") if (pr := self._ppr(doan)) is not None else None
         canh = canh or next((c for k in self._kieu_chu(sh, tc, doan, None) if k is not None and k.tag == f"{A}defRPr" and (c := k.getparent().get("algn"))), "l")
         trai = l + lech + {"ctr": (rong - cac[2]) / 2, "r": rong - cac[2]}.get(canh, cac[3]) + cac[4]
         return khung, (trai, tren + cac[0], trai + max(cac[2] if cac[5] is None else cac[5], PT), tren + cac[1])
 
     def _xep(self, sh, tc, than, rong, thu, khong_xuong_dong):
-        """Xếp các đoạn của một khung chữ: ({đoạn: [từ y, tới y, bề ngang, lề trái, số dòng, các run, cỡ chữ]}, tổng chiều cao)."""
+        """Xếp các đoạn của một khung chữ: ({đoạn: [từ y, tới y, bề ngang, lề trái, số dòng, {run: (chỗ bắt đầu trong dòng, bề ngang)}]}, tổng chiều cao)."""
         ra, y = {}, 0
         for stt, d in enumerate(than.findall(f"{A}p")):
+            tieng_trung.con_gio()
             chay = [k for k in d if k.tag in (f"{A}r", f"{A}fld", f"{A}br")]
             co = max([self._co(sh, tc, d, k) or 18 for k in chay if k.tag != f"{A}br"] or [18]) * thu * PT
-            pr = d.find(f"{A}pPr")
+            pr = self._ppr(d)
             le = int(pr.get("marL", "0")) if pr is not None else 0
             truoc, sau, cao_dong = (self._gian(pr, k, co) for k in ("spcBef", "spcAft", "lnSpc"))
             cao_dong = cao_dong or 1.2 * co
             y += (truoc or 0) if stt else 0
-            dai = [0]
+            dai, cho_run = [0], {}
             for k in chay:
                 if k.tag == f"{A}br":
                     dai.append(0)
                 else:
-                    dai[-1] += _be(k, co)
+                    cho_run[k] = dai[-1], (be := _be(k, co))
+                    dai[-1] += be
             cho = max(rong - le, PT)
             dong = sum(1 if khong_xuong_dong else max(1, math.ceil(z / cho)) for z in dai)
-            ra[d] = [y, y + dong * cao_dong, max(dai) if khong_xuong_dong else min(cho, max(dai)), le, dong, chay, co]
+            ra[d] = [y, y + dong * cao_dong, max(dai) if khong_xuong_dong else min(cho, max(dai)), le, dong, cho_run]
             y += dong * cao_dong + (sau or 0)
         return ra, y
 
@@ -592,9 +1108,9 @@ class _Slide:
     def _nen_va_che(self, sh, tc, doan, run):
         """Ở từng điểm trong vùng chữ: (màu nền ngay dưới chữ, các lớp nằm trên chữ, nền có nét vẽ mà máy không biết); None là điểm nằm ngoài slide."""
         khung, vung = self._vung(sh, tc, doan, run)
-        khoa = id(doan), vung
-        if khoa in self.nho:
-            return self.nho[khoa]
+        cuoi = self.nho.get("nền")   # các run của một đoạn đi liền nhau, nên chỉ nhớ lần tính cuối; nhớ mọi dòng thì tốn 25 kB một dòng
+        if cuoi and cuoi[0] is doan and cuoi[1] == vung:
+            return cuoi[2]
         ra, goc = [], sh._element if sh is not None else None
         if vung is None:
             ra = [(None, [], False)]
@@ -626,8 +1142,7 @@ class _Slide:
                         else:
                             nen, la = _chong(nen, m), mo or la and not (m and m[3] >= 0.95)
                 ra.append((nen, tren, la))
-        self.giu.append(doan)
-        self.nho[khoa] = ra
+        self.nho["nền"] = doan, vung, ra
         return ra
 
     def xet(self, sh, tc, doan, run):
@@ -656,7 +1171,10 @@ class _Slide:
             return "an"   # chữ rỗng ruột, không viền
         to = run.find(f"{A}rPr/{A}highlight")
         to = self.mau(to) if to is not None else (0, 0, 0, 0)
-        kq = [self._thay_o_diem(d, mau, to) for d in self._nen_va_che(sh, tc, doan, run)]
+        diem, cuoi = self._nen_va_che(sh, tc, doan, run), self.nho.get("thấy")   # mẩu chữ liền trước cùng chỗ, cùng màu thì khỏi so lại
+        if not cuoi or cuoi[0] is not diem or cuoi[1:3] != (mau, to):
+            cuoi = self.nho["thấy"] = diem, mau, to, [self._thay_o_diem(d, mau, to) for d in diem]
+        kq = cuoi[3]
         che, thay, n = kq.count("che"), kq.count(True), len(kq)
         if che >= 0.6 * n or che + kq.count(False) >= 0.75 * n:
             return "an"
@@ -720,11 +1238,14 @@ def _cac_hinh(cac_hinh):
                 yield cac_hinh._shape_factory(k)
 
 
-def _thu_nho(du_lieu):
-    """Ảnh thu nhỏ để lấy màu. None nếu không mở được hoặc là ảnh vẽ (EMF, WMF)."""
+def _thu_nho(du_lieu, kho):
+    """Ảnh thu nhỏ để lấy màu. None nếu không mở được, là ảnh vẽ (EMF, WMF), hoặc quá nhiều điểm ảnh. kho["diem"]: số điểm ảnh đã mở trong tệp này."""
     try:
         with Image.open(io.BytesIO(du_lieu), formats=("PNG", "JPEG", "GIF", "BMP", "TIFF", "WEBP")) as anh:
             anh.draft("RGB", (400, 400))
+            kho["diem"] = kho.get("diem", 0) + anh.width * anh.height
+            if anh.width * anh.height > ANH_NEN or kho["diem"] > 8 * ANH_NEN:
+                return None
             anh = anh.convert("RGBA")
             anh.thumbnail((160, 160))
             return anh
@@ -764,8 +1285,10 @@ def _pptx(noi_dung):
                 continue
             tt = set()
             for d in doan:
+                tieng_trung.con_gio()
                 sp, o = _to_tien(d._p, f"{P}sp", f"{P}graphicFrame"), _to_tien(d._p, f"{A}tc")
                 for r in d._p.iter(f"{A}r", f"{A}fld"):
+                    tieng_trung.con_gio()
                     if not "".join(r.itertext(f"{A}t")).strip():
                         continue
                     try:
@@ -800,22 +1323,28 @@ def _trang_han(r):
 # --- PDF: vẽ trang ra ảnh rồi xem chỗ có chữ có thật sự hiện chữ không
 
 def _pdf(noi_dung):
-    ve = pypdfium2.PdfDocument(noi_dung)
+    """Chỉ giữ khóa pdfium lúc mở, lúc vẽ và soát từng trang, lúc đóng. pdfplumber đọc lâu hơn nhiều mà không cần khóa."""
+    with tieng_trung.giu(khoa_pdf.KHOA):
+        ve = pypdfium2.PdfDocument(noi_dung)
     try:
         with pdfplumber.open(io.BytesIO(noi_dung)) as f:
             for i, trang in enumerate(f.pages):
-                yield from chia_dong.xep(trang, _gop(_mot_trang(trang, ve[i], f"trang {i + 1}"), f"trang {i + 1}"))
+                yield from chia_dong.xep(trang, _gop(_mot_trang(trang, ve, i), f"trang {i + 1}"))
     finally:
-        ve.close()
+        with tieng_trung.giu(khoa_pdf.KHOA):
+            ve.close()
 
 
-def _mot_trang(trang, ve, vt):
+def _mot_trang(trang, ve, so):
+    vt = f"trang {so + 1}"
     chu = trang.extract_text() or ""
     if not chu.strip():
         return [(vt, "", "khong_doc_duoc", None)]
     goc, hong = _trang_pdf(trang, chu), False
     try:
-        an = _chu_an_pdf(trang, ve)
+        an = _chu_an_pdf(trang, ve, so)
+    except tieng_trung.QuaLon:
+        raise
     except Exception:
         an, hong = [], True
     co = [False] * len(goc)
@@ -837,11 +1366,35 @@ def _mot_trang(trang, ve, vt):
     return ds
 
 
-def _chu_an_pdf(trang, ve):
-    """Các ký tự (của pdfplumber) mà người xem không thấy trên trang đã vẽ."""
-    rong, cao = trang.cropbox[2] - trang.cropbox[0], trang.cropbox[3] - trang.cropbox[1]
-    ty = min(2, 4000 / max(rong, cao))
-    anh = ve.render(scale=ty).to_pil().convert("RGB")
+def _ve_trang(ve, ty):
+    """Như ve.render(scale=ty), nhưng dừng được giữa chừng: một trang có thể vẽ một ảnh lớn cả nghìn lần."""
+    w, h = (max(1, math.ceil(k * ty)) for k in ve.get_size())
+    het_gio = []
+
+    def nghi(_):
+        try:
+            tieng_trung.con_gio()
+        except tieng_trung.QuaLon as e:
+            het_gio.append(e)
+        return bool(het_gio)
+    ham = pdfium.IFSDK_PAUSE(1)
+    ham.NeedToPauseNow = type(ham.NeedToPauseNow)(nghi)
+    anh = pypdfium2.PdfBitmap.new_native(w, h, pdfium.FPDFBitmap_BGR)
+    try:
+        anh.fill_rect((255, 255, 255, 255), 0, 0, w, h)
+        with tieng_trung.han(6):
+            pdfium.FPDF_RenderPageBitmap_Start(anh, ve, 0, 0, w, h, 0, pdfium.FPDF_ANNOT, ctypes.byref(ham))
+            pdfium.FPDF_RenderPage_Close(ve)
+        if het_gio:
+            raise het_gio[0]
+        return anh.to_pil().convert("RGB")   # bản sao, không dính vào vùng nhớ của pdfium
+    finally:
+        anh.close()
+
+
+def _khong_thay(ve, ty):
+    """{chữ: [chỗ của nó, theo điểm PDF]} cho mọi ký tự không hiện ra trên trang đã vẽ. Nơi gọi phải đang giữ khóa pdfium."""
+    anh = _ve_trang(ve, ty)
     w, h = anh.size
     ky, an = ve.get_textpage(), {}
     r, g, b, a = (ctypes.c_uint() for _ in range(4))
@@ -853,6 +1406,8 @@ def _chu_an_pdf(trang, ve):
         return dx.value, dy.value
     try:
         for i in range(ky.count_chars()):
+            if not i % 500:
+                tieng_trung.con_gio()
             c = chr(pdfium.FPDFText_GetUnicode(ky, i))
             if not c.isalnum() or not pdfium.FPDFText_GetCharBox(ky, i, tr, ph, du, tn):
                 continue
@@ -875,8 +1430,20 @@ def _chu_an_pdf(trang, ve):
                     thay = co_net and a.value >= 40 and khac >= 0.10
             if not thay:
                 an.setdefault(c, []).append(((x0 + x1) / 2 / ty, (y0 + y1) / 2 / ty))
+        return an
     finally:
         ky.close()
+
+
+def _chu_an_pdf(trang, ve, so):
+    """Các ký tự (của pdfplumber) mà người xem không thấy trên trang đã vẽ."""
+    rong, cao = trang.cropbox[2] - trang.cropbox[0], trang.cropbox[3] - trang.cropbox[1]
+    with tieng_trung.giu(khoa_pdf.KHOA):   # đóng trang ngay trong khóa, không để bộ dọn rác đóng ở luồng khác
+        t = ve[so]
+        try:
+            an = _khong_thay(t, min(2, 4000 / max(rong, cao)))
+        finally:
+            t.close()
     ra = []
     for c in trang.chars:
         if not c["text"].strip() or not any(x.isalnum() for x in c["text"]):

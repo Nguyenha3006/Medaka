@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
 import chia_dong  # noqa: E402, F401  nạp trước loi/
 from ai_doc import LoiAI, _chuan, nap_truong, tach_trang  # noqa: E402
-from goi_ai import cho_viec, goi_gemini, nhan  # noqa: E402
+from goi_ai import cho_viec, goi_gemini, kem_ten, nhan  # noqa: E402
 import nhanh  # noqa: E402
 from noi_trich import noi  # noqa: E402
 from so import gon  # noqa: E402
@@ -95,7 +95,7 @@ def boc(goi=goi_gemini, bo=None, tep=(), mot_luot=None, chi_doc=None):
 def chay_1(so, ho_so, phien_ban, ma_khuon="hk-agents", goi=goi_gemini, chi_doc=None):
     """Thay cho nhanh.chay_1 khi dùng thật. so: SoXem trở lên, để ghi được các dòng đã bỏ."""
     bo, mot_luot, tep = [], [], list(dict.fromkeys(t["tep"] for t in tach_trang(so.dong(ho_so, phien_ban))))
-    kq = nhanh.chay_1(so, ho_so, phien_ban, ma_khuon, boc(cho_viec(goi, "doc_ho_so"), bo, tep, mot_luot, chi_doc), f"{nhan('doc_ho_so')}, {BAN}")
+    kq = nhanh.chay_1(so, ho_so, phien_ban, ma_khuon, boc(cho_viec(kem_ten(goi, so, ho_so, phien_ban), "doc_ho_so"), bo, tep, mot_luot, chi_doc), f"{nhan('doc_ho_so')}, {BAN}")
     if not kq["loi"]:
         so.ghi_dong_bo(kq["lan_chay"], bo)
     return {**kq, "chi_doc_mot_luot": mot_luot}

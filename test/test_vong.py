@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import moi_truong  # noqa: E402,F401
 import duong_dan  # noqa: E402,F401
 import may_chu
+import tieng_trung  # noqa: E402,F401
+import kiem  # noqa: E402
 import vong
 from fastapi.testclient import TestClient
 from so_theo_doi import SoTheoDoi
@@ -61,6 +63,56 @@ class Vong(unittest.TestCase):
         ws = load_workbook(io.BytesIO(self.c.get("/bang-so-sanh.xlsx").content)).active
         self.assertEqual([c.value for c in ws[1]][1:], [f"{x['ho_so']} {x['ten']}" for x in self.d["ho_so"]])
         self.assertEqual(self.c.get("/api/vong").json()["lam"], self.d["lam"])
+
+
+class BaSoKhacNhau(unittest.TestCase):
+    def so(self, tep, gt, luc=None, truong="active_users"):
+        return {"chi_tieu": truong, "loai": "thực tế", "gia_tri": gt, "tep": tep, "vi_tri": "trang 1", "trich": f"{tep} {gt}", "cach_doc": "luật", "thoi_diem": luc}
+
+    def test_neu_du_moi_so(self):
+        """Ba tệp ghi ba số thì thư hỏi đội phải kể đủ cả ba nơi, không chỉ hai nơi gặp trước."""
+        p, = kiem.mau_thuan([self.so("a.pptx", 1860), self.so("b.docx", 120000), self.so("c.xlsx", 950), self.so("d.pdf", 1860)])
+        self.assertEqual([n["tep"] for n in p["nguon"]], ["a.pptx", "b.docx", "c.xlsx"])
+        self.assertEqual(p["noi_dung"], "1860, 120000 và 950")
+        p, = kiem.mau_thuan([self.so("a.pptx", 1860, "2026-01"), self.so("b.docx", 120000, "2026-01"), self.so("c.xlsx", 950, "2026-06")])
+        self.assertEqual(p["noi_dung"], "1860 và 120000")   # số của tháng khác không phải mâu thuẫn
+        p, = kiem.mau_thuan([self.so("a.pptx", 89, "2026-11"), self.so("b.docx", 91), self.so("b.docx", 81, "2026-06")])
+        self.assertEqual(p["noi_dung"], "89 và 91; một nơi không ghi thời điểm")   # 81 đo từ tháng 6, chỉ là lần đo trước
+        self.assertEqual(kiem.mau_thuan([self.so("a.pptx", 5), self.so("b.docx", 5)]), [])
+
+
+class SoKhacXa(unittest.TestCase):
+    """Chỉ ghi chú để hỏi cách đếm. Không xếp hạng, không gọi là lỗi."""
+
+    def vong(self, truong, **so):
+        return vong.so_khac_xa([{"ho_so": m, "o": {truong: [{"gt": g} for g in (gt if isinstance(gt, list) else [gt])]}} for m, gt in so.items()], [truong])
+
+    def test_mot_ho_so_khac_xa_phan_con_lai(self):
+        r = self.vong("active_users", A1="800", A2="1200", A3="950", A4="1500", A5="120000", A6="1100")
+        self.assertEqual(r, {"A5": {"active_users": "Gấp 104 lần mức giữa của 6 hồ sơ (1.150 người). Nên hỏi đội cách tính."}})
+        self.assertIn("Chỉ bằng 1 phần 24 của mức giữa", self.vong("active_users", A1="800", A2="1200", A3="950", A4="1000", A5="40")["A5"]["active_users"])
+
+    def test_it_ho_so_hoac_so_rai_deu_thi_khong_ket_luan(self):
+        self.assertEqual(self.vong("active_users", A1="800", A2="1200", A3="950", A4="120000"), {})
+        self.assertEqual(self.vong("active_users", A1="50", A2="400", A3="3000", A4="20000", A5="150000"), {})
+        self.assertEqual(self.vong("pilot_weeks", A1="12", A2="12", A3="12", A4="12", A5="16"), {})
+
+    def test_tien_chi_so_trong_cung_loai_tien(self):
+        self.assertEqual(self.vong("total_budget", A1="HKD 300000", A2="HKD 250000", A3="HKD 280000", A4="HKD 310000", A5="VND 600000000"), {})
+        r = self.vong("total_budget", A1="HKD 300000", A2="HKD 250000", A3="HKD 280000", A4="HKD 310000", A5="HKD 9000000", A6="VND 600000000")
+        self.assertEqual(list(r), ["A5"])
+
+    def test_do_chinh_xac_so_theo_diem_phan_tram(self):
+        r = self.vong("accuracy", A1="88", A2="90", A3="87", A4="91", A5="52")
+        self.assertEqual(r, {"A5": {"accuracy": "Thấp hơn 36 điểm phần trăm so với mức giữa của 5 hồ sơ (88%). Nên hỏi đội cách tính."}})
+
+    def test_do_chinh_xac_khong_phan_tram_van_la_mot_so(self):
+        self.assertEqual(list(self.vong("accuracy", A1="88", A2="90", A3="87", A4="91", A5="0")), ["A5"])
+
+    def test_ho_so_ghi_hai_so_thi_chi_nhac_khi_ca_hai_deu_xa(self):
+        nen = {"A1": "800", "A2": "1200", "A3": "950", "A4": "1000"}
+        self.assertEqual(self.vong("active_users", **nen, A5=["1000", "90000"]), {})
+        self.assertEqual(list(self.vong("active_users", **nen, A5=["80000", "90000"])), ["A5"])
 
 
 class So(unittest.TestCase):

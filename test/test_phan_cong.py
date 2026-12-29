@@ -4,8 +4,11 @@ import io
 import sqlite3
 import sys
 import tempfile
+import time
+import unicodedata
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 from openpyxl import Workbook, load_workbook
@@ -79,6 +82,63 @@ class LienQuan(unittest.TestCase):
             self.assertEqual(chu(khai), [], khai)
         self.assertIn("tự khai", chu("Cố vấn của Vườn Chữ và B04")[0])
 
+    def test_khai_khong_nhung_kem_mot_quan_he(self):
+        """Câu mở đầu bằng "không" mà vế sau lại có quan hệ thì vẫn phải nhắc."""
+        chu = lambda khai: [x["chu"] for x in lien_quan.soat(gk(khai_bao=khai), HS)]  # noqa: E731
+        for khai in ("Không có quan hệ họ hàng với đội nào, đang hướng dẫn một đội tham gia", "Tôi không quen ai (trừ em trai tôi đang thi)", "Không có xung đột lợi ích. Học trò của tôi có tham gia",
+                     "No conflict, my student is on one of the teams", "沒有利益衝突，但我女兒參賽"):
+            self.assertEqual(len(chu(khai)), 1, khai)
+        for khai in ("Tôi không có quan hệ với đội nào", "I have no relationship with any team", "I do not have any conflicts of interest", "本人與所有參賽者，均無利益關係"):
+            self.assertEqual(chu(khai), [], khai)
+
+    def test_khai_khong_phai_doc_duoc_tron_cau(self):
+        """Từ phủ định phải đứng trước và phủ lên đúng điều được khai. Câu nào máy không đọc trọn được thì đưa người đọc."""
+        for khai in ("Tôi có quan hệ họ hàng với đội không xung đột lợi ích", "Có hướng dẫn đội không xung đột", "Quen các thành viên, không xung đột", "Tôi trong đội không xung đột",   # phủ định gắn vào "xung đột", phần trước khẳng định
+                     "Quan hệ họ hàng: không xung đột", "I have a family member in the team not a conflict", "I have a professional relationship with the team not a conflict", "I am with the team no conflict",
+                     "I have worked with this team not at present", "Tôi chưa khai quan hệ họ hàng với đội này", "I have not declared my relationship with this team",   # phủ định việc khai, không phủ định quan hệ
+                     "I have never not worked with this team", "Không phải là không quen đội này", "Chưa bao giờ không làm việc với đội này", "Not without a conflict",   # hai lần phủ định
+                     "Không có quan hệ / em họ tôi dự thi", "Không có quan hệ em tôi dự thi", "Không xung đột, thành viên của đội", "No conflict, member of the team", "Không, họ hàng với đội này", "No conflict I know the team",   # vế sau khẳng định
+                     "Không có xung đột, quen đội nào đó", "Không có quan hệ với đội nào khác", "Không quen hết các đội", "I do not know all the teams", "Không có quan hệ gì đáng kể", "Không biết", "I don't know", "Không khai", "Chưa"):
+            self.assertFalse(lien_quan.khai_khong(khai), khai)
+        for khai in ("Không có quan hệ họ hàng hay công việc với đội nào", "Không có quan hệ họ hàng, công việc hoặc tài chính với bất kỳ đội nào trong vòng này.", "I have no personal or professional relationship with any team", "Không có, tính đến hiện tại",
+                     "Tôi độc lập với các đội", "Với các đội trong vòng này, tôi không có quan hệ gì", "Xung đột lợi ích: không có", "Quan hệ họ hàng: không. Quan hệ công việc: không", "Conflict of interest: none", "Không / None", "Không có người thân dự thi",
+                     "Không đội nào có quan hệ với tôi", "Tôi không quen biết hay làm việc với đội nào cả", "Không quen đội nào và không có xung đột lợi ích", "No conflicts to declare", "None that I know of", "I am not related to any of the applicants",
+                     "I do not know anyone in these teams", "I have neither a personal nor a professional relationship with any team", "To the best of my knowledge, I have no conflict of interest.", "Dạ không", "N/A."):
+            self.assertTrue(lien_quan.khai_khong(khai), khai)
+        self.assertTrue(lien_quan.khai_khong("Không có quan hệ với đội Vườn Chữ", ("Vườn Chữ",)))
+
+    def test_day_nguoi_quen_sau_khong_co(self):
+        """"hay" ở cuối dãy cho biết cả dãy nằm trong lời phủ định. Dãy bỏ lửng, hay đứng sau "không xung đột" thì người đọc lại."""
+        for khai in ("Tôi không có người thân, học trò hay đồng nghiệp trong các đội", "Không có người thân, bạn bè, học trò hoặc đồng nghiệp trong đội này", "ko", "Tôi ko có quan hệ với đội nào", "ko có xung đột lợi ích"):
+            self.assertTrue(lien_quan.khai_khong(khai), khai)
+        for khai in ("Không có người thân, học trò trong đội", "Không, học trò hay đồng nghiệp trong đội", "Không xung đột, học trò hay đồng nghiệp trong đội", "Không có người thân, học trò hay đồng nghiệp trong đội, em tôi dự thi", "Tôi quen Ko, trưởng nhóm", "ko phải là ko quen", "ko biết"):
+            self.assertFalse(lien_quan.khai_khong(khai), khai)
+
+    def test_cung_mot_nguoi_ghi_hai_kieu_ten(self):
+        """Tên sau khi bỏ chức danh, hoa thường, dấu cách, dạng Unicode."""
+        nam, chan = "Nguyễn Văn Nam", "Peter Chan"
+        for a, b in ((nam, "TS. Nguyễn Văn Nam"), (nam, "PGS.TS. Nguyễn Văn Nam"), ("ThS. " + nam, "GS.TS " + nam), (nam, "NGUYỄN  VĂN NAM"), (nam, unicodedata.normalize("NFD", "TS." + nam)), (nam, nam + "\u200b"), (nam, "Nguyen Van Nam"), (nam, nam + ", PhD"),
+                     (chan, "Dr. Peter Chan"), (chan, "Prof Peter Chan"), (chan, "Ir. Peter Chan"), (chan, "Mr PETER CHAN"), ("Mary Wong", "Ms Mary Wong"), ("方海晴", "方海晴博士"), ("方海晴女士", "方海晴教授"), ("陳大文先生", "陈大文"), ("Giám khảo thử 1", "TS. Giám khảo thử 1"), ("Chan Tai Man", "Tai Man Chan"), ("Lee Ka Yan", "Ka-yan Lee"), ("陳大文 Chan Tai Man", "陳大文")):
+            self.assertEqual((lien_quan.cung_ten(a, b), lien_quan.cung_ten(b, a)), (2, 2), (a, b))
+        for a, b in ((nam, "Ngyễn Văn Nam"), (nam, "Nguyễn Nam"), ("Trần Văn Hùng", "Trần Văn Hưng"), (chan, "Peter Chen"), ("Lê Thị Hồng", "Lê Thị Hồng Hạnh"), ("Nguyễn Thị Lan", "TS. Nguyễn Thị Lan Anh"), ("Chan Tai Man", "Peter Chan Tai Man")):
+            self.assertEqual((lien_quan.cung_ten(a, b), lien_quan.cung_ten(b, a)), (1, 1), (a, b))
+        for a, b in ((nam, "Trần Văn Nam"), (nam, "Nguyễn Thị Hoa"), (chan, "Mary Chan"), ("方海晴", "方海明"), ("Giám khảo thử 1", "Giám khảo thử 2")):
+            self.assertEqual((lien_quan.cung_ten(a, b), lien_quan.cung_ten(b, a)), (0, 0), (a, b))
+
+    def test_khai_dai_khong_lam_may_dung(self):
+        for khai, cuoi in (("không quen ai, ", "có"), ("không có người thân hay bạn bè ", "có"), ("no relatives or friends, ", "have"), ("沒有與任何隊伍有利益、親屬關係，", "有"), ("沒有，", "有")):
+            luc = time.perf_counter()
+            self.assertFalse(lien_quan.khai_khong(khai * 25 + cuoi))
+            self.assertLess(time.perf_counter() - luc, 1, khai)
+
+    def test_ten_va_don_vi_viet_kieu_khac(self):
+        co = lambda ten, tv: bool(lien_quan.soat(gk(ten=ten), {**HS, "thanh_vien": [{"ten": tv, "noi": "a.pdf trang 1"}]}))  # noqa: E731
+        for ten, tv in (("Lee Ka Yan", "Lee Kayan"), ("Peter Chan", "Chan Tai Man, Peter"), ("Trần Ðại Nghĩa", "Trần Đại Nghĩa")):
+            self.assertTrue(co(ten, tv), (ten, tv))
+        for ten, tv in (("Wong Ka Yan", "Lee Ka Yan"), ("Chan Tai Man", "Chan Siu Ming"), ("Phạm Thu Hà", "Phạm Thu Hằng")):
+            self.assertFalse(co(ten, tv), (ten, tv))
+        self.assertEqual(len(lien_quan.soat(gk(email="gk@cs.hku.hk"), {**HS, "email": [{"email": "team@hku.hk", "noi": "a"}]})), 1)
+
     def test_khai_bao_va_chuyen_mon(self):
         self.assertEqual([x["noi"] for x in lien_quan.khai_bao(HS["dong"])], ["a.pdf trang 4"])
         self.assertEqual(lien_quan.hop(gk(chuyen_mon="phòng, cảm biến"), HS["dong"]), ["phòng"])
@@ -126,6 +186,11 @@ class ChuTrung(unittest.TestCase):
             self.assertIn(mong, " ".join(self.chu(khai_bao=khai)), khai)
         for khai in ("無", "沒有。", "与所有参赛队伍没有任何关系", "本人與所有參賽者，均無利益關係", "不認識任何參賽者", "沒有利益衝突，無需申報", "曾任智慧教室顧問"):
             self.assertEqual(self.chu(khai_bao=khai), [], khai)
+        for khai in ("我不是沒有關係", "與隊伍有親屬關係但沒有利益衝突", "與隊伍有親屬關係沒有利益衝突", "指導該隊沒有利益衝突", "我的隊伍沒有利益衝突", "我在隊伍中沒有利益衝突", "沒有不認識的隊伍", "未有申報親屬關係",   # như lỗi của câu tiếng Việt
+                     "沒有利益衝突我太太是隊員", "沒有利益衝突、認識隊員", "不認識所有隊伍", "沒有與其他隊伍合作", "唔係冇關係", "我識得隊員冇利益衝突", "沒有 / 我是導師"):
+            self.assertFalse(lien_quan.khai_khong(khai), khai)
+        for khai in ("冇", "冇利益衝突", "我同任何一隊都冇關係", "我冇同任何隊伍有關係", "唔識任何一隊", "冇嘢要申報", "從未指導任何參賽隊伍", "沒有任何直接或間接的利益關係", "本人聲明，與各參賽隊伍並無任何利益衝突。", "利益衝突：沒有", "沒有 / None", "冇 conflict"):
+            self.assertTrue(lien_quan.khai_khong(khai), khai)
         self.assertEqual([x["noi"] for x in lien_quan.khai_bao(self.HS["dong"])], ["a.pdf trang 3"])
         self.assertEqual(lien_quan.hop(gk(chuyen_mon="場地、語音"), self.HS["dong"]), ["場地"])
 
@@ -172,6 +237,62 @@ class QuaSo(unittest.TestCase):
         self.assertIn("không nằm trong danh sách", giao({ten["1"]: None, ten["2"]: None, "người lạ": None}, 409))
         p = giao({ten["1"]: "thừa", ten["2"]: None, ten["5"]: "Đã hỏi lại, là đội khác"})   # máy chưa rõ là đội nào thì người hỏi lại rồi ghi lý do
         self.assertEqual((p["trang_thai"], [(g["ten"][-1], g["ly_do"]) for g in p["giao"]["ds"]]), ("da_phan_cong", [("1", None), ("2", None), ("5", "Đã hỏi lại, là đội khác")]))
+
+    def test_phan_cong_ca_vong(self):
+        """Một lần bấm cho mọi hồ sơ đang chờ. Máy chỉ đề nghị người không có dấu hiệu liên quan và chia đều."""
+        self.assertEqual(self.c.get("/api/phan-cong-vong").json()["de_nghi"], [])   # chưa bộ nào duyệt
+        self.san_sang("B04")
+        for ma in ("B01", "B03"):
+            quyet_dat(self.so, ma)
+            self.so.duyet_bo(ma, self.so.ho_so(ma)["phien_ban"], self.so.bo(ma)["bam"], "An")
+        truoc = self.so.cac_giam_khao()
+        d = self.c.get("/api/phan-cong-vong").json()
+        self.assertEqual(self.so.cac_giam_khao(), truoc)   # xem đề nghị thì chưa giao ai
+        self.assertEqual(sorted([x["ho_so"] for x in d["de_nghi"]] + [x["ho_so"] for x in d["tu_lam"]]), ["B01", "B03", "B04"])
+        for x in d["de_nghi"]:
+            p = self.c.get("/api/phan-cong/" + x["ho_so"]).json()
+            sach = {g["khoa"] for g in p["giam_khao"] if not g["lien_quan"] and not g["ten_chua_ro"]}
+            self.assertEqual(len(x["giam_khao"]), p["toi_thieu"])
+            self.assertLessEqual({g["khoa"] for g in x["giam_khao"]}, sach)
+            self.assertEqual(set(x["tranh"]), {g["ten"] for g in p["giam_khao"] if g["lien_quan"]})
+        self.assertEqual(sum(t["them"] for t in d["tai"]), sum(len(x["giam_khao"]) for x in d["de_nghi"]))
+        gui = [{"ho_so": x["ho_so"], "phien_ban": x["phien_ban"], "bam": x["bam"], "giam_khao": [g["khoa"] for g in x["giam_khao"]]} for x in d["de_nghi"]]
+        self.assertIn("tên người phân công", self.gui("/api/phan-cong-vong", 409, ds=gui, nguoi=" "))
+        self.assertIn("Chưa chọn", self.gui("/api/phan-cong-vong", 409, ds=[]))
+        self.assertIn("hai lần", self.gui("/api/phan-cong-vong", 409, ds=gui[:1] * 2))
+        hong = [*gui[:-1], {**gui[-1], "bam": "cu"}]   # một hồ sơ đã đổi thì không hồ sơ nào được ghi
+        self.assertIn("vừa thay đổi", self.gui("/api/phan-cong-vong", 409, ds=hong))
+        self.assertEqual(self.so.cac_giam_khao(), truoc)
+        sau = self.gui("/api/phan-cong-vong", ds=gui[:1])
+        self.assertNotIn(gui[0]["ho_so"], [x["ho_so"] for x in sau["de_nghi"]])
+        p = self.c.get("/api/phan-cong/" + gui[0]["ho_so"]).json()
+        self.assertEqual((p["trang_thai"], p["giao"]["nguoi"], [g["khoa"] for g in p["giao"]["ds"]]), ("da_phan_cong", "An", sorted(gui[0]["giam_khao"])))
+        self.assertIn("vừa được người khác phân công", self.gui("/api/phan-cong-vong", 409, ds=gui))
+
+    def test_chia_deu_ke_ca_khi_mot_ho_so_it_nguoi_hop(self):
+        """Hồ sơ còn ít người sạch được xếp trước, để người hiếm không bị hồ sơ khác dùng hết. Kết quả vẫn theo thứ tự mã."""
+        nguoi = [{"khoa": k, "ten": f"Giám khảo {k}", "ten_chua_ro": False, "hop": [], "don_vi": "", "khai_bao": "Không", "dang_giao": []} for k in "abcdef"]
+        dong = [{"ho_so": f"H{i:02}", "ten": f"H{i:02}", "trang_thai": "dat"} for i in range(12)]
+        it = {"H10": "abc", "H11": "abd"}   # hai hồ sơ cuối chỉ có ba người sạch
+
+        def xem(ma):
+            return {"phien_ban": 1, "bam": ma, "trang_thai": "chua_phan_cong", "toi_thieu": 3,
+                    "giam_khao": [{**g, "lien_quan": [] if g["khoa"] in it.get(ma, "abcdef") else [{"chu": "x", "noi": "y", "trich": ""}]} for g in nguoi]}
+        with mock.patch.multiple(self.so, cac_ho_so=lambda: dong, bo=lambda ma: {"trang_thai": "da_duyet"}, phan_cong=xem, cac_giam_khao=lambda: nguoi):
+            ra = self.so.goi_y_vong()
+        self.assertEqual([x["ho_so"] for x in ra["de_nghi"]], [x["ho_so"] for x in dong])
+        for ma, sach in it.items():
+            self.assertEqual({g["khoa"] for g in next(x for x in ra["de_nghi"] if x["ho_so"] == ma)["giam_khao"]}, set(sach))
+        self.assertEqual({t["them"] for t in ra["tai"]}, {6})
+
+    def test_ca_vong_khong_tu_giao_lai_va_khong_du_nguoi(self):
+        self.san_sang()
+        d = self.c.get("/api/phan-cong-vong").json()["de_nghi"][0]
+        self.gui("/api/phan-cong-vong", ds=[{"ho_so": "B04", "phien_ban": 1, "bam": d["bam"], "giam_khao": [g["khoa"] for g in d["giam_khao"]]}])
+        self.so.bo_giam_khao(d["giam_khao"][0]["khoa"], "An")   # một người rút: người giao phải tự đọc vì sao đổi
+        v = self.c.get("/api/phan-cong-vong").json()
+        self.assertEqual(v["de_nghi"], [])
+        self.assertIn("không còn trong danh sách", v["tu_lam"][0]["vi_sao"])
 
     def test_trang_cu_khong_ghi_de_phan_cong(self):
         p, xem = self.san_sang(), lambda: self.c.get("/api/phan-cong/B04").json()

@@ -25,6 +25,18 @@ def gian(s):
     return s.translate(_GIAN)
 
 
+def nguyen_khoi(mau):
+    """Viết lại nhóm (?>…) thành (?=(…)) và tham chiếu, vì Python 3.10 chưa có nhóm này."""
+    ra, mo = [], []
+    for i, x in enumerate(re.findall(r"\(\?>|\\.|\[[^\]]*\]|.", mau)):
+        ra.append(f"(?:(?=(?P<g{i}>" if x == "(?>" else x)
+        if x[0] == "(":
+            mo.append(i if x == "(?>" else None)
+        elif x == ")" and (g := mo.pop()) is not None:
+            ra.append(f")(?P=g{g}))")
+    return "".join(ra)
+
+
 def _ds(khoa):
     return sorted({gian(x) for x in T[khoa]}, key=len, reverse=True)
 
@@ -151,11 +163,35 @@ def don_vi(o):
 # --- Câu khai báo
 
 KHAI = re.compile(_mau("khai_bao"))
-_KHONG = re.compile(f"(?:{_mau('khong')}|(?:{_mau('chu_ngu')})+|.*(?:(?:{_mau('phu_dinh')}).*(?:{_mau('quan_he')})|(?:不认识|无(?:任何|直接|间接|可|需|须)*(?:{_mau('quan_he')}))).*)")
-_TRU = re.compile(f"(?:{_mau('tru')})|(?<!未)(?<!不)曾")
+# Đọc như lien_quan._CAU_KHONG: mỗi cụm một nhãn, rồi so cả chuỗi nhãn với khuôn câu, nên "我不是沒有關係" và "指導該隊沒有利益衝突" không phải là nói không. Có cả chữ Quảng Đông hay viết: 冇, 唔識.
+_CUM = {
+    "K": "沒有 無 冇 毫無 概無 絕無 暫無 全無 皆無 沒 從沒有 從沒 從來沒 從來冇 從未有 從來未有", "z": "否 不適用 none no nil noconflict noconflicts noconflictofinterest noconflictsofinterest",
+    "X": "不認識 唔認識 不熟悉 唔熟悉 不相識 互不相識 素不相識 互不認識", "x": "唔識 不識", "H": "有", "I": "獨立於 獨立", "~": "過", "e": "的 嘅 之", "t": "在 喺",
+    "i": "我 本人 我們 我哋", "m": "在此 聲明 謹此 確認 茲 特此 申明 承諾 保證 謹", "w": "與 和 跟 對 同 及 於 以及", "o": "或 或者 、",
+    "g": "現時 目前 現在 暫時 至今 迄今 截至目前 截至現時 據我所知 就我所知 據本人所知 就本人所知 完全 絕對 都 也 均 亦 並 皆 本次比賽 是次比賽 在本次比賽 在是次比賽 在本次比賽中 在是次比賽中 本次活動 是次活動 的情況 情況 none",
+    "D": "參賽 參賽者 參加 參加者 參與者 隊伍 團隊 隊 隊員 者 申請 申請人 申請者 人 單位 成員 之間 這些 這 該 該等 此 其 項目 比賽 活動 學生 學校 機構 作品 支 個 位 名 方 們 他們 她們 佢哋 內 中 本次 是次 doi team teams",
+    "N": "任何 任何一 任何一個 任何一支 任何一位 任何一名 任何一方 任何形式的 任何形式嘅", "L": "所有 全部 各 每 每個 每一 一切",
+    "A": "個人 工作 業務 商業 生意 財務 財政 金錢 經濟 私人 師生 僱傭 雇傭 專業 學術 社交 血緣 姻親 上 潛在 實際或潛在 潛在或實際 已知 直接或間接 直接及間接 直接和間接 直接與間接 直接間接 直接或者間接", "B": "利益",
+    "P": "親屬 親戚 親友 家人 家屬 親人 朋友 家庭 同事", "Q": "關係 衝突 利益衝突 利益關係 利益往來 聯繫 關連 關聯 瓜葛 牽涉 交情 私交 conflict conflicts conflictofinterest conflictsofinterest relationship relationships relation",
+    "V": "認識 熟悉 指導 教導 輔導 任教 擔任 參與 共事 協助 資助 贊助", "W": "合作 接觸 聯絡 往來 來往", "R": "導師 顧問 老師 教練 職務 負責人", "T": "事項 事宜 事 嘢 資料",
+    "S": "需要申報 須申報 需申報 可申報 須要申報 要申報 可供申報 須作申報 需作申報", "!": "其中 其他 申報"}
+_NHAN = {gian(cum): nhan for nhan, ds in _CUM.items() for cum in ds.split()}
+for _khoa, _nhan in (("phu_dinh", "K"), ("khong", "z"), ("quan_he", "Q"), ("chu_ngu", "g"), ("khai_bao", "Y")):   # chữ người dùng thêm vào tệp cấu hình
+    _NHAN = {**dict.fromkeys(_ds(_khoa), _nhan), **_NHAN}
+_NHAN |= dict.fromkeys(_ds("tru"), "!")
+_TACH_CUM = re.compile("|".join(map(re.escape, sorted(_NHAN, key=len, reverse=True))) + "|.")
+_DOI = "[DNe]+"
+_DT = "(?>N?(?:[ABPW]e?[ow]?(?=[ABPWQ]))*[QBW])"
+_NG = f"{_DT}(?:[ow]{_DT})*"
+_KHONG_CO = "|".join((
+    "[Kz]", f"K{_NG}S?", "KN?T?S", f"KN?Se?(?:T|{_NG})", f"Kw{_DOI}(?:H?{_NG}|[VW]~?)",   # "沒有任何利益衝突", "無須申報", "沒有需要申報的利益", "冇同任何隊伍有關係"
+    f"K[VW]~?(?:[ow][VW]~?)*(?:w?{_DOI}[RAW]?)?", f"KN?P(?:[ow]P)*(?:t?{_DOI})?", f"X(?:w?{_DOI})?", f"x{_DOI}", "I[DNLe]+"))   # "從未指導任何參賽隊伍", "沒有親友參賽", "唔識任何一隊"
+_MO = "(?>(?:i(?![iDNLe])|[mg]|w[DNLe]+|[LN][DNe]*)*)"   # "我的隊伍沒有衝突" không phải lời khai của giám khảo về các đội
+_VE = f"(?>(?:(?:i?w[DNLe]+)?(?:Y|{_NG}):[Kz]g*|{_MO}(?:{_KHONG_CO})g*z?)(?=[,:]|$|[ow]g*K))"
+_CAU_KHONG = re.compile(nguyen_khoi(f"(?:{_MO}[,:])*{_VE}(?:(?:[,:]|[ow](?=g*K)){_VE}|,{_MO}(?=,|$))*"))
 
 
 def khong_quan_he(cau):
-    """'與所有隊伍沒有任何關係', '無'. Vế nào cũng phải là nói không: '沒有收取報酬，擔任顧問' thì không tính. cau đã qua lien_quan.gon()."""
-    ve = [v for v in re.split(r"[,，、]", cau.replace(" ", "")) if v]
-    return bool(HAN.search(cau)) and not _TRU.search(cau) and all(_KHONG.fullmatch(v) for v in ve) and not re.fullmatch(f"(?:{_mau('chu_ngu')}|[,，、])+", cau)
+    """'與所有隊伍沒有任何關係', '無', '冇利益衝突'. Vế nào cũng phải là nói không: '沒有收取報酬，擔任顧問' thì không tính. cau đã qua lien_quan.gon()."""
+    nhan = "".join(_NHAN.get(x, x if x in ",:" else "?") for x in _TACH_CUM.findall(re.sub("[，,]+", ",", re.sub(r"[\s\"“”「」]", "", cau).replace("：", ":")).strip(",:")))
+    return bool(HAN.search(cau)) and len(nhan) <= 150 and "?" not in nhan and _CAU_KHONG.fullmatch(nhan) is not None

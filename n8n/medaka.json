@@ -65,6 +65,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -160,6 +169,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -180,6 +198,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 240000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -200,6 +227,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -220,6 +256,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -240,6 +285,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 240000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       },
       "onError": "continueRegularOutput"
@@ -274,6 +328,15 @@
         "url": "=http://127.0.0.1:8020/api/ho-so/{{ encodeURIComponent($json.ho_so) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -339,6 +402,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/xem_loi?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -406,6 +478,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/chuan_bi?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -473,6 +554,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/phan_cong?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -540,6 +630,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/diem?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -607,6 +706,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/hoi_dong?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -674,6 +782,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/khong_dat?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -741,6 +858,15 @@
         "url": "=http://127.0.0.1:8020/api/qua-buoc/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}/thu?phien_ban={{ $('Soan phieu').first().json.phien_ban }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -849,6 +975,15 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -866,6 +1001,15 @@
         "url": "=http://127.0.0.1:8020/api/bo/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -886,6 +1030,15 @@
         "jsonBody": "={{ JSON.stringify({ ho_so: $('Soan phieu').first().json.ho_so, nguoi: 'n8n' }) }}",
         "options": {
           "timeout": 240000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       },
       "onError": "continueRegularOutput"
@@ -904,6 +1057,15 @@
         "url": "=http://127.0.0.1:8020/api/diem/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -921,6 +1083,15 @@
         "url": "=http://127.0.0.1:8020/api/thong-bao/{{ encodeURIComponent($('Soan phieu').first().json.ho_so) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -941,6 +1112,15 @@
         "jsonBody": "={{ JSON.stringify({ ho_so: $('Soan phieu').first().json.ho_so, nguoi: 'n8n' }) }}",
         "options": {
           "timeout": 240000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       },
       "onError": "continueRegularOutput"
@@ -959,6 +1139,15 @@
         "url": "=http://127.0.0.1:8020/api/theo-doi/{{ encodeURIComponent($('Soan phieu').first().json.du_an) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -976,6 +1165,15 @@
         "url": "=http://127.0.0.1:8020/api/theo-doi/{{ encodeURIComponent($('Soan phieu').first().json.du_an) }}",
         "options": {
           "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },
@@ -996,6 +1194,15 @@
         "jsonBody": "={{ JSON.stringify({ ho_so: $('Soan phieu').first().json.du_an, nguoi: 'n8n' }) }}",
         "options": {
           "timeout": 240000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       },
       "onError": "continueRegularOutput"
@@ -1019,6 +1226,15 @@
               "responseFormat": "text"
             }
           }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Medaka-May",
+              "value": "__KHOA_MAY__"
+            }
+          ]
         }
       }
     },

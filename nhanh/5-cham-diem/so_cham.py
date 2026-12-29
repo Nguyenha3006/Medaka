@@ -31,10 +31,8 @@ class SoCham(SoTap):
     def nap_bang(self, ten, noi_dung, nguoi, du_lieu_thu, khuon=chuong_trinh.DANG_CHAY):
         """Bảng có lỗi vẫn vào sổ, nhưng hồ sơ dính lỗi thì không ra điểm gộp."""
         nguoi = _bat_buoc(nguoi, "tên người nạp bảng")
-        cau_hinh = chuong_trinh.muc("cham-diem", khuon)
-        tieu_chi = lap_ban.khuon.nap(khuon)["tieu_chi"]
         try:
-            phieu, loi = doc_bang(noi_dung, tieu_chi)
+            phieu, loi = doc_bang(noi_dung, lap_ban.khuon.nap(khuon)["tieu_chi"])
         except LoiBang as e:
             raise LoiSo(f"Bảng điểm chưa dùng được: {e}. Sửa ở tệp Excel rồi nạp lại.") from e
         if not phieu:
@@ -43,24 +41,31 @@ class SoCham(SoTap):
         self._luu_tep(bam, noi_dung)
         self.luat_khong_doi()
         with self._mo() as c:
-            la = [ma for ma in phieu if not self._chay(c, "SELECT 1 FROM tep WHERE ho_so = ? LIMIT 1", ma)]
-            if la:
-                raise LoiSo(f"Bảng điểm có mã hồ sơ không có trong sổ: {', '.join(la)}.")
-            bo = {ma: self.bo_cho_giam_khao(ma) for ma in phieu}  # chưa duyệt bộ tài liệu thì dừng ở đây
-            if khac := [ma for ma, b in bo.items() if b["khuon"] != khuon]:
-                raise LoiSo(f"Hồ sơ {', '.join(khac)} thuộc chương trình khác.")
-            giao = {ma: {_khoa(t) for t in self.duoc_giao(ma)} for ma in phieu}  # chưa phân công thì dừng ở đây
-            bang = _ma_moi()
-            self._them(c, "bang_cham", id=bang, ten=Path(ten).name, bam=bam, du_lieu_thu=int(du_lieu_thu), nguoi=nguoi, luc=bay_gio())
-            for ma, ds in phieu.items():
-                for p in ds:
-                    self._them(c, "phieu_cham", id=_ma_moi(), bang_cham=bang, duyet_bo=bo[ma]["duyet"], ho_so=ma, dong=p["dong"], giam_khao=p["giam_khao"], quan_he=int(p["quan_he"]),
-                               diem=json.dumps(p["diem"], ensure_ascii=False, default=str), nhan_xet=_j(p["nhan_xet"]), tong_ghi=json.dumps(p["tong_ghi"], default=str))
-                da_bao = {f"dòng {p['dong']}" for p in ds for x in loi.get(ma, []) if x["loai"] in ("sai_tham_chieu", "tong_sai") and x["noi"].endswith(str(p["dong"])) and "trang Điểm, ô" in x["noi"]}
-                cac_loi = loi.get("", []) + loi.get(ma, []) + self._soat_giao(ds, giao[ma]) + self.soat_tap(ds, khuon) + [x for x in soat_phieu(ds, tieu_chi, cau_hinh) if not (x["loai"] == "tong_sai" and x["noi"] in da_bao)]
-                self._them(c, "lan_gop", id=_ma_moi(), bang_cham=bang, ho_so=ma, duyet_bo=bo[ma]["duyet"], ket_qua=None if cac_loi else _j(gop(ds, tieu_chi, cau_hinh)), loi=_j(cac_loi),
-                           cau_hinh=_j(cau_hinh), luc=bay_gio())
-            return {"bang": bang, "ho_so": {ma: self.diem(ma) for ma in phieu}}
+            return self._vao_bang(c, Path(ten).name, bam, phieu, loi, nguoi, du_lieu_thu, khuon)
+
+    def _vao_bang(self, c, ten, bam, phieu, loi, nguoi, du_lieu_thu, khuon):
+        """Ghi các phiếu gốc rồi gộp. Phiếu từ bảng Excel và phiếu giám khảo tự nộp trên màn hình cùng đi qua đây."""
+        cau_hinh, tieu_chi = chuong_trinh.muc("cham-diem", khuon), lap_ban.khuon.nap(khuon)["tieu_chi"]
+        la = [ma for ma in phieu if not self._chay(c, "SELECT 1 FROM tep WHERE ho_so = ? LIMIT 1", ma)]
+        if la:
+            raise LoiSo(f"Bảng điểm có mã hồ sơ không có trong sổ: {', '.join(la)}.")
+        bo = {ma: self.bo_cho_giam_khao(ma) for ma in phieu}  # chưa duyệt bộ tài liệu thì dừng ở đây
+        if khac := [ma for ma, b in bo.items() if b["khuon"] != khuon]:
+            raise LoiSo(f"Hồ sơ {', '.join(khac)} thuộc chương trình khác.")
+        giao = {ma: {_khoa(t) for t in self.duoc_giao(ma)} for ma in phieu}  # chưa phân công thì dừng ở đây
+        chan = {ma: self.khai_con_chan(self.phan_cong(ma)) for ma in phieu}
+        bang = _ma_moi()
+        self._them(c, "bang_cham", id=bang, ten=ten, bam=bam, du_lieu_thu=int(du_lieu_thu), nguoi=nguoi, luc=bay_gio())
+        for ma, ds in phieu.items():
+            for p in ds:
+                self._them(c, "phieu_cham", id=_ma_moi(), bang_cham=bang, duyet_bo=bo[ma]["duyet"], ho_so=ma, dong=p["dong"], giam_khao=p["giam_khao"], quan_he=int(p["quan_he"]),
+                           diem=json.dumps(p["diem"], ensure_ascii=False, default=str), nhan_xet=_j(p["nhan_xet"]), tong_ghi=json.dumps(p["tong_ghi"], default=str))
+                p["quan_he"] = p["quan_he"] or _khoa(p["giam_khao"]) in chan[ma]   # lời khai trước đó thắng ô "không" của bảng này; phieu_cham giữ đúng chữ trong bảng
+            da_bao = {f"dòng {p['dong']}" for p in ds for x in loi.get(ma, []) if x["loai"] in ("sai_tham_chieu", "tong_sai") and x["noi"].endswith(str(p["dong"])) and "trang Điểm, ô" in x["noi"]}
+            cac_loi = loi.get("", []) + loi.get(ma, []) + self._soat_giao(ds, giao[ma]) + self.soat_tap(ds, khuon) + [x for x in soat_phieu(ds, tieu_chi, cau_hinh) if not (x["loai"] == "tong_sai" and x["noi"] in da_bao)]
+            self._them(c, "lan_gop", id=_ma_moi(), bang_cham=bang, ho_so=ma, duyet_bo=bo[ma]["duyet"], ket_qua=None if cac_loi else _j(gop(ds, tieu_chi, cau_hinh)), loi=_j(cac_loi),
+                       cau_hinh=_j(cau_hinh), luc=bay_gio())
+        return {"bang": bang, "ho_so": {ma: self.diem(ma) for ma in phieu}}
 
     @staticmethod
     def _soat_giao(ds, giao):

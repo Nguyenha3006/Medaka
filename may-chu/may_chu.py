@@ -3,7 +3,7 @@
 Tên sổ là một thư mục trong du-lieu/, mở lại đúng tên thì mọi thứ vẫn còn. Mặc định là MEDAKA_TEN_SO trong .env, không có thì là "demo".
 Sổ có tên bắt đầu bằng demo được điền sẵn hồ sơ mẫu, sổ tên khác thì trống. --mo: tự mở trình duyệt.
 Mở kèm trang nộp cho thí sinh ở http://127.0.0.1:8040 (cong_nop.py). Bộ luật đã duyệt thì bài nộp tới là máy tự nhận và chạy nhánh 1, 2, 3.
-Không gửi thư. Chỉ gọi AI khi có hồ sơ hoặc báo cáo mới, hoặc khi bấm một nút có chữ AI. Email và số điện thoại đã che trước khi gửi.
+Không gửi thư. Chỉ gọi AI khi có hồ sơ hoặc báo cáo mới, hoặc khi bấm một nút có chữ AI. Email, số điện thoại và tên người máy nhận ra được đã che trước khi gửi.
 """
 import base64
 import binascii
@@ -22,19 +22,24 @@ import time
 import webbrowser
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 import cong_nop
+import cua
 import trang_goc
+from cua import TenNguoi
 from doi_slide import DoiNen, libreoffice, ten_pdf
 from so_xem import LoiCanDoc, LoiDaDoi, LoiSo
+from tai_khoan import CHU, GIAM_KHAO, PHIEN_DAI, VAI, LoiTaiKhoan, TaiKhoan
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import duong_dan  # noqa: E402
@@ -56,6 +61,7 @@ import tong  # noqa: E402
 import vong  # noqa: E402
 from goi_ai import goi_gemini  # noqa: E402
 from so_duyet import BAN  # noqa: E402
+from so_phieu import LoiCoPhieu  # noqa: E402
 from so_theo_doi import SoTheoDoi  # noqa: E402
 
 TRANG = duong_dan.GIAO_DIEN / "public"
@@ -63,6 +69,7 @@ BAN_DUNG = duong_dan.GIAO_DIEN / "ban-dung"   # giao diện mới, dựng từ r
 mimetypes.add_type("text/javascript", ".js")   # có máy Windows khai .js là text/plain, trình duyệt sẽ không chạy tệp đó
 CONG, CONG_NOP = int(os.environ.get("MEDAKA_CONG", 8020)), int(os.environ.get("MEDAKA_CONG_NOP", 8040))
 TRONG_DOCKER = bool(os.environ.get("MEDAKA_NGHE"))
+Tieng = Literal["vi", "en", "zh"]
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -74,7 +81,7 @@ def dia_chi_mo(cong=CONG):
 class YeuCau(BaseModel):
     ho_so: str = Field(min_length=1, max_length=80)
     phien_ban: int = Field(ge=1)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class DanhGia(YeuCau):
@@ -111,10 +118,11 @@ class DuyetBo(YeuCau):
 
 
 class NapBang(BaseModel):
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     ten: str = Field(max_length=200)
     b64: str = Field(max_length=8_000_000)
     du_lieu_thu: bool
+    thay_phieu: bool = False   # người nạp đã được báo là hồ sơ có phiếu giám khảo tự nộp
 
 
 class HoiDong(YeuCau):
@@ -132,14 +140,14 @@ class DuyetThu(BaseModel):
     hoi_dong: str
     thu_may: str
     noi_dung: str = Field(max_length=20000)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     duyet_da_xem: str | None = None
     da_doc: list[str] = Field(default=[], max_length=2000)
 
 
 class SuaViec(BaseModel):
     viec: str
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     nguoi_phu_trach: str | None = Field(None, max_length=120)
     han: str | None = None
     xong: bool | None = None
@@ -153,7 +161,7 @@ class Tep(BaseModel):
 class NopBaoCao(BaseModel):
     ho_so: str
     ky: str = Field(max_length=60)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     tep: list[Tep] = Field(min_length=1, max_length=100)
     ngay_xet: str
     du_lieu_thu: bool
@@ -167,7 +175,7 @@ class NopHoSo(BaseModel):
 
 class KhongNhan(BaseModel):
     id: str
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     ly_do: str = Field(max_length=2000)
 
 
@@ -188,7 +196,7 @@ class NhanBai(KhongNhan):
 
 class NapThu(BaseModel):
     ho_so: str
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class HoiPhong(YeuCau):
@@ -197,11 +205,11 @@ class HoiPhong(YeuCau):
 
 class DuyetLuat(BaseModel):
     bam: str
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class GiamKhao(BaseModel):
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     ten: str = Field(max_length=200)
     don_vi: str = Field("", max_length=300)
     email: str = Field("", max_length=300)
@@ -212,11 +220,11 @@ class GiamKhao(BaseModel):
 
 class BoGiamKhao(BaseModel):
     khoa: str
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class Nguoi(BaseModel):
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class NguonChuan(BaseModel):
@@ -237,12 +245,12 @@ class DatBaiTap(BaseModel):
     chuan: list[Chuan] = Field(max_length=30)
     bat_buoc: bool
     du_lieu_thu: bool
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class BaiTapSan(BaseModel):
     bat_buoc: bool
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class CaiTap(BaiTapSan):
@@ -254,13 +262,13 @@ class NopTap(BaseModel):
     giam_khao: str
     diem: list[float] = Field(max_length=30)
     ghi_chu: list[str] = Field(max_length=30)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class XemTap(BaseModel):
     lam: str
     y_kien: str = Field("", max_length=2000)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
 
 
 class DotTien(BaseModel):
@@ -295,7 +303,7 @@ class DuyetLich(BaseModel):
     ho_so: str
     lich: Lich
     ly_do: str = Field("", max_length=2000)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     lich_da_xem: str | None
 
 
@@ -306,7 +314,7 @@ class QuyetDot(BaseModel):
     ly_do: str = Field("", max_length=2000)
     ngay: str | None = None
     chung_tu: str = Field("", max_length=300)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     da_xem: str | None
     lich_da_xem: str
 
@@ -316,8 +324,48 @@ class ThuNhac(BaseModel):
     ky: str
     thu_may: str
     noi_dung: str = Field(max_length=20000)
-    nguoi: str = Field(max_length=120)
+    nguoi: TenNguoi
     da_doc: list[str] = Field(default=[], max_length=2000)
+
+
+class PhieuCham(YeuCau):
+    diem: list[float | None] = Field(max_length=30)
+    nhan_xet: list[str] = Field(max_length=30)
+    quan_he: bool = False
+
+
+class ChuDauTien(BaseModel):
+    dang_nhap: str = Field(max_length=80)
+    ten: str = Field(max_length=120)
+    mat_khau: str = Field(max_length=400)
+
+
+class DangNhap(BaseModel):
+    dang_nhap: str = Field(max_length=80)
+    mat_khau: str = Field(max_length=400)
+
+
+class DoiMatKhau(BaseModel):
+    cu: str = Field(max_length=400)
+    moi: str = Field(max_length=400)
+
+
+class ThemTaiKhoan(BaseModel):
+    dang_nhap: str = Field(max_length=80)
+    ten: str = Field(max_length=120)
+    vai: list[str] = Field(max_length=10)
+    giam_khao: str | None = Field(None, max_length=200)
+
+
+class SuaTaiKhoan(BaseModel):
+    id: str = Field(max_length=40)
+    vai: list[str] = Field(max_length=10)
+    giam_khao: str | None = Field(None, max_length=200)
+    nghi: bool = False
+
+
+class MaTaiKhoan(BaseModel):
+    id: str = Field(max_length=40)
 
 
 class Giao(YeuCau):
@@ -326,23 +374,56 @@ class Giao(YeuCau):
     giao_da_xem: str | None = None
 
 
-def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
-    """goi, goi_anh: hàm gọi AI, bài thử truyền hàm giả vào đây."""
+class GiaoMot(BaseModel):
+    ho_so: str = Field(min_length=1, max_length=80)
+    phien_ban: int = Field(ge=1)
+    bam: str
+    giam_khao: list[str] = Field(max_length=100)
+
+
+class GiaoVong(BaseModel):
+    nguoi: TenNguoi
+    ds: list[GiaoMot] = Field(max_length=1000)
+
+
+def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh, tk=None):
+    """goi, goi_anh: hàm gọi AI, bài thử truyền hàm giả vào đây. tk: sổ tài khoản; chỉ bài thử (MEDAKA_THU) mới chạy được khi không có."""
+    if tk is None and "MEDAKA_THU" not in os.environ:
+        tk = TaiKhoan()
     so, tm, doi_nen = SoTheoDoi(thu_muc), Path(thu_muc), DoiNen(thu_muc)
     app = FastAPI(title="Medaka, người xem lỗi", docs_url=None, redoc_url=None)
     app.state.so, app.state.goi, app.state.tu_nhan, app.state.doc_thu, app.state.cong_nop, app.state.mo_lai = so, (goi, goi_anh), None, None, None, None   # mo_tu_nhan và phần khởi động điền vào
+    if tk:
+        cua.khoa_may(tao=True)
+        app.add_middleware(cua.Cua, tk=tk)
     cong_nop.chan_trang_la(app)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
+    @app.exception_handler(RequestValidationError)
+    def _loi_dien(_, e):
+        """Không gửi lại thứ bên kia vừa gửi: trong đó có thể có mật khẩu, hoặc NaN mà JSON không viết được."""
+        return JSONResponse({"detail": [{k: x[k] for k in ("type", "loc", "msg")} for x in e.errors()]}, 422)
+
+    @app.exception_handler(UnicodeEncodeError)
+    def _loi_chu(_, e):
+        return JSONResponse({"detail": "Có ký tự hỏng trong phần vừa gửi. Gõ lại rồi thử tiếp."}, 422)
+
+    @app.exception_handler(LoiTaiKhoan)
+    def _loi_tai_khoan(_, e):
+        return JSONResponse({"detail": str(e)}, e.ma)
+
     @app.exception_handler(LoiSo)
     async def _loi(yc: Request, e):
-        if yc.method == "POST" and not isinstance(e, (LoiDaDoi, LoiCanDoc)):   # hai loại này chỉ là "đọc lại rồi bấm", không phải làm sai bước
+        if yc.method == "POST" and not isinstance(e, (LoiDaDoi, LoiCanDoc, LoiCoPhieu)):   # ba loại này chỉ là "đọc lại rồi bấm", không phải làm sai bước
             try:
                 than = await yc.json()
             except ValueError:
                 than = {}
-            await run_in_threadpool(so.ghi_tu_choi, yc.url.path, than if isinstance(than, dict) else {}, str(e))
-        return JSONResponse({"detail": str(e), "da_doi": isinstance(e, LoiDaDoi), "can_doc": getattr(e, "cau", None), "vi_sao": getattr(e, "vi_sao", None)}, 409)
+            than = than if isinstance(than, dict) else {}
+            if x := cua.DANG_VAO.get():
+                than["nguoi"] = x["ten"]
+            await run_in_threadpool(so.ghi_tu_choi, yc.url.path, than, str(e))
+        return JSONResponse({"detail": str(e), "co_phieu": isinstance(e, LoiCoPhieu), "da_doi": isinstance(e, LoiDaDoi), "can_doc": getattr(e, "cau", None), "vi_sao": getattr(e, "vi_sao", None)}, 409)
 
     @app.exception_handler(chuong_trinh.khuon.LoiKhuon)
     def _loi_luat(_, e):
@@ -367,9 +448,16 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
         n["co_anh"], n["to_sang"] = bool(p), trang_goc.to_sang(p, n["trang"], trich) if p and trich else []
         return p
 
+    def ba_tieng(t):
+        """Thêm thư nháp ở cả ba thứ tiếng cho màn hình duyệt thư."""
+        if t["thu"]:
+            t["thu"]["cac"] = so.thu_cac_tieng(t["ho_so"], t)
+        return t
+
     def day_du(h):
         """Thêm chỗ tô sáng, số trang và các hướng được chọn cho màn hình."""
         h["huong"] = so.huong_duoc(h["ho_so"])
+        h["thu_cac"] = so.thu_bo_sung(h["ho_so"], h)
         h["nguon_nop"] = n = so.nguon_nop(h["ho_so"], h["phien_ban"])
         if n and not n.get("tiep_nhan") and h["phien_ban"] == 1 and not h["du_an"] and (han := tiep_nhan.han_nop()):   # người tải lên hoặc qua n8n: vẫn so với hạn để người thấy
             n["tiep_nhan"] = {"luc_den": n["luc"], "gio_tu": "may_medaka", "loai_han": "nop", "han": han["luc"].isoformat(), "tre_giay": tiep_nhan.tre(datetime.fromisoformat(n["luc"]), han["luc"])}
@@ -386,7 +474,7 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     def tep(bam):
         t = so.tep_theo_bam(bam)
-        if not t:
+        if not t or cua.chi_giam_khao() and t["ho_so"] and t["ho_so"] not in cua_giam_khao():
             raise HTTPException(404, "không có tệp này")
         return t
 
@@ -403,13 +491,123 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
     def man_hinh_cu():
         return FileResponse(TRANG / "man-hinh-cu.html", headers={"Cache-Control": "no-store"})
 
+    # --- Tài khoản và phiên đăng nhập
+
+    def toi_la(x):
+        """Màn hình cần biết: đã bật đăng nhập chưa, có ai chưa, người đang vào là ai và được bấm gì."""
+        return {"can_dang_nhap": bool(tk), "chua_co_ai": bool(tk) and tk.chua_co_ai(), "vai": VAI,
+                "toi": x and not x.get("may") and {**{k: x[k] for k in ("dang_nhap", "ten", "vai", "giam_khao", "phai_doi")}, "quyen": cua.quyen_cua(x), "chi_giam_khao": cua.chi_giam_khao(x)}}
+
+    def vao(yc, ma_va_nguoi):
+        ma, x = ma_va_nguoi
+        ra = JSONResponse(toi_la(x), headers={"Cache-Control": "no-store"})
+        ra.set_cookie(cua.ten_banh(yc), ma, max_age=int(PHIEN_DAI.total_seconds()), httponly=True, samesite="strict", secure=yc.url.scheme == "https")
+        return ra
+
+    def can_tk():
+        if not tk:
+            raise HTTPException(404, "Bản chạy thử này không có tài khoản.")
+        return tk
+
+    @app.get("/api/toi")
+    def toi():
+        return JSONResponse(toi_la(cua.DANG_VAO.get()), headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/tai-khoan/dau-tien")
+    def chu_dau_tien(yc: Request, th: ChuDauTien):
+        return vao(yc, can_tk().tao_chu_dau_tien(**th.model_dump()))
+
+    @app.post("/api/tai-khoan/vao")
+    def dang_nhap(yc: Request, th: DangNhap):
+        return vao(yc, can_tk().dang_nhap(**th.model_dump()))
+
+    @app.post("/api/tai-khoan/ra")
+    def dang_xuat(yc: Request):
+        can_tk().dang_xuat(yc.cookies.get(cua.ten_banh(yc)))
+        ra = JSONResponse(toi_la(None))
+        ra.delete_cookie(cua.ten_banh(yc), httponly=True, samesite="strict")
+        return ra
+
+    def id_cua_toi():
+        x = cua.DANG_VAO.get()
+        if not x or x.get("may"):
+            raise HTTPException(401, "Bạn chưa đăng nhập.")
+        return x
+
+    @app.post("/api/tai-khoan/doi-mat-khau")
+    def doi_mat_khau(yc: Request, th: DoiMatKhau):
+        return vao(yc, can_tk().doi_mat_khau(id_cua_toi()["id"], th.cu, th.moi))
+
+    @app.get("/api/tai-khoan")
+    def cac_tai_khoan():
+        return {"cac": can_tk().cac(), "nhat_ky": tk.nhat_ky(100), "vai": VAI, "giam_khao": [{"khoa": g["khoa"], "ten": g["ten"]} for g in so.cac_giam_khao()], "toi": id_cua_toi()["id"]}
+
+    def gk_co_that(khoa):
+        if khoa and not any(g["khoa"] == khoa for g in so.cac_giam_khao()):
+            raise LoiTaiKhoan("Không có giám khảo này trong danh sách của vòng đang mở.")
+
+    @app.post("/api/tai-khoan/them")
+    def them_tai_khoan(th: ThemTaiKhoan):
+        gk_co_that(th.giam_khao if GIAM_KHAO in th.vai else None)
+        ma = can_tk().them(th.dang_nhap, th.ten, th.vai, th.giam_khao, id_cua_toi()["dang_nhap"])
+        return JSONResponse({"ma_tam": ma, **cac_tai_khoan()}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/tai-khoan/sua")
+    def sua_tai_khoan(th: SuaTaiKhoan):
+        can_tk().sua(th.id, th.vai, th.giam_khao, th.nghi, id_cua_toi()["dang_nhap"])
+        return cac_tai_khoan()
+
+    @app.post("/api/tai-khoan/cap-lai")
+    def cap_lai_ma(th: MaTaiKhoan):
+        if th.id == id_cua_toi()["id"]:
+            raise LoiTaiKhoan("Đổi mật khẩu của chính bạn ở mục Đổi mật khẩu.")
+        ma = can_tk().cap_lai(th.id, id_cua_toi()["dang_nhap"])
+        return JSONResponse({"ma_tam": ma, **cac_tai_khoan()}, headers={"Cache-Control": "no-store"})
+
+    # --- Giám khảo chỉ thấy hồ sơ giao cho mình
+
+    def rieng(ma):
+        """Người chỉ có vai giám khảo mở hồ sơ không giao cho mình thì báo như hồ sơ không có."""
+        if cua.chi_giam_khao() and ma not in cua_giam_khao():
+            raise HTTPException(404, "Hồ sơ này không được giao cho bạn.")
+        return ma
+
+    def cua_giam_khao():
+        return {x["ho_so"] for x in so.viec_cua_giam_khao(cua.DANG_VAO.get()["giam_khao"])}
+
+    def khoa_cua_toi():
+        x = cua.DANG_VAO.get()
+        if not x or GIAM_KHAO not in x["vai"]:
+            raise HTTPException(403, "Phiếu chấm chỉ mở cho tài khoản có vai Giám khảo.")
+        return x["giam_khao"]
+
+    @app.get("/api/phieu")
+    def phieu_cua_toi():
+        return so.viec_cua_giam_khao(khoa_cua_toi())
+
+    @app.get("/api/phieu/{ma}")
+    def mot_phieu(ma: str):
+        return so.phieu_cua(ma, khoa_cua_toi())
+
+    @app.post("/api/phieu")
+    def nop_phieu(yc: PhieuCham):
+        return so.nop_phieu(yc.ho_so, yc.phien_ban, khoa_cua_toi(), yc.diem, yc.nhan_xet, yc.quan_he, yc.nguoi)
+
+    @app.get("/api/tien-do-phieu/{ma}")
+    def tien_do_phieu(ma: str):
+        return so.tien_do_phieu(ma)
+
     @app.get("/api/may")
     def may():
-        """Máy này đang chạy với gì, để màn hình nói thật cho người dùng: có khóa AI không, đổi được slide không, chương trình nào."""
+        """Máy này đang chạy với gì, để màn hình nói thật cho người dùng: có khóa AI không, đổi được slide không, chương trình nào. Docker cũng hỏi ở đây."""
+        if tk and not cua.DANG_VAO.get():
+            return {"dang_chay": True}
         return {**goi_ai.trang_thai(), "libreoffice": bool(libreoffice()), "chuong_trinh": chuong_trinh.DANG_CHAY, "so": tm.name}
 
     @app.get("/api/ho-so")
     def ds():
+        if cua.chi_giam_khao():
+            return [{"ho_so": x["ho_so"], "ten": x["ten"], "phien_ban": x["phien_ban"], "so_muc": 0, "da_xem": 0, "trang_thai": "dat", "so_canh_bao": 0, "so_nguoi_them": 0, "bao_cao": False} for x in so.viec_cua_giam_khao(khoa_cua_toi())]
         return [{**{k: h[k] for k in ("ho_so", "ten", "phien_ban", "so_muc", "da_xem", "trang_thai")}, "so_canh_bao": len(h["canh_bao"]), "so_nguoi_them": len(h["nguoi_them"]), "bao_cao": bool(h["du_an"])} for h in so.cac_ho_so()]
 
     @app.get("/api/ho-so/{ma}")
@@ -481,7 +679,7 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.post("/api/ai/thu")
     def ai_thu(yc: NapThu):
-        return so.viet_thu(yc.ho_so, yc.nguoi, goi)
+        return ba_tieng(so.viet_thu(yc.ho_so, yc.nguoi, goi))
 
     @app.get("/ban-nhap/{ma}/{ten}")
     def ban_nhap(ma: str, ten: str):
@@ -489,7 +687,7 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.get("/giam-khao/{ma}/{ten}")
     def cho_giam_khao(ma: str, ten: str):
-        return in_ban(so.bo_cho_giam_khao(ma)[ban(ten)])
+        return in_ban(so.bo_cho_giam_khao(rieng(ma))[ban(ten)])
 
     @app.post("/api/duyet-bo")
     def duyet_bo(yc: DuyetBo):
@@ -512,16 +710,16 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.get("/api/phong/{ma}")
     def xem_phong(ma: str):
-        p = mo_trang(so.phong(ma))
+        p = mo_trang(so.phong(rieng(ma)))
         return {**p, "co_ai": goi_ai.co_khoa(), **goi_ai.noi_gui(), "tep": [{"ten": t["ten"], "bam": t["bam"], "so_trang": so_trang(t), "doi_slide": doi_nen.trang_thai(t["bam"]) if t["ten"].lower().endswith(".pptx") else None} for t in so.ho_so(ma)["tep"]]}
 
     @app.post("/api/phong/da-hoi")
     def da_hoi(yc: NapThu):
-        return mo_trang(so.da_hoi(yc.ho_so, yc.nguoi))
+        return mo_trang(so.da_hoi(rieng(yc.ho_so), yc.nguoi))
 
     @app.post("/api/phong/hoi")
     def hoi_phong(yc: HoiPhong):
-        return mo_trang(so.hoi_phong(yc.ho_so, yc.phien_ban, yc.cau_hoi, yc.nguoi, goi))
+        return mo_trang(so.hoi_phong(rieng(yc.ho_so), yc.phien_ban, yc.cau_hoi, yc.nguoi, goi))
 
     def giai(b64):
         try:
@@ -535,22 +733,22 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.post("/api/nap-bang")
     def nap_bang(yc: NapBang):
-        return so.nap_bang(yc.ten, giai(yc.b64), yc.nguoi, yc.du_lieu_thu)
+        return so.nap_bang(yc.ten, giai(yc.b64), yc.nguoi, yc.du_lieu_thu, thay_phieu=yc.thay_phieu)
 
     def tai_xlsx(noi_dung, ten):
         return Response(noi_dung, media_type=XLSX, headers={"Content-Disposition": f'attachment; filename="{re.sub(r"[^A-Za-z0-9._-]+", "-", ten)}"'})
 
     @app.get("/mau-bang-cham/{ma}.xlsx")
-    def mau_bang_cham(ma: str):
-        return tai_xlsx(tao_diem_thu.mau_trong(ma, so.duoc_giao(ma)), f"bang-cham-{ma}.xlsx")
+    def mau_bang_cham(ma: str, tieng: Tieng = "vi"):
+        return tai_xlsx(tao_diem_thu.mau_trong(ma, so.duoc_giao(ma), tieng=tieng), f"bang-cham-{ma}.xlsx")
 
     @app.get("/mau-giam-khao.xlsx")
-    def mau_giam_khao():
-        return tai_xlsx(tao_giam_khao.mau_trong(), "danh-sach-giam-khao.xlsx")
+    def mau_giam_khao(tieng: Tieng = "vi"):
+        return tai_xlsx(tao_giam_khao.mau_trong(tieng), "danh-sach-giam-khao.xlsx")
 
     @app.post("/api/nap-diem-thu")
     def nap_diem_thu(yc: NapThu):
-        """Điểm giả lập có sẵn cho đúng những giám khảo đang được giao, luôn ghi là dữ liệu thử."""
+        """Điểm giả lập có sẵn cho đúng những giám khảo đang được giao, luôn ghi là dữ liệu thử. Không bao giờ đè lên phiếu thật."""
         ds, gk = tao_diem_thu.phieu(yc.ho_so), so.duoc_giao(yc.ho_so)
         return so.nap_bang(f"bang-cham-thu-{yc.ho_so}.xlsx", tao_diem_thu.tao({yc.ho_so: [ds[i % len(ds)] for i in range(len(gk))]}, gk=gk), yc.nguoi, True)
 
@@ -599,7 +797,8 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.get("/api/tap")
     def lop_tap():
-        return lop(so.lop_tap())
+        x = lop(so.lop_tap())
+        return {**x, "giam_khao": [g for g in x["giam_khao"] if g["khoa"] == khoa_cua_toi()]} if cua.chi_giam_khao() else x
 
     @app.get("/api/tap/ca-lop")
     def ca_lop_tap():
@@ -607,6 +806,7 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.get("/api/tap/bai-lam/{khoa}")
     def ket_qua_tap(khoa: str):
+        cua.khoa_giam_khao(khoa)
         return mo_trang(so.ket_qua_tap(khoa))
 
     @app.post("/api/tap/bai")
@@ -623,13 +823,24 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.post("/api/tap/nop")
     def nop_tap(yc: NopTap):
+        cua.khoa_giam_khao(yc.giam_khao)
         return mo_trang(so.nop_tap(**yc.model_dump()))
 
     @app.post("/api/tap/xem")
     def xem_xong_tap(yc: XemTap):
+        if (x := cua.DANG_VAO.get()) and CHU not in x["vai"] and so.ket_qua_tap(khoa_cua_toi())["id"] != yc.lam:
+            raise HTTPException(403, "Bạn chỉ mở được bài tập chấm của chính mình.")
         return mo_trang(so.xem_xong_tap(**yc.model_dump()))
 
     # --- Phân công giám khảo
+
+    @app.get("/api/phan-cong-vong")
+    def xem_phan_cong_vong():
+        return so.goi_y_vong()
+
+    @app.post("/api/phan-cong-vong")
+    def phan_cong_vong(yc: GiaoVong):
+        return so.giao_vong([x.model_dump() for x in yc.ds], yc.nguoi)
 
     @app.get("/api/phan-cong/{ma}")
     def xem_phan_cong(ma: str):
@@ -641,15 +852,15 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.get("/api/thong-bao/{ma}")
     def thong_bao(ma: str):
-        return so.thong_bao(ma)
+        return ba_tieng(so.thong_bao(ma))
 
     @app.post("/api/hoi-dong")
     def hoi_dong(yc: HoiDong):
-        return so.ghi_hoi_dong(**yc.model_dump())
+        return ba_tieng(so.ghi_hoi_dong(**yc.model_dump()))
 
     @app.post("/api/duyet-thu")
     def duyet_thu(yc: DuyetThu):
-        return so.duyet_thu(**yc.model_dump())
+        return ba_tieng(so.duyet_thu(**yc.model_dump()))
 
     @app.get("/api/viec")
     def viec():
@@ -657,7 +868,7 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.post("/api/viec")
     def sua_viec(yc: SuaViec):
-        return so.sua_viec(**yc.model_dump())
+        return ba_tieng(so.sua_viec(**yc.model_dump()))
 
     @app.get("/api/theo-doi/{ma}")
     def theo_doi(ma: str):
@@ -682,11 +893,11 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
     # --- Đổi bộ luật bằng cách mở vòng mới. Vòng đang chạy thì không sửa được luật của nó.
 
     @app.get("/mau-bo-luat.xlsx")
-    def mau_bo_luat(ma: str | None = None):
+    def mau_bo_luat(ma: str | None = None, tieng: Tieng = "vi"):
         """Điền sẵn bộ luật đang chạy, hoặc của một chương trình khác có sẵn trên máy."""
         if ma and ma not in chuong_trinh.cac_ma():
             raise HTTPException(404, "không có chương trình này")
-        return Response(luat_excel.mau(ma), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": 'attachment; filename="mau-bo-luat.xlsx"', "Cache-Control": "no-store"})
+        return Response(luat_excel.mau(ma, tieng), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": 'attachment; filename="mau-bo-luat.xlsx"', "Cache-Control": "no-store"})
 
     @app.get("/api/cac-vong")
     def cac_vong():
@@ -762,8 +973,8 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
         return so.ai_doc_bao_cao(yc.ho_so, yc.nguoi, goi)
 
     @app.get("/mau-theo-doi/{ma}.xlsx")
-    def mau_theo_doi(ma: str):
-        return Response(tao_du_lieu.mau_trong(so.theo_doi(ma), so.lich(ma)), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f'attachment; filename="theo-doi-{re.sub(r"[^A-Za-z0-9-]", "-", ma)}.xlsx"', "Cache-Control": "no-store"})
+    def mau_theo_doi(ma: str, tieng: Tieng = "vi"):
+        return Response(tao_du_lieu.mau_trong(so.theo_doi(ma), so.lich(ma), tieng), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f'attachment; filename="theo-doi-{re.sub(r"[^A-Za-z0-9-]", "-", ma)}.xlsx"', "Cache-Control": "no-store"})
 
     # --- Lịch báo cáo và đợt tiền. Medaka chỉ tính hạn và ghi lại điều người quyết, không chuyển tiền
 
@@ -793,7 +1004,7 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
 
     @app.get("/api/tong")
     def tong_the():
-        return tong.tat_ca(so)
+        return [] if cua.chi_giam_khao() else tong.tat_ca(so)
 
     @app.get("/api/qua-buoc/{ma}/{buoc}")
     def qua_buoc(ma: str, buoc: str, phien_ban: int | None = None):
@@ -818,8 +1029,8 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh):
         return in_ban(html)
 
     @app.get("/bang-so-sanh.xlsx")
-    def bang_so_sanh():
-        return Response(vong.bang_tinh(so), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": 'attachment; filename="so-sanh-ho-so.xlsx"', "Cache-Control": "no-store"})
+    def bang_so_sanh(tieng: Tieng = "vi"):
+        return Response(vong.bang_tinh(so, tieng), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": 'attachment; filename="so-sanh-ho-so.xlsx"', "Cache-Control": "no-store"})
 
     return app
 

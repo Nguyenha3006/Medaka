@@ -10,6 +10,7 @@ from pathlib import Path
 DAY = Path(__file__).parent
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
+import dich  # noqa: E402
 import chuong_trinh  # noqa: E402
 import lich as tinh_lich  # noqa: E402
 from so_bao import SoBao, _ngay, lap_ban  # noqa: E402
@@ -87,7 +88,9 @@ class SoLich(SoBao):
             for k in ra["ky"]:
                 r = nhac.get(gon(k["ten"]))
                 k["nhac"] = r and {x: r[x] for x in ("thu", "nguoi", "luc")}
-                k["thu_may"] = tinh_lich.thu_nhac(h["ten"], k, next((x["ten"] for x in ra["dot"] if x["ma"] == k["dot"]), None)) if k["trang_thai"] in ("tre", "sap_toi") else None
+                dot = next((x["ten"] for x in ra["dot"] if x["ma"] == k["dot"]), None)
+                k["thu_cac"] = {t: tinh_lich.thu_nhac(h["ten"], k, dot, t) for t in dich.TIENG} if k["trang_thai"] in ("tre", "sap_toi") else {}
+                k["thu_may"] = k["thu_cac"].get(self.tieng_ho_so(ma, hd["phien_ban"]))
             nap = self._chay(c, "SELECT n.ket_qua, n.ngay_xet FROM nap_theo_doi n JOIN hoi_dong h ON h.id = n.hoi_dong WHERE h.ho_so = ? ORDER BY n.id DESC LIMIT 1", ma)
             if nap:
                 ra["khac_doi"] = tinh_lich.so_voi_doi(ra["dot"], json.loads(nap[0]["ket_qua"]).get("dot_doi_ghi", []), nap[0]["ngay_xet"], nay["lich"]["tien_te"])
@@ -135,6 +138,8 @@ class SoLich(SoBao):
         m, ngay = mau(), tinh_lich.la_ngay(bat_dau)
         if not tinh_lich.la_so(tong) or tong <= 0 or not ngay:
             raise LoiSo("Điền tổng tiền tài trợ và chọn ngày bắt đầu trước.")
+        if tong > 1e15 or not 2000 <= ngay.year <= 2100:
+            raise LoiSo("Ngày bắt đầu hoặc tổng tiền nằm ngoài khoảng máy tính được.")
         return tinh_lich.tu_mau({**m, "tien_te": str(tien_te or m["tien_te"]).strip().upper()}, tong, ngay)
 
     def duyet_lich(self, ho_so, lich, nguoi, ly_do="", lich_da_xem=KHONG_SO):
@@ -202,9 +207,10 @@ class SoLich(SoBao):
             k = next((k for k in d["ky"] if gon(k["ten"]) == gon(ky)), None)
             if not k or not k["thu_may"]:
                 raise LoiDaDoi("Kỳ báo cáo này không cần nhắc nữa. Mở lại để xem.")
-            if k["thu_may"] != thu_may:
+            tieng = next((t for t, x in k["thu_cac"].items() if x == thu_may), None)
+            if not tieng:
                 raise LoiDaDoi("Thư nhắc vừa thay đổi theo lịch. Đọc lại rồi duyệt.")
             if not k["nhac"] or k["nhac"]["thu"] != noi_dung:
-                self._soat_het(ho_so, noi_dung, thu_may, da_doc, k["nhac"]["thu"] if k["nhac"] else "")
+                self._soat_het(ho_so, noi_dung, thu_may, da_doc, k["nhac"]["thu"] if k["nhac"] else "", tieng, thu_may)
                 self._them(c, "thu_nhac", id=_ma_moi(), ho_so=ho_so, lich=d["lich"]["id"], ky=k["ten"], thu_may=thu_may, thu=noi_dung, nguoi=nguoi, luc=bay_gio())
             return self.lich(ho_so, hom_nay)

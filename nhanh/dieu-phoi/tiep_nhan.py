@@ -85,14 +85,27 @@ def _nguoi_cu(so, ma):
     return ({d["gui"] for d in ds} | {_dia_chi((n.get("thu") or {}).get("gui")) for n in so.cac_nguon_nop() if n["ho_so"] == ma}) - {None}, {d["khoa"] for d in ds} - {None}
 
 
-def _ma_sai(ma):
-    return not ma or len(ma) > 80 or any(x in ma for x in "/\\#?%")
+_ma_sai = nhan.ma_sai
+
+
+def _hoi_ma_cu(so, h, nguon, gui, khoa):
+    """Mã này đã có hồ sơ h: vì sao máy không tự ghi thêm bản mới, None là ghi được."""
+    dia_chi, cac_khoa = _nguoi_cu(so, h["ho_so"])
+    if h["du_an"]:
+        return "Mã này là báo cáo của một dự án đã được chọn"
+    if not (khoa in cac_khoa if nguon == "cong_nop" else gui and gui in dia_chi):
+        return "Mã này đã có hồ sơ, và chưa chắc cùng một người nộp"
+    return "Hồ sơ này đã có quyết định" if h["trang_thai"] in DA_QUYET else None
 
 
 def xep(so, p, k, x):
     """Xếp một mục mới vào nhóm. x: kết quả kenh.xem, k: phần ghi kèm. Trả các cột của bảng tiep_nhan."""
     ma, gui, khoa, thu = k.get("ma") or x["ma"], _dia_chi(k.get("gui") or (x["thu"] or {}).get("gui")), k.get("khoa"), x["thu"]
-    h = so.ho_so(ma) if ma and any(t["ho_so"] == ma for t in _dang_co(so)) else None
+    try:
+        ma = nhan.ma_dung(so, ma) or None
+    except LoiSo as e:   # không rõ là hồ sơ nào trong sổ: để người chọn, không dừng các bài sau
+        x = {**x, "loi": x["loi"] or str(e).rstrip(".")}
+    h = _dang_giu(so, ma)
     loai, han, hoi = "nop", (han_nop() or {}).get("luc"), None
     if h and h["trang_thai"] == "yeu_cau_bo_sung" and h["bo_sung"]["han"]:
         loai, han = "bo_sung", chuong_trinh.cuoi_ngay(h["bo_sung"]["han"], KHUON)
@@ -102,25 +115,23 @@ def xep(so, p, k, x):
         hoi = x["loi"]
     elif not x["tep"]:
         hoi = "Không có tệp nào máy đọc được"
+    elif h:
+        hoi = _hoi_ma_cu(so, h, k.get("nguon"), gui, khoa)
     elif _ma_sai(ma):
         hoi = "Không thấy mã hồ sơ trong tiêu đề"
-    elif h:
-        dia_chi, cac_khoa = _nguoi_cu(so, ma)
-        if h["du_an"]:
-            hoi = "Mã này là báo cáo của một dự án đã được chọn"
-        elif not (khoa in cac_khoa if k.get("nguon") == "cong_nop" else gui and gui in dia_chi):
-            hoi = "Mã này đã có hồ sơ, và chưa chắc cùng một người nộp"
-        elif h["trang_thai"] in DA_QUYET:
-            hoi = "Hồ sơ này đã có quyết định"
     nhom = "tre_han" if giay and not x["loi"] and gio_tu != "tep" else "cho_nguoi" if hoi or hoi_gio else "dung_han"
     vi_sao = hoi or (hoi_gio if nhom == "cho_nguoi" else "Bản nộp trước vẫn được giữ" if giay and h else None)
-    return {"ho_so": None if _ma_sai(ma) else ma, "gui": gui, "khoa": khoa, "luc_den": luc.isoformat(timespec="seconds"), "gio_tu": gio_tu, "loai_han": loai, "han": han and han.isoformat(timespec="seconds"),
+    return {"ho_so": ma if h or not _ma_sai(ma) else None, "gui": gui, "khoa": khoa, "luc_den": luc.isoformat(timespec="seconds"), "gio_tu": gio_tu, "loai_han": loai, "han": han and han.isoformat(timespec="seconds"),
             "tre_giay": giay if han else None, "xep": nhom, "vi_sao": vi_sao}
 
 
 def _dang_co(so):
     with so._mo() as c:
         return so._chay(c, "SELECT DISTINCT ho_so FROM tep")
+
+
+def _dang_giu(so, ma):
+    return so.ho_so(ma) if ma and any(t["ho_so"] == ma for t in _dang_co(so)) else None
 
 
 # --- Ghi sổ
@@ -170,7 +181,38 @@ def _ghi_moi(so, p):
             so._them(c, "tiep_nhan_viec", id=_ma_moi(), tiep_nhan=dong["id"], viec="vao_so", ho_so=da["ho_so"], phien_ban=da["phien_ban"], luc=bay_gio())
 
 
+DO_DANG = 2   # máy tắt giữa chừng bấy nhiêu lần ở cùng một bài thì không tự đọc bài đó nữa, để một tệp làm treo máy không chặn mọi bài đến sau
+
+
+def _dem_do_dang(so, id, doi=None):
+    """Số lần đã bắt đầu đọc bài này mà chưa đọc xong. doi: ghi số mới, 0 là xóa. Tệp nhỏ cạnh sổ, vì lúc tiến trình bị tắt thì không kịp ghi gì vào sổ."""
+    p = so.thu_muc / "dang-doc.json"
+    try:
+        dem = json.loads(p.read_text(encoding="utf-8"))
+        n = int(dem.get(id, 0))
+    except (OSError, ValueError, AttributeError, TypeError):
+        dem, n = {}, 0
+    if doi is not None:
+        dem = {**{k: v for k, v in dem.items() if k != id}, **({id: doi} if doi else {})}
+        tam = p.with_suffix(".tam")
+        tam.write_text(json.dumps(dem), encoding="utf-8")
+        tam.replace(p)
+    return n
+
+
 def _dua_vao_so(so, d, goi, goi_anh):
+    n = _dem_do_dang(so, d["id"])
+    if n >= DO_DANG:
+        _dem_do_dang(so, d["id"], 0)
+        return _ghi_viec(so, d["id"], "hong", ho_so=d["vao_ho_so"] or d["ho_so"], ly_do="Máy bị tắt giữa chừng nhiều lần khi đọc bài này. Mở tệp xem trước rồi hãy cho nhận lại")
+    _dem_do_dang(so, d["id"], n + 1)
+    try:
+        _doc_mot_bai(so, d, goi, goi_anh)
+    finally:
+        _dem_do_dang(so, d["id"], 0)
+
+
+def _doc_mot_bai(so, d, goi, goi_anh):
     ct = json.loads(d["chi_tiet"])
     ma = d["vao_ho_so"] or d["ho_so"]
     giu = bool(d["giu_tep_cu"]) if d["viec"] == "nhan" else d["loai_han"] == "bo_sung"
@@ -178,8 +220,13 @@ def _dua_vao_so(so, d, goi, goi_anh):
     if ct["thu"] and d["nguon"] == "cong_nop":
         kem["thu"] = ct["thu"]
     try:
+        ma = nhan.ma_dung(so, ma)
+        # Lúc xếp nhóm thì mã còn trống, nhưng một bài tới cùng lúc có thể vừa vào sổ với chính mã này. Người đã cho nhận, hay chính bài này đang đọc lại, thì không hỏi nữa.
+        if not d["viec"] and (h := _dang_giu(so, ma)) and not any((n["muc"], n["ho_so"]) == (d["muc"], ma) for n in so.cac_nguon_nop()) and (hoi := _hoi_ma_cu(so, h, d["nguon"], d["gui"], d["khoa"])):
+            return _ghi_viec(so, d["id"], "hong", ho_so=ma, ly_do=hoi)
         tep = [(g["ten"], (so.thu_muc / "tep" / g["bam"]).read_bytes()) for g in ct["goc"]]
         n = nhan.ho_so(so, ma, tep, KHUON, giu, "hop_nhan", d["muc"], kem)
+        ma = n["ho_so"]
         nhan.ca_ba(so, ma, n["phien_ban"], n["khuon"], goi, goi_anh)
     except sqlite3.OperationalError:
         raise   # sổ đang bận: lượt sau thử lại, không phải lỗi của bài này
@@ -246,9 +293,9 @@ def goc(so, id):
 
 def nhan_bai(so, id, nguoi, ma, ly_do, giu_tep_cu=False):
     """Người cho nhận một bài trễ hạn hoặc chưa rõ. Máy sẽ đọc bài đó ở lượt kế tiếp."""
-    nguoi, ly_do, ma = _bat_buoc(nguoi, "tên người nhận"), _bat_buoc(ly_do, "lý do nhận"), _bat_buoc(ma, "mã hồ sơ")
-    if _ma_sai(ma):
-        raise LoiSo("Mã hồ sơ cần từ 1 đến 80 ký tự và không có các dấu / \\ # ? %.")
+    nguoi, ly_do, ma = _bat_buoc(nguoi, "tên người nhận"), _bat_buoc(ly_do, "lý do nhận"), nhan.ma_dung(so, _bat_buoc(ma, "mã hồ sơ"))
+    if _ma_sai(ma, so):
+        raise LoiSo(nhan.MA_SAI)
     so.can_luat()
     d = _lay(so, id)
     if tinh_trang(d) in ("da_vao_so", "dang_doc"):
@@ -306,7 +353,7 @@ def _ma_ke_tiep(so):
     with so._mo() as c:
         co = [r["ho_so"] for r in so._chay(c, "SELECT ho_so FROM tep UNION SELECT ho_so FROM tiep_nhan WHERE ho_so IS NOT NULL")]
     co += [k["ma"] for p in kenh.thu_muc_hop(so).iterdir() if not p.name.startswith(".") and (k := _kem(p)).get("ma")]
-    so_cu = [int(m[1]) for x in co if (m := re.fullmatch(r"WEB-(\d+)", x))]
+    so_cu = [int(m[1]) for x in co if (m := re.fullmatch(r"WEB-(\d+)", x, re.I))]
     return f"WEB-{max(so_cu, default=0) + 1:03d}"
 
 

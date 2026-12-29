@@ -206,6 +206,64 @@ class Xep(Nen):
         self.assertEqual(tt[b["ma"]], "da_vao_so")
         self.assertEqual(sorted(tt.values()), ["cho_nguoi", "da_vao_so"])
 
+    def test_bai_lam_tat_may_nhieu_lan_thi_doi_nguoi(self):
+        """Một tệp làm máy tắt giữa chừng hai lần thì lần sau không tự đọc nữa, và không chặn bài khác."""
+        a, b = self.nop(TRUOC), self.nop(TRUOC + timedelta(hours=1))
+        goc = tiep_nhan._doc_mot_bai
+
+        def tat(so, d, *k):
+            if d["ho_so"] == a["ma"]:
+                so_dem = json.loads((so.thu_muc / "dang-doc.json").read_text(encoding="utf-8"))
+                raise SystemExit(so_dem[d["id"]])
+            return goc(so, d, *k)
+        with mock.patch.object(tiep_nhan, "_doc_mot_bai", tat), mock.patch.object(tiep_nhan, "_dem_do_dang", lambda so, id, doi=None, cu=tiep_nhan._dem_do_dang: cu(so, id, None if doi == 0 else doi)):   # tắt máy thật thì phần dọn cuối cũng không chạy
+            for lan in (1, 2):
+                with self.assertRaises(SystemExit) as e:
+                    self.chay()
+                self.assertEqual(e.exception.code, lan)
+        m = {x["ho_so"]: x for x in self.chay().values()}
+        self.assertEqual((m[a["ma"]]["tinh_trang"], m[b["ma"]]["tinh_trang"]), ("cho_nguoi", "da_vao_so"))
+        self.assertIn("Máy bị tắt giữa chừng", json.dumps(m[a["ma"]], ensure_ascii=False))
+
+    def test_ma_khac_hoa_thuong_la_mot_ho_so(self):
+        a = self.nop(ma="B02")
+        self.chay()
+        ma = self.mot()["ho_so"]
+        self.assertEqual(ma, "B02")
+        self.nop(TRUOC + timedelta(hours=1), ma="b02", khoa="SAI", gui="ke-la@vi-du.example")   # người khác không tạo được một "b02" đứng cạnh B02
+        self.assertEqual(sorted((m["ho_so"], m["tinh_trang"]) for m in self.chay().values()), [("B02", "cho_nguoi"), ("B02", "da_vao_so")])
+        self.nop(TRUOC + timedelta(hours=2), ma=" b02 ", khoa=a["khoa"], tep=[("a.pdf", PDF + b"\n%2\n")])   # đúng khóa thì là bản mới của B02
+        self.chay()
+        self.assertEqual((self.so.phien_ban_moi_nhat("B02"), self.so.phien_ban_moi_nhat("b02")), (2, 0))
+        for xau in ("<script>", 'a"b', "../x", "a\u202eb", "", "x" * 81):
+            self.assertTrue(tiep_nhan._ma_sai(xau), xau)
+        for tot in ("AC-EC-1136", "Đội 3 (THPT)", "計劃01", "HK_018.v2"):
+            self.assertFalse(tiep_nhan._ma_sai(tot), tot)
+
+    def test_hai_nguoi_cung_ma_trong_mot_luot_thi_bai_sau_doi_nguoi(self):
+        """Lúc xếp nhóm thì mã còn trống cho cả hai, nên phải kiểm lại lúc ghi: bài sau không được lặng lẽ thành bản mới của bài trước."""
+        self.nop(ma="K2")
+        self.nop(TRUOC + timedelta(minutes=1), ma="k2", gui="ke-la@vi-du.example", tep=[("a.pdf", PDF_2)])
+        self.assertEqual(sorted(m["tinh_trang"] for m in self.chay().values()), ["cho_nguoi", "da_vao_so"])
+        self.assertEqual((self.so.phien_ban_moi_nhat("K2"), self.so.phien_ban_moi_nhat("k2")), (1, 0))
+
+    def test_ma_khong_ro_la_ho_so_nao_thi_doi_nguoi_ma_khong_dung_bai_sau(self):
+        import nhan
+        for m in ("Kk", "kK", "HK&K1"):
+            self.so.nop(m, nhan._tach([("cu.pdf", PDF + m.encode())]))
+        self.nop(ma="KK")
+        self.nop(TRUOC + timedelta(minutes=1), tep=[("a.pdf", PDF_2)])
+        ds = self.chay().values()
+        self.assertEqual(sorted(m["tinh_trang"] for m in ds), ["cho_nguoi", "da_vao_so"])
+        self.assertIn("chỉ khác chữ hoa chữ thường", next(m["vi_sao"] for m in ds if m["tinh_trang"] == "cho_nguoi"))
+        self.assertTrue(tiep_nhan._ma_sai("HK&K1"))
+        self.assertFalse(tiep_nhan._ma_sai("HK&K1", self.so))   # đã nằm trong sổ thì không xét luật chữ nữa
+
+    def test_ten_ho_so_lay_tu_phieu_nop_khi_tep_khong_ghi(self):
+        n = self.nop()
+        self.chay()
+        self.assertEqual(self.so.ho_so(n["ma"])["ten"], "Dự án")
+
     def test_so_chi_them(self):
         self.nop()
         self.chay()
@@ -308,6 +366,15 @@ class CongNop(Nen):
         self.assertEqual(ten, ["thoat.pdf", "CON_.pdf", "a_b_.pdf", "an.pdf", "thoat (2).pdf"])
         self.assertEqual({p.name for p in self.tm.parent.iterdir()}, {"so"})
         self.assertEqual(set(self.mot()["tep"]), set(ten))
+
+    def test_ma_khong_ro_thi_van_nhan_va_doi_nguoi(self):
+        """Sổ có cả "HK&9" lẫn "hk&9" mà đội gõ "Hk&9": trang nộp không được báo lỗi máy chủ, bài nằm chờ người chọn."""
+        import nhan
+        for m in ("HK&9", "hk&9"):
+            self.so.nop(m, nhan._tach([("cu.pdf", PDF + m.encode())]))
+        self.assertEqual(self.gui(ma="Hk&9").status_code, 200)
+        self.assertEqual(self.gui(ma="HK&8").json()["loi"], "ma")
+        self.assertEqual(self.mot()["tinh_trang"], "cho_nguoi")
 
     def test_chi_co_duong_nop(self):
         for x in ("/api/ho-so", "/api/tiep-nhan", "/docs", "/openapi.json", "/tep-goc/a/b", "/api/tong"):

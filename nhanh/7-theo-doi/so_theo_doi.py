@@ -13,9 +13,10 @@ sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
 import chuong_trinh  # noqa: E402
 import tinh  # noqa: E402
+import chung_tu  # noqa: E402
 from so_bao import SoBao, lap_ban, viet  # noqa: E402
 from so_lich import SoLich  # noqa: E402
-from goi_ai import goi_gemini, nhan  # noqa: E402
+from goi_ai import goi_gemini, kem_ten, nhan  # noqa: E402
 from so_luat import BAO_CAO  # noqa: E402
 import doc_bao_cao  # noqa: E402
 from ai_doc import LoiAI  # noqa: E402
@@ -111,7 +112,7 @@ class SoTheoDoi(SoLich):
         return {**x, "vai": json.loads(x["vai"])}
 
     def tep_ai_doc(self, ma, phien_ban):
-        """Với báo cáo, AI chỉ đọc phần báo cáo bằng chữ. Bảng theo dõi do mã tính, chứng từ do người xem. None: đọc mọi tệp."""
+        """Với báo cáo, AI chỉ đọc phần báo cáo bằng chữ. Bảng theo dõi do mã tính, chứng từ do mã so số tiền và ngày (chung_tu.py). None: đọc mọi tệp."""
         with self._mo() as c:
             return {t for t, v in self._lan_nop(c, ma, phien_ban)["vai"].items() if v == "bao_cao"} if self.bao_cao(ma) else None
 
@@ -124,10 +125,10 @@ class SoTheoDoi(SoLich):
             h["du_an"] = {"ma": bc["du_an"], "ky": bc["ky"], "ngay_xet": x["ngay_xet"], "du_lieu_thu": bool(x["du_lieu_thu"]), "vai": x["vai"]}
             h["ten"] = f"{tinh.ten_bao_cao(bc['ky'])} của {bc['du_an']}"
 
-    def _soan_thu(self, c, h, sua, hoi):
+    def _soan_thu(self, c, h, sua, hoi, tieng):
         if bc := self.bao_cao(h["ho_so"]):
-            return lap_ban.loi_van.thu(self.ho_so(bc["du_an"])["ten"], sua, hoi, self._han_bo_sung(c, h), bao_cao=True)
-        return super()._soan_thu(c, h, sua, hoi)
+            return lap_ban.loi_van.thu(self.ho_so(bc["du_an"])["ten"], sua, hoi, self._han_bo_sung(c, h), bao_cao=True, tieng=tieng)
+        return super()._soan_thu(c, h, sua, hoi, tieng)
 
     def huong_duoc(self, ma):
         return HUONG_BAO_CAO if self.bao_cao(ma) else tuple(x for x in super().huong_duoc(ma) if x != "bao_cao_sau_xet_chon")
@@ -180,10 +181,17 @@ class SoTheoDoi(SoLich):
             co = {r["ten"] for r in self._chay(c, "SELECT DISTINCT t.ten FROM chung_tu t JOIN hoi_dong h ON h.id = t.hoi_dong WHERE h.ho_so = ?", ho_so)}
             with tinh.loai_tien(self.tien_te(ho_so)):
                 kq = tinh.soat(b, ngay, self._goc(ho_so), co, cau_hinh)
+                bao, kq["chung_tu"] = chung_tu.soat(b, *self._kho_chung_tu(c, ho_so))
+            kq["canh_bao"] = sorted([*kq["canh_bao"], *bao], key=lambda x: x["muc"] != "can_xu_ly")
             kq["dot_doi_ghi"] = tinh.dot_doi_ghi(b)   # để màn hình Đợt tiền so với sổ của quỹ
             self._them(c, "nap_theo_doi", id=_ma_moi(), hoi_dong=hd, ten=ten, bam=bam[bang[0][0]], ngay_xet=ngay.isoformat(), du_lieu_thu=int(du_lieu_thu),
                        ket_qua=json.dumps(kq, ensure_ascii=False), cau_hinh=json.dumps(cau_hinh, ensure_ascii=False), nguoi=nguoi, luc=bay_gio())
             return self.theo_doi(ho_so)
+
+    def _kho_chung_tu(self, c, ho_so):
+        """({tên: (bam, đường dẫn)} của dự án, lấy bản nộp mới nhất của mỗi tên; [(dự án khác, tên, bam, đường dẫn)])."""
+        ds = [(r["ho_so"], r["ten"], r["bam"], self.thu_muc / "tep" / r["bam"]) for r in self._chay(c, "SELECT h.ho_so, t.ten, t.bam FROM chung_tu t JOIN hoi_dong h ON h.id = t.hoi_dong ORDER BY t.id")]
+        return {t: (b, p) for ma, t, b, p in ds if ma == ho_so}, list(dict.fromkeys(x for x in ds if x[0] != ho_so))
 
     def ai_doc_bao_cao(self, du_an, nguoi, goi=goi_gemini):
         """AI đọc phần chữ của báo cáo vừa được cho qua, mã so với bảng theo dõi. Hỏng thì ghi lại lý do, phần tính bằng mã không đổi."""
@@ -200,7 +208,7 @@ class SoTheoDoi(SoLich):
         try:
             if not dong:
                 raise LoiAI("báo cáo này không có phần viết bằng chữ")
-            kq = doc_bao_cao.doc(dong, [{"ma": x["ma"], "ten": x["ten"]} for x in bang["Cột mốc"] if x["ma"] and x["ten"]], goi)
+            kq = doc_bao_cao.doc(dong, [{"ma": x["ma"], "ten": x["ten"]} for x in bang["Cột mốc"] if x["ma"] and x["ten"]], kem_ten(goi, self, du_an))
             kq["canh_bao"] = tinh.so_bao_cao(bang, kq)
         except LoiAI as e:
             loi = str(e)

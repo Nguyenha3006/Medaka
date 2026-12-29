@@ -62,8 +62,10 @@ def _dang_o(so, ma, h):
         if p["trang_thai"] != "da_phan_cong":
             return o("phan_cong", "Ban tổ chức", f"Phân công ít nhất {p['toi_thieu']} giám khảo" if p["trang_thai"] == "cho_phan_cong" else "Phân công lại: " + "; ".join(p["doi"]))
         d = so.diem(ma)
+        if (not d or d["trang_thai"] in ("cham_ban_cu", "giao_doi")) and (n := so.tien_do_phieu(ma))["da_nop"]:
+            return o("diem", "Giám khảo", f"Chấm trên màn hình, đã có {n['da_nop']}/{n['tong']} phiếu. Đủ phiếu thì máy tự gộp")
         if not d or d["trang_thai"] in ("cham_ban_cu", "giao_doi"):
-            return o("diem", "Giám khảo", "Chấm theo bộ tài liệu đã duyệt. Ban tổ chức nạp bảng điểm" if not d else "Bộ tài liệu đã đổi sau khi chấm, cần chấm lại" if d["trang_thai"] == "cham_ban_cu" else "Phân công đã đổi sau khi chấm, cần nạp bảng điểm của những người đang được giao")
+            return o("diem", "Giám khảo", "Chấm theo bộ tài liệu đã duyệt, ngay trên màn hình hoặc bằng bảng Excel" if not d else "Bộ tài liệu đã đổi sau khi chấm, cần chấm lại" if d["trang_thai"] == "cham_ban_cu" else "Phân công đã đổi sau khi chấm, cần nạp bảng điểm của những người đang được giao")
         if d["trang_thai"] == "bang_co_loi":
             return o("diem", "Ban tổ chức", f"Sửa {len(d['loi'])} lỗi trong bảng điểm rồi nạp lại")
     t = so.thong_bao(ma)

@@ -1,14 +1,14 @@
 # Chạy: docker compose up --build, rồi mở http://127.0.0.1:8020. Trang nộp cho thí sinh ở http://127.0.0.1:8040
 # Mọi cổng chỉ mở ở 127.0.0.1, máy khác trong mạng không vào được.
-# Dữ liệu nằm trong hai ổ của Docker (medaka-du-lieu, medaka-n8n). "docker compose down" không xóa; "docker compose down -v" thì xóa hết.
+# Dữ liệu nằm trong ba ổ của Docker (medaka-du-lieu, medaka-n8n, medaka-khoa). "docker compose down" không xóa; "docker compose down -v" thì xóa hết.
 name: medaka
 
 x-medaka: &medaka
   image: medaka
   env_file: [{path: .env, required: false}]
   # .env đổi cổng ở ngoài máy, trong Docker luôn là 8020 (trang nộp 8040). Các tên đuôi _NGOAI để Medaka ghép đúng đường dẫn cho người bấm.
-  environment: {MEDAKA_CONG: 8020, MEDAKA_CONG_NGOAI: "${MEDAKA_CONG:-8020}", MEDAKA_CONG_NOP: 8040, MEDAKA_CONG_NOP_NGOAI: "${MEDAKA_CONG_NOP:-8040}"}
-  volumes: ["du-lieu:/du-lieu"]
+  environment: {MEDAKA_CONG: 8020, MEDAKA_CONG_NGOAI: "${MEDAKA_CONG:-8020}", MEDAKA_CONG_NOP: 8040, MEDAKA_CONG_NOP_NGOAI: "${MEDAKA_CONG_NOP:-8040}", MEDAKA_KHOA_MAY: /khoa/khoa-may.txt}
+  volumes: ["du-lieu:/du-lieu", "khoa:/khoa"]
   restart: unless-stopped
 
 services:
@@ -49,9 +49,11 @@ services:
       N8N_PERSONALIZATION_ENABLED: "false"
     volumes:
       - "n8n:/home/node/.n8n"
+      - "khoa:/khoa:ro"   # chỉ có khóa để gọi Medaka, không có hồ sơ
       - "./n8n/medaka.json:/luong/medaka.json:ro"
       - "./n8n/khoi-dong.sh:/luong/khoi-dong.sh:ro"
 
 volumes:
   du-lieu: {name: medaka-du-lieu}
   n8n: {name: medaka-n8n}
+  khoa: {name: medaka-khoa}

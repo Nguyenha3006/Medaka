@@ -3,6 +3,7 @@
 Đợt tiền đủ báo cáo thì chỉ chuyển sang “chờ người duyệt”. Không có hàm nào tự duyệt, tự giữ hay tự ghi là đã chuyển.
 """
 import calendar
+import math
 import re
 import sys
 from datetime import date, timedelta
@@ -11,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
+import dich  # noqa: E402
 import loi_van  # noqa: E402
 import tinh  # noqa: E402
 
@@ -26,7 +28,7 @@ def tien(n, te):
 
 
 def la_so(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
 def la_ngay(x):
@@ -243,12 +245,19 @@ def so_voi_doi(dot, cac_dong, ngay_xet, te):
     return ra
 
 
-def thu_nhac(ten_doi, ky, ten_dot):
+NHAC = {
+    "vi": {"chao": "Kính gửi đội {ten},", "tre": "Theo lịch đã thống nhất, {ky} của dự án có hạn nộp ngày {han}. Tới nay chúng tôi chưa nhận được báo cáo này.", "sap": "Chúng tôi nhắc đội về {ky} của dự án, hạn nộp ngày {han}.",
+           "can": "Đội cần nộp:", "dot": "{dot} chỉ được xem xét sau khi chúng tôi nhận và đọc xong báo cáo này.", "them": "Nếu cần thêm thời gian, đội trả lời thư này, nói rõ lý do và ngày có thể nộp.", "ket": "Trân trọng,\nBan tổ chức"},
+    "en": {"chao": "Dear {ten} team,", "tre": "Under the agreed schedule, {ky} for your project was due on {han}. We have not received it yet.", "sap": "This is a reminder about {ky} for your project, due on {han}.",
+           "can": "Please submit:", "dot": "{dot} will only be considered after we have received and read this report.", "them": "If you need more time, please reply to this letter with the reason and the date you can submit.", "ket": "Yours sincerely,\nThe organisers"},
+    "zh": {"chao": "致 {ten} 團隊：", "tre": "按照已協定的時間表，貴項目的{ky}應於 {han}提交。我們至今仍未收到。", "sap": "謹此提醒，貴項目的{ky}須於 {han}提交。",
+           "can": "請提交以下文件：", "dot": "我們收到並閱讀此報告後，才會考慮{dot}。", "them": "如需要更多時間，請回覆本函，說明原因和可以提交的日期。", "ket": "主辦機構謹啟"}}
+
+
+def thu_nhac(ten_doi, ky, ten_dot, tieng="vi"):
     """Thư nhắc theo mẫu. Chỉ ghi những gì có trong lịch, không hứa tiền."""
-    mo = (f"Theo lịch đã thống nhất, {ky['ten']} của dự án có hạn nộp ngày {_ngay(ky['han'])}. Tới nay chúng tôi chưa nhận được báo cáo này." if ky["trang_thai"] == "tre" else
-          f"Chúng tôi nhắc đội về {ky['ten']} của dự án, hạn nộp ngày {_ngay(ky['han'])}.")
+    k, d = NHAC[tieng], lambda x: dich.dich(x, tieng)
+    mo = k["tre" if ky["trang_thai"] == "tre" else "sap"].format(ky=d(ky["ten"]), han=dich.ngay(date.fromisoformat(ky["han"]), tieng))
     can = [x.strip() for x in re.split(r"[;\n]", ky["can_nop"]) if x.strip()]
-    doan = [f"Kính gửi đội {ten_doi},", mo, *(["Đội cần nộp:\n" + "\n".join(f"- {x}" for x in can)] if can else []),
-            *([f"{ten_dot} chỉ được xem xét sau khi chúng tôi nhận và đọc xong báo cáo này."] if ten_dot else []),
-            "Nếu cần thêm thời gian, đội trả lời thư này, nói rõ lý do và ngày có thể nộp."]
-    return "\n\n".join([*doan, "Trân trọng,\nBan tổ chức"])
+    doan = [k["chao"].format(ten=ten_doi), mo, *([k["can"] + "\n" + "\n".join(f"- {d(x)}" for x in can)] if can else []), *([k["dot"].format(dot=d(ten_dot))] if ten_dot else []), k["them"]]
+    return "\n\n".join([*doan, k["ket"]])

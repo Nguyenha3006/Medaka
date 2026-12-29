@@ -15,7 +15,13 @@ from pathlib import Path
 import pypdfium2
 from pptx import Presentation
 
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import duong_dan  # noqa: E402, F401
+import khoa_pdf  # noqa: E402
+from lap_ban import QuaBoNho, _chay_kin  # noqa: E402
+
 _khoa = threading.Lock()   # LibreOffice chạy từng lượt một
+GIO, TRAN = 180, 5 << 29   # 3 phút và 2,5 GB cho cả cây tiến trình. Slide mẫu cần khoảng 110 MB, Word có 40 ảnh điện thoại (86 MB) cần hơn 1,5 GB
 CHUA_CO = "Máy này chưa có LibreOffice nên chưa hiện được ảnh slide. Cài từ libreoffice.org rồi mở lại Medaka, hoặc chạy bản Docker."
 
 
@@ -40,8 +46,8 @@ def _chua_doi(so):
 
 
 def _chay_lo(lo, d, ten, sang):
-    """Hồ sơ người dùng riêng để không đụng cửa sổ LibreOffice đang mở; tệp của đội không được chạy macro hay tải gì từ mạng."""
-    subprocess.run([lo, f"-env:UserInstallation={(d / 'ho-so').as_uri()}", "--headless", "--norestore", "--convert-to", sang, "--outdir", str(d), str(d / ten)], check=True, capture_output=True, timeout=180)
+    """Hồ sơ người dùng riêng để không đụng cửa sổ LibreOffice đang mở; tệp của đội không được chạy macro hay tải gì từ mạng. Medaka tắt thì LibreOffice tắt theo."""
+    _chay_kin([lo, f"-env:UserInstallation={(d / 'ho-so').as_uri()}", "--headless", "--norestore", "--convert-to", sang, "--outdir", str(d), str(d / ten)], GIO, TRAN)
 
 
 def doi_tep(lo, noi_dung, duoi, dich):
@@ -59,15 +65,23 @@ def doi_mot(lo, goc, dich):
         d = Path(d)
         shutil.copyfile(goc, d / "a.pptx")
         _chay_lo(lo, d, "a.pptx", "pdf:impress_pdf_Export:{\"ExportHiddenSlides\":{\"type\":\"boolean\",\"value\":\"true\"}}")
-        pdf = pypdfium2.PdfDocument(d / "a.pdf")
-        so_trang, so_slide = len(pdf), len(Presentation(d / "a.pptx").slides)
-        pdf.close()
+        with khoa_pdf.KHOA:
+            pdf = pypdfium2.PdfDocument(d / "a.pdf")
+            so_trang = len(pdf)
+            pdf.close()
+        so_slide = len(Presentation(d / "a.pptx").slides)
         if so_trang != so_slide:
             raise ValueError(f"có {so_slide} slide nhưng PDF có {so_trang} trang")
         dich.parent.mkdir(exist_ok=True)
         tam = dich.with_suffix(".tam")
         shutil.copyfile(d / "a.pdf", tam)
         tam.replace(dich)   # người đang xem không bao giờ gặp tệp đổi dở
+
+
+def _vi_sao(e):
+    if isinstance(e, ValueError):
+        return e
+    return "tệp quá nặng, LibreOffice cần hơn 2,5 GB bộ nhớ" if isinstance(e, QuaBoNho) else "LibreOffice đổi hơn 3 phút chưa xong" if isinstance(e, subprocess.TimeoutExpired) else "LibreOffice không mở được tệp"
 
 
 def doi(so):
@@ -82,7 +96,7 @@ def doi(so):
                 doi_mot(lo, so / "tep" / b, so / "slide-pdf" / ten_pdf(b))
                 xong += 1
             except (OSError, ValueError, subprocess.SubprocessError, pypdfium2.PdfiumError) as e:
-                hong[b] = f"Chưa đổi được slide này để xem: {e if isinstance(e, ValueError) else 'LibreOffice không mở được tệp'}."
+                hong[b] = f"Chưa đổi được slide này để xem: {_vi_sao(e)}."
     return xong, hong
 
 

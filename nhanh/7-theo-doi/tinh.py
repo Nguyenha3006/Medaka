@@ -17,6 +17,7 @@ from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
+import bang_tieng  # noqa: E402
 import dong_tong  # noqa: E402
 import loi_van  # noqa: E402
 
@@ -36,7 +37,7 @@ CO_TONG = {"Giải ngân": "ten", "Ngân sách": "ten", "Chi tiêu": "khoan"}  #
 TRONG = re.compile(r"[-–—_.]+|n/?a|(?:chưa|không)(?: (?:có|nộp|chuyển|duyệt|ai duyệt|xong|hoàn thành|giải ngân|nhận|đến hạn|tới hạn))?")
 DA_TRA = re.compile(r"(?<!chưa )(?:đã|da) (?:chuyển|chuyen|nhận|nhan|giải ngân|giai ngan|thanh toán|thanh toan|cấp|trả|gửi)|chuyển (?:xong|rồi|đủ)|\bpaid\b")
 TEN_LOAI = {"tre_moc": "Trễ mốc", "thieu_bao_cao": "Thiếu báo cáo", "thieu_chung_tu": "Thiếu chứng từ", "chi_vuot": "Chi vượt", "khac_cam_ket": "Khác hồ sơ gốc", "chuyen_truoc_moc": "Chuyển trước khi xong mốc",
-            "thieu_nguoi_duyet": "Thiếu người duyệt", "khong_doc_duoc": "Ô không đọc được", "bang_thieu": "Bảng còn thiếu", "khong_khop": "Bảng không khớp",
+            "thieu_nguoi_duyet": "Thiếu người duyệt", "chung_tu_lech": "Chứng từ khác bảng", "chung_tu_trung": "Chứng từ dùng hai lần", "chung_tu_can_xem": "Chứng từ cần người mở xem", "khong_doc_duoc": "Ô không đọc được", "bang_thieu": "Bảng còn thiếu", "khong_khop": "Bảng không khớp",
             "bao_cao_khac_bang": "Báo cáo khác bảng", "doi_tu_neu": "Đội tự nêu"}
 
 
@@ -107,10 +108,14 @@ def doc(noi_dung, ten_tep):
 
     Ô sai kiểu hoặc là công thức chưa có kết quả thì để trống, ghi vào 'loi' và ghi tên cột vào 'chua_ro' của hàng. Không đoán, và không coi như đội để trống.
     """
+    import kenh   # nằm trong hàm: kenh nạp sổ, mà sổ nạp tệp này
+    kenh.xet_excel(noi_dung)
     try:
         wb, goc = (load_workbook(io.BytesIO(noi_dung), data_only=x) for x in (True, False))
     except Exception as e:
         raise LoiBang("không mở được tệp Excel") from e
+    for x in (wb, goc):
+        bang_tieng.ve_viet(x, {t: [c[1] for c in cot] for t, cot in TRANG.items()}, {"Cam kết": list(CAM_KET)})
     ra, loi = {}, []
     for trang, cot in TRANG.items():
         if trang not in wb.sheetnames:

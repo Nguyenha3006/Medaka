@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
+import dich  # noqa: E402
 import phong  # noqa: E402
 from lap_ban import TEN, Y_CHINH, _nhom  # noqa: E402
 
@@ -105,9 +106,4 @@ def trong_chu(dong, cau_hoi, toi_da=3):
     return [x for s, x in ra[:toi_da] if s >= ra[0][0] * 0.5]
 
 
-def tieng(chu):
-    """vi, en hoặc zh, đoán theo chữ. Chỉ dùng để nhắc người hỏi thử hỏi bằng thứ tiếng của hồ sơ."""
-    if len(HAN.findall(chu)) * 4 > len(re.findall(r"\w", chu)):
-        return "zh"
-    tu = chu.split()
-    return "vi" if sum(bool(re.search(r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]", t, re.I)) for t in tu) * 5 > len(tu) else "en"
+tieng = dich.doan_tieng   # chỉ dùng để nhắc người hỏi thử hỏi bằng thứ tiếng của hồ sơ

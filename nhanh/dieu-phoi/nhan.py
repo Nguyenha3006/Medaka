@@ -2,7 +2,9 @@
 
 Bộ luật chưa được người duyệt thì chưa nhận gì. Báo cáo sau xét chọn dùng bộ luật riêng, đi qua đúng ba nhánh của hồ sơ dự thi.
 """
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 GOC = Path(__file__).parents[1]
@@ -27,11 +29,38 @@ def _tach(tep):
     return [(ten, nd, bang_tinh.gan(ten, nd, chu_an.xet(ten, nd, dong))) for ten, nd, dong in api._tach(tep)]
 
 
+MA_SAI = "Mã hồ sơ cần từ 1 đến 80 ký tự, chỉ gồm chữ, số, dấu cách, dấu chấm, gạch ngang, gạch dưới và ngoặc đơn."
+
+
+def _co_san(so, ma):
+    """Mã đang có trong sổ ứng với mã người ta gõ, None là mã mới. Trùng khít thì luôn lấy đúng mã đó; không có mới tìm mã chỉ khác chữ hoa chữ thường."""
+    nfc = lambda x: unicodedata.normalize("NFC", x)  # noqa: E731
+    with so._mo() as c:
+        co = [x["ho_so"] for x in so._chay(c, "SELECT DISTINCT ho_so FROM tep ORDER BY ho_so")]
+    for gon in (str, nfc, lambda x: nfc(nfc(x).casefold())):
+        if ds := [x for x in co if gon(x) == gon(ma)]:
+            if len(ds) > 1:   # sổ cũ có cả "K9" lẫn "k9" mà người nộp gõ kiểu thứ ba: đoán thì có thể ghi đè bài của đội khác
+                raise LoiSo(f"Sổ đang có {len(ds)} hồ sơ có mã chỉ khác chữ hoa chữ thường: {', '.join(ds)}. Gõ đúng một trong các mã này.")
+            return ds[0]
+    return None
+
+
+def ma_dung(so, ma):
+    """"b02" và "B02" là một hồ sơ, không phải hai: mã đã có trong sổ thì dùng đúng cách viết cũ."""
+    ma = str(ma or "").strip()
+    return _co_san(so, ma) or unicodedata.normalize("NFC", ma)
+
+
+def ma_sai(ma, so=None):
+    """Luật chữ chỉ áp cho mã mới. Có so thì mã đã nằm trong sổ, như "HK&K1" nhận từ trước khi có luật, vẫn nộp bản mới được."""
+    return (not ma or len(ma) > 80 or not re.fullmatch(r"\w[\w .()-]*", ma)) and not (ma and so and _co_san(so, ma))
+
+
 def ho_so(so, ma, tep, khuon=KHUON, giu_tep_cu=False, qua="n8n", muc=None, kem=None):
     """tep: [(tên, nội dung)], nhận cả email, tệp nén, Word, ảnh và CSV. qua: màn hình, n8n hay hộp nhận; muc: mã của mục trong hộp nhận. giu_tep_cu: đội chỉ nộp các tệp bổ sung, tệp cũ khác tên được giữ lại. kem: điều máy ghi lúc tự nhận, như giờ tới và hạn."""
-    ma = str(ma).strip()
-    if not ma or len(ma) > 80 or any(x in ma for x in "/\\#?%"):
-        raise LoiSo("Mã hồ sơ cần từ 1 đến 80 ký tự và không có các dấu / \\ # ? %.")
+    ma = ma_dung(so, ma)
+    if ma_sai(ma, so):
+        raise LoiSo(MA_SAI)
     so.can_luat()
     tep, chi_tiet = kenh.mo(so, tep)
     if giu_tep_cu:
@@ -40,9 +69,12 @@ def ho_so(so, ma, tep, khuon=KHUON, giu_tep_cu=False, qua="n8n", muc=None, kem=N
         moi = {t for t, _ in tep}
         with so._mo() as c:
             tep = [*((t["ten"], (so.thu_muc / "tep" / t["bam"]).read_bytes()) for t in so._tep(c, ma, pb) if t["ten"] not in moi), *tep]
-    pb, moi = so.nop(ma, _tach(tep))
-    if moi or muc:
-        so.ghi_nguon_nop(ma, pb, qua, {**chi_tiet, "muc": muc, **(kem or {})})
+    cac_tep = _tach(tep)   # đọc tệp lâu nên làm xong rồi mới giữ khóa ghi
+    with so._mo():   # tìm mã lần nữa và ghi trong cùng một giao dịch: "k2" và "K2" tới cùng lúc, kể cả từ hai tiến trình, vẫn vào một hồ sơ
+        ma = ma_dung(so, ma)
+        pb, moi = so.nop(ma, cac_tep)
+        if moi or muc:
+            so.ghi_nguon_nop(ma, pb, qua, {**chi_tiet, "muc": muc, **(kem or {})})
     return {"ho_so": ma, "phien_ban": pb, "moi": moi, "khuon": BAO_CAO if so.bao_cao(ma) else khuon, "bo_qua": chi_tiet["bo_qua"]}
 
 

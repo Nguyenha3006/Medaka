@@ -47,7 +47,12 @@ NGUOI = {
     "Duyet thu": ("thu", (7040, 0), "Medaka: duyệt thư báo kết quả", "Sửa và duyệt thư, tự gửi bằng hộp thư của bạn, rồi đánh dấu đã gửi."),
 }
 
+KHOA = {"sendHeaders": True, "headerParameters": {"parameters": [{"name": "X-Medaka-May", "value": "__KHOA_MAY__"}]}}   # khóa thật được điền lúc nhập luồng vào n8n, không nằm trong tệp này
+
+
 def nut(ten, loai, ban, x, y, tham_so, **them):
+    if loai.endswith(".httpRequest"):
+        tham_so = {**tham_so, **KHOA}
     return {"id": ten.lower().replace(" ", "-"), "name": ten, "type": loai, "typeVersion": ban, "position": [x, y], "parameters": tham_so, **them}
 
 

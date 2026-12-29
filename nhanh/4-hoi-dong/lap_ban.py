@@ -3,11 +3,16 @@
 Tệp này không gọi AI. Có bản tóm tắt AI viết nháp thì in kèm, mỗi câu ghi rõ dựa vào câu trích nào.
 Chỉ chạy với hồ sơ có quyết định mới nhất là "Đạt". Mỗi ý mang mã bằng chứng để kiem_ban.py đối chiếu lại với sổ.
 """
+import atexit
+import ctypes
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from html import escape
 from pathlib import Path
 
@@ -230,12 +235,119 @@ def _trang(lop, ten, than):
     return f'<html lang="vi"><head><meta charset="utf-8"/><title>{escape(ten)}</title><style>{(DAY / "ban-in.css").read_text(encoding="utf-8")}</style></head><body class="{lop}">{than}</body></html>'
 
 
+# --- In PDF. Trình duyệt chạy ngầm, và LibreOffice của doi_slide.py, phải tắt cùng Medaka, kể cả khi Medaka bị tắt ngang. Chỉ đụng tới đúng cây tiến trình mở ở đây, không tìm theo tên nên không chạm Chrome của người dùng.
+
+_DANG_IN = set()   # Linux, macOS: nhóm tiến trình đang in, để tắt khi Python thoát
+
+
+def _tat_nhom(pid):
+    _DANG_IN.discard(pid)
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+atexit.register(lambda: [_tat_nhom(pid) for pid in [*_DANG_IN]])
+
+
+class QuaBoNho(subprocess.SubprocessError):
+    """Lệnh đòi nhiều bộ nhớ hơn mức cho phép nên đã bị tắt."""
+
+
+def _bo_nho_nhom(nhom):
+    """Linux: số byte bộ nhớ cả nhóm tiến trình đang giữ. Không dùng setrlimit, vì nó đếm cả vùng địa chỉ LibreOffice chỉ đặt chỗ mà không dùng. macOS không có /proc nên ra 0, ở đó chỉ còn giới hạn giờ."""
+    trang = 0
+    for p in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            o = p.read_text(errors="replace").rsplit(")", 1)[1].split()   # tên tiến trình có thể chứa dấu cách và ngoặc
+        except OSError:   # vừa thoát
+            continue
+        trang += int(o[21]) if int(o[2]) == nhom else 0
+    return trang * os.sysconf("SC_PAGE_SIZE")
+
+
+def _doi_xong(p, giay, qua):
+    """Đợi lệnh xong và trả mã thoát. qua(): đã chạm trần bộ nhớ chưa."""
+    het = time.monotonic() + giay
+    while True:
+        try:
+            ma = p.wait(max(0, min(.3, het - time.monotonic())))
+        except subprocess.TimeoutExpired:
+            ma = None
+        if qua():
+            raise QuaBoNho(f"{p.args[0]} cần quá nhiều bộ nhớ")
+        if ma is not None:
+            return ma
+        if time.monotonic() >= het:
+            raise subprocess.TimeoutExpired(p.args, giay)
+
+
+def _job(tran=None):
+    """Windows: hộp tiến trình tự tắt mọi thứ bên trong khi tay cầm cuối cùng đóng lại. Medaka thoát kiểu gì thì Windows cũng đóng tay cầm này.
+    tran: số byte cả hộp được dùng. Trả (kernel32, hộp, hàm cho biết đã có lần xin bộ nhớ nào bị từ chối vì chạm trần chưa)."""
+    k, w = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.c_void_p
+    k.CreateJobObjectW.restype, k.CreateJobObjectW.argtypes = w, [w, w]
+    k.SetInformationJobObject.argtypes = [w, ctypes.c_int, w, ctypes.c_uint32]
+    k.AssignProcessToJobObject.argtypes, k.CloseHandle.argtypes, k.TerminateJobObject.argtypes = [w, w], [w], [w, ctypes.c_uint]
+    k.CreateIoCompletionPort.restype, k.CreateIoCompletionPort.argtypes = w, [w, w, w, ctypes.c_uint32]
+    k.GetQueuedCompletionStatus.argtypes = [w, w, w, w, ctypes.c_uint32]
+    job = k.CreateJobObjectW(None, None)
+    tin = (ctypes.c_uint64 * 18)()   # JOBOBJECT_EXTENDED_LIMIT_INFORMATION trên máy 64 bit, LimitFlags nằm ở byte 16
+    tin[2] = 0x2000   # KILL_ON_JOB_CLOSE
+    if tran:
+        tin[2] |= 0x200   # JOB_MEMORY
+        tin[15] = tran   # JobMemoryLimit
+    if not job:
+        raise OSError(ctypes.get_last_error(), "Windows không mở được hộp tiến trình")
+    k.SetInformationJobObject(job, 9, ctypes.byref(tin), ctypes.sizeof(tin))
+    cong = k.CreateIoCompletionPort(ctypes.c_void_p(-1), None, None, 1) if tran else None   # Windows báo chuyện chạm trần vào đây
+    if cong:
+        k.SetInformationJobObject(job, 7, ctypes.byref((w * 2)(None, cong)), ctypes.sizeof(w * 2))
+
+    def qua():
+        ma, khoa, tin_kem = ctypes.c_uint32(), w(), w()
+        while cong and k.GetQueuedCompletionStatus(cong, ctypes.byref(ma), ctypes.byref(khoa), ctypes.byref(tin_kem), 0):
+            if ma.value in (9, 10):   # PROCESS_MEMORY_LIMIT, JOB_MEMORY_LIMIT
+                return True
+        return False
+    qua.dong = lambda: cong and k.CloseHandle(cong)
+    return k, job, qua
+
+
+def _chay_kin(lenh, giay, tran=None):
+    """Chạy một lệnh tới khi xong, hết giờ, hoặc cả cây tiến trình dùng quá tran byte bộ nhớ, rồi tắt sạch nó và mọi tiến trình con."""
+    im = dict.fromkeys(("stdin", "stdout", "stderr"), subprocess.DEVNULL)
+    if os.name != "nt":
+        p = subprocess.Popen(lenh, start_new_session=True, **im)
+        _DANG_IN.add(p.pid)
+        try:
+            ma = _doi_xong(p, giay, lambda: tran and _bo_nho_nhom(p.pid) > tran)
+        finally:
+            _tat_nhom(p.pid)
+            p.wait()
+    else:
+        k, job, qua = _job(tran)
+        p = subprocess.Popen(lenh, creationflags=0x4, **im)   # mở ở trạng thái dừng, vào hộp rồi mới cho chạy, để không tiến trình con nào lọt ra ngoài
+        try:
+            k.AssignProcessToJobObject(job, int(p._handle))
+            ctypes.WinDLL("ntdll").NtResumeProcess(ctypes.c_void_p(int(p._handle)))
+            ma = _doi_xong(p, giay, qua)
+        finally:
+            k.TerminateJobObject(job, 1)
+            k.CloseHandle(job)
+            qua.dong()
+            p.kill()
+            p.wait()
+    if ma:
+        raise subprocess.CalledProcessError(ma, lenh)
+
+
 def in_pdf(html, dich):
     td = duong_dan.trinh_duyet()
     if not td:
         raise LoiSo("Cần Chrome hoặc Edge để in PDF.")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         (Path(tam) / "a.html").write_text("<!DOCTYPE html>" + html, encoding="utf-8")
-        subprocess.run([td, "--headless=new", "--disable-gpu", f"--user-data-dir={tam}/p", "--no-pdf-header-footer", f"--print-to-pdf={tam}/a.pdf",
-                        (Path(tam) / "a.html").as_uri()], capture_output=True, timeout=60, check=True)
+        _chay_kin([td, "--headless=new", "--disable-gpu", f"--user-data-dir={tam}/p", "--no-pdf-header-footer", f"--print-to-pdf={tam}/a.pdf", (Path(tam) / "a.html").as_uri()], 60)
         Path(dich).write_bytes((Path(tam) / "a.pdf").read_bytes())

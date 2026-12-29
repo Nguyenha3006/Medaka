@@ -1,0 +1,482 @@
+{
+ "Thông tin": [
+  "Settings",
+  "設定"
+ ],
+ "Tiêu chí": [
+  "Criteria",
+  "評分準則"
+ ],
+ "Mốc": [
+  "Dates",
+  "日期"
+ ],
+ "Phần bắt buộc": [
+  "Required sections",
+  "必須部分"
+ ],
+ "Kỳ báo cáo": [
+  "Report periods",
+  "報告期"
+ ],
+ "Điểm": [
+  "Scores",
+  "評分"
+ ],
+ "Hồ sơ": [
+  "Application",
+  "申請"
+ ],
+ "Giám khảo": [
+  "Judge",
+  "評審"
+ ],
+ "Có quan hệ": [
+  "Related to the team",
+  "與隊伍有關係"
+ ],
+ "Tổng": [
+  "Total",
+  "總分"
+ ],
+ "Trung bình": [
+  "Average",
+  "平均分"
+ ],
+ "Tối đa": [
+  "Maximum",
+  "滿分"
+ ],
+ "Khoản": [
+  "Item",
+  "項目"
+ ],
+ "Số tiền": [
+  "Amount",
+  "金額"
+ ],
+ "Ghi chú": [
+  "Notes",
+  "備註"
+ ],
+ "Không": [
+  "No",
+  "沒有"
+ ],
+ "Có": [
+  "Yes",
+  "是"
+ ],
+ "Thông tin|Mục": [
+  "Setting",
+  "項目"
+ ],
+ "Cột mốc|Tên": [
+  "Name",
+  "名稱"
+ ],
+ "Điều kiện|Không": [
+  "No",
+  "否"
+ ],
+ "Thông tin|Không": [
+  "No",
+  "否"
+ ],
+ "Điền ở đây": [
+  "Fill in here",
+  "在此填寫"
+ ],
+ "Lời dặn": [
+  "Guidance",
+  "說明"
+ ],
+ "Giá trị": [
+  "Value",
+  "數值"
+ ],
+ "Câu ghi trong thư cho đội": [
+  "Wording used in letters to the team",
+  "致隊伍信件中的寫法"
+ ],
+ "Ở đâu trong thể lệ": [
+  "Where in the programme rules",
+  "規則出處"
+ ],
+ "Tên phần": [
+  "Section name",
+  "部分名稱"
+ ],
+ "Các cách gọi khác, cách nhau bằng dấu ;": [
+  "Other names for it, separated by ;",
+  "其他叫法，以 ; 分隔"
+ ],
+ "Điểm tối đa": [
+  "Maximum score",
+  "滿分"
+ ],
+ "Chấm điều gì": [
+  "What to look for",
+  "評審重點"
+ ],
+ "Bằng chứng đặt cạnh, cách nhau bằng dấu ;": [
+  "Evidence shown next to it, separated by ;",
+  "並列顯示的證據，以 ; 分隔"
+ ],
+ "Tên mốc": [
+  "Event",
+  "事項"
+ ],
+ "Là hạn nộp bài": [
+  "Is the submission deadline",
+  "是否提交截止日"
+ ],
+ "Tên đợt": [
+  "Payment name",
+  "撥款名稱"
+ ],
+ "Phần trăm": [
+  "Percent",
+  "百分比"
+ ],
+ "Chi sau mấy tháng từ ngày bắt đầu": [
+  "Months after the start date",
+  "開始日期後的月數"
+ ],
+ "Tên kỳ": [
+  "Period name",
+  "報告期名稱"
+ ],
+ "Hạn nộp, sau mấy tháng": [
+  "Due, months after the start date",
+  "提交限期（開始日期後的月數）"
+ ],
+ "Mở đợt tiền nào": [
+  "Unlocks which payment",
+  "對應哪一期撥款"
+ ],
+ "Đội phải nộp gì, cách nhau bằng dấu ;": [
+  "What the team must submit, separated by ;",
+  "隊伍須提交的文件，以 ; 分隔"
+ ],
+ "Tên chương trình": [
+  "Programme name",
+  "計劃名稱"
+ ],
+ "Mã chương trình": [
+  "Programme code",
+  "計劃代號"
+ ],
+ "Tài liệu thể lệ": [
+  "Rules document",
+  "規則文件"
+ ],
+ "Giờ chốt nhận bài": [
+  "Closing time",
+  "截止時間"
+ ],
+ "Múi giờ": [
+  "Time zone",
+  "時區"
+ ],
+ "Số ngày cho mỗi lần bổ sung": [
+  "Days allowed for each supplement",
+  "每次補交的日數"
+ ],
+ "Cho AI đọc trang chỉ có ảnh": [
+  "Let AI read image-only pages",
+  "容許 AI 閱讀純圖像頁面"
+ ],
+ "Bàn lại khi tổng điểm lệch quá": [
+  "Discuss again when total scores differ by more than",
+  "總分差距超過此數須再討論"
+ ],
+ "Đội được chọn xác nhận trong (ngày)": [
+  "Selected teams confirm within (days)",
+  "獲選隊伍須於此日數內確認"
+ ],
+ "Đội khác hỏi lại trong (ngày)": [
+  "Other teams may ask questions within (days)",
+  "其他隊伍可於此日數內查詢"
+ ],
+ "Số người tối đa": [
+  "Maximum team size",
+  "隊伍人數上限"
+ ],
+ "Phải có slide .pptx": [
+  "A .pptx deck is required",
+  "必須提交 .pptx 簡報"
+ ],
+ "Phải có link video demo": [
+  "A demo video link is required",
+  "必須提供示範影片連結"
+ ],
+ "Người tự kiểm": [
+  "Checked by a person",
+  "由人手核對"
+ ],
+ "Tên thí sinh sẽ thấy trên trang nộp": [
+  "The name applicants see on the submission page",
+  "申請人在提交頁面看到的名稱"
+ ],
+ "Chữ thường không dấu, số và dấu gạch, ví dụ quy-truong-toi-2027. Mỗi vòng một mã riêng": [
+  "Lower-case letters, digits and hyphens, for example campus-fund-2027. Use a new code for every round",
+  "只用小寫英文字母、數字及連字號，例如 campus-fund-2027。每一輪用不同代號"
+ ],
+ "Tên văn bản ban hành, để ai cũng tra lại được": [
+  "The title of the published document, so that anyone can look it up",
+  "已公布文件的名稱，方便任何人查閱"
+ ],
+ "Giờ:phút trong ngày hạn nộp ở thẻ Mốc": [
+  "Hour:minute on the deadline day given in the Dates sheet",
+  "「日期」工作表所列截止當日的時:分"
+ ],
+ "+08:00 cho Hong Kong, +07:00 cho Việt Nam": [
+  "+08:00 for Hong Kong, +07:00 for Vietnam",
+  "香港填 +08:00，越南填 +07:00"
+ ],
+ "Đội thiếu giấy tờ thì được nộp thêm mấy lần": [
+  "How many times a team with missing documents may send more",
+  "欠缺文件的隊伍可補交多少次"
+ ],
+ "Có hoặc Không. Ảnh không che được tên, email và số điện thoại": [
+  "Yes or No. Names, emails and phone numbers cannot be masked in images",
+  "填「是」或「否」。圖像內的姓名、電郵及電話號碼無法遮蓋"
+ ],
+ "Có hoặc Không": [
+  "Yes or No",
+  "填「是」或「否」"
+ ],
+ "Cho mỗi hồ sơ": [
+  "For each application",
+  "以每份申請計"
+ ],
+ "Phần trăm của điểm tối đa": [
+  "Percent of the maximum score",
+  "佔滿分的百分比"
+ ],
+ "Số điểm trên thang 100": [
+  "Points out of 100",
+  "以 100 分為滿分計"
+ ],
+ "Ba chữ, ví dụ VND hoặc HKD. Để trống nếu chương trình không cấp tiền": [
+  "Three letters, for example HKD. Leave empty if the programme pays no money",
+  "三個字母，例如 HKD。計劃不設撥款則留空"
+ ],
+ "Chỉ ghi số. Để trống nếu mỗi dự án một số khác nhau": [
+  "Digits only. Leave empty if the amount differs between projects",
+  "只填數字。各項目金額不同則留空"
+ ],
+ "Điền từ dòng 3. Đừng sửa hàng này.": [
+  "Fill in from row 3. Do not change this row.",
+  "由第 3 行開始填寫，請勿更改此行。"
+ ],
+ "Ví dụ: Nguyễn Văn A (xóa dòng này)": [
+  "Example: Chan Tai Man (delete this row)",
+  "例如：陳大文（請刪除此行）"
+ ],
+ "Trường B": [
+  "University B",
+  "B 大學"
+ ],
+ "a@truong-b.example": [
+  "a@university-b.example",
+  "a@university-b.example"
+ ],
+ "giáo dục, phần mềm": [
+  "education, software",
+  "教育, 軟件"
+ ],
+ "Ngày ghi dạng ngày của Excel. Tiền chỉ ghi số, không ghi chữ “triệu”.": [
+  "Enter dates as Excel dates. Enter money as digits only, without words such as “million”.",
+  "日期請用 Excel 日期格式。金額只填數字，不要寫「萬」等字。"
+ ],
+ "Quỹ sáng kiến trường học (chương trình mẫu)": [
+  "School Initiative Fund (sample programme)",
+  "學校創意基金（示例計劃）"
+ ],
+ "Quỹ khởi nghiệp (chương trình mẫu)": [
+  "Start-up Fund (sample programme)",
+  "創業基金（示例計劃）"
+ ],
+ "Thể lệ mẫu do Medaka tự đặt, không phải của quỹ thật": [
+  "Sample rules written for Medaka, not those of a real fund",
+  "Medaka 自擬的示例規則，並非真實基金的規則"
+ ],
+ "Thể lệ mẫu do Medaka tự đặt, phỏng theo cách các quỹ vườn ươm chi tiền theo đợt. Không phải thể lệ của quỹ thật": [
+  "Sample rules written for Medaka, modelled on incubator funds that pay in instalments. Not the rules of a real fund",
+  "Medaka 自擬的示例規則，參照培育基金分期撥款的做法，並非真實基金的規則"
+ ],
+ "Có cam kết chưa nhận tiền từ quỹ khác cho cùng dự án": [
+  "Declares that no other fund has paid for the same project",
+  "已聲明同一項目未獲其他基金資助"
+ ],
+ "Có slide trình bày": [
+  "Includes a presentation deck",
+  "附有簡報"
+ ],
+ "Đội không quá 4 người": [
+  "At most 4 team members",
+  "隊伍不多於 4 人"
+ ],
+ "Đội không quá 6 người": [
+  "At most 6 team members",
+  "隊伍不多於 6 人"
+ ],
+ "Đội ngũ": [
+  "Team",
+  "團隊"
+ ],
+ "Tính mới và công nghệ": [
+  "Novelty and technology",
+  "創新與技術"
+ ],
+ "Thị trường và mô hình kinh doanh": [
+  "Market and business model",
+  "市場與商業模式"
+ ],
+ "Kế hoạch và kinh phí": [
+  "Plan and budget",
+  "計劃與經費"
+ ],
+ "Vấn đề và khách hàng": [
+  "Problem and customers",
+  "問題與客戶"
+ ],
+ "Sản phẩm và công nghệ": [
+  "Product and technology",
+  "產品與技術"
+ ],
+ "Công bố kết quả": [
+  "Results announced",
+  "公布結果"
+ ],
+ "Đúng vấn đề của trường": [
+  "Addresses a real school problem",
+  "切合學校的實際問題"
+ ],
+ "Cách làm và an toàn dữ liệu": [
+  "Method and data safety",
+  "做法與資料安全"
+ ],
+ "Kết quả đã thử": [
+  "Tested results",
+  "已測試的成果"
+ ],
+ "Kinh phí hợp lý": [
+  "Reasonable budget",
+  "經費合理"
+ ],
+ "Ai làm phần nào, đội có đủ người cho việc sắp làm không": [
+  "Who does what, and whether the team is large enough for the work ahead",
+  "各人分工，以及人手是否足以完成下一步工作"
+ ],
+ "Ai làm phần nào, mốc ra mắt có làm kịp không": [
+  "Who does what, and whether the launch date is realistic",
+  "各人分工，以及能否如期推出"
+ ],
+ "Khác gì cách đang có, công nghệ đã thử tới đâu": [
+  "How it differs from what exists, and how far the technology has been tested",
+  "與現有做法有何不同，技術測試到哪一步"
+ ],
+ "Ai trả tiền, đã có người dùng hay khách hàng chưa": [
+  "Who pays, and whether there are users or customers yet",
+  "由誰付費，是否已有用戶或客戶"
+ ],
+ "Cột mốc có làm kịp không, từng khoản chi có hợp lý không": [
+  "Whether the milestones are realistic and each cost is reasonable",
+  "里程碑能否如期達成，各項開支是否合理"
+ ],
+ "Vấn đề có thật ở trường, rõ ai đang gặp": [
+  "The problem is real in schools, and it is clear who has it",
+  "問題確實存在於學校，並清楚說明受影響的人"
+ ],
+ "Cách làm rõ ràng; quyền riêng tư và an toàn": [
+  "A clear method, privacy and safety",
+  "做法清晰，兼顧私隱與安全"
+ ],
+ "Đã thử ở đâu, bao lâu, ai đã dùng": [
+  "Where it was tested, for how long and by whom",
+  "在哪裡測試、測試多久、誰曾使用"
+ ],
+ "Tổng kinh phí và từng khoản, khả năng tự nuôi": [
+  "Total budget, each cost, and whether it can sustain itself",
+  "總經費、各項開支，以及能否自負盈虧"
+ ],
+ "Điểm|Có": [
+  "Yes",
+  "有"
+ ],
+ "Khung chung TSSSU của ITC (nhánh TSSSU-O)": [
+  "ITC common framework for TSSSU (TSSSU-O stream)",
+  "創新科技署 TSSSU 共同框架（TSSSU-O）"
+ ],
+ "Công ty đăng ký không quá 2 năm": [
+  "The company was registered no more than 2 years ago",
+  "公司註冊不超過 2 年"
+ ],
+ "Trần tài trợ mỗi năm (HK$)": [
+  "Yearly funding ceiling (HK$)",
+  "每年資助上限（港元）"
+ ],
+ "Người phụ trách không tham gia đội TSSSU khác cùng lúc": [
+  "The person in charge is not in another TSSSU team at the same time",
+  "負責人不得同時參與另一 TSSSU 團隊"
+ ],
+ "Công ty có ít nhất 2 thành viên": [
+  "The company has at least 2 members",
+  "公司最少有 2 名成員"
+ ],
+ "Thành viên đang hoạt động của CUHK giữ trên 50% cổ phần": [
+  "Active CUHK members hold more than 50% of the shares",
+  "中大現職或在學成員持股超過 50%"
+ ],
+ "Công nghệ y tế đạt TRL 3 trở lên": [
+  "Medical technology is at TRL 3 or above",
+  "醫療科技須達 TRL 3 或以上"
+ ],
+ "Đổi mới và công nghệ": [
+  "Innovation and technology",
+  "創新與科技"
+ ],
+ "Khả thi thương mại": [
+  "Commercial viability",
+  "商業可行性"
+ ],
+ "Năng lực đội ngũ": [
+  "Team capability",
+  "團隊能力"
+ ],
+ "Tác động xã hội": [
+  "Social impact",
+  "社會影響"
+ ],
+ "Phỏng vấn xong": [
+  "Interviews completed",
+  "完成面試"
+ ],
+ "Gửi danh sách cho ITC": [
+  "List sent to ITC",
+  "向創新科技署提交名單"
+ ],
+ "Người của trường giữ ít nhất 10% cổ phần": [
+  "University members hold at least 10% of the shares",
+  "大學成員持股最少 10%"
+ ],
+ "Kế hoạch kinh doanh đầy đủ": [
+  "Completeness of the business plan",
+  "商業計劃是否完整"
+ ],
+ "ITC, đoạn 7": [
+  "ITC, para. 7",
+  "創新科技署，第 7 段"
+ ],
+ "CUHK, mục 3.5 và chú thích 4": [
+  "CUHK, section 3.5 and note 4",
+  "CUHK，第 3.5 節及註 4"
+ ],
+ "CUHK, mục 5.4 (giữa tháng 12)": [
+  "CUHK, section 5.4 (mid-December)",
+  "CUHK，第 5.4 節（12 月中）"
+ ]
+}

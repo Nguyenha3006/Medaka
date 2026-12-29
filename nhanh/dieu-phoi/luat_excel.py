@@ -17,7 +17,9 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
+import bang_tieng  # noqa: E402
 import chuong_trinh  # noqa: E402
+import kenh  # noqa: E402
 import lap_ban  # noqa: E402
 import lich  # noqa: E402
 import vong_mo  # noqa: E402
@@ -33,7 +35,7 @@ CHUNG = {
     "Múi giờ": ("nhan-ho-so", "mui_gio", "mui", "+08:00 cho Hong Kong, +07:00 cho Việt Nam"),
     "Số lần được bổ sung": ("van-hanh", "bo_sung_lan", int, "Đội thiếu giấy tờ thì được nộp thêm mấy lần"),
     "Số ngày cho mỗi lần bổ sung": ("van-hanh", "bo_sung_ngay", int, ""),
-    "Cho AI đọc trang chỉ có ảnh": ("van-hanh", "ai_doc_anh", bool, "Có hoặc Không. Ảnh không che được email và số điện thoại"),
+    "Cho AI đọc trang chỉ có ảnh": ("van-hanh", "ai_doc_anh", bool, "Có hoặc Không. Ảnh không che được tên, email và số điện thoại"),
     "Số giám khảo ít nhất": ("cham-diem", "so_giam_khao_toi_thieu", int, "Cho mỗi hồ sơ"),
     "Bàn lại khi một tiêu chí lệch quá (%)": ("cham-diem", "lech_tieu_chi_phan_tram", int, "Phần trăm của điểm tối đa"),
     "Bàn lại khi tổng điểm lệch quá": ("cham-diem", "lech_tong", int, "Số điểm trên thang 100"),
@@ -50,10 +52,10 @@ THE = {"Điều kiện": ("Điều kiện", "Giá trị", "Câu ghi trong thư c
 TEN_BC = {**lap_ban.TEN, "demo_video": "Video demo"}
 CAN_XEP = [*dict.fromkeys([*lap_ban.Y_CHINH, *lap_ban.SO_LIEU, "budget", "demo_video"])]
 # Chỗ bỏ trống ở cột bằng chứng thì đoán theo tên tiêu chí. Chỉ để giám khảo tìm cho nhanh, không ảnh hưởng điểm.
-DOAN = [("tong_kinh_phi|kinh phi|ngan sach|chi phi|tai chinh|kinh doanh|thi truong|budget|cost|market|business|commercial", ("total_budget", "budget", "price_per_month", "monthly_revenue", "annual_revenue")),
-        ("doi ngu|nhan su|nang luc|team|capab", ("so_thanh_vien", "launch_date")), ("van de|nhu cau|thuc trang|problem|need|pain|relevan", ("pain_points",)),
-        ("giai phap|cach lam|cong nghe|ky thuat|doi moi|sang tao|solution|techn|innovat", ("technical_solution", "accuracy")),
-        ("ket qua|tac dong|hieu qua|trien khai|thu nghiem|impact|outcome|result|traction|implement", ("expected_outcomes", "pilot_weeks", "active_users", "registered_users", "partner_schools", "classrooms", "demo_video"))]
+DOAN = [("tong_kinh_phi|kinh phi|ngan sach|chi phi|tai chinh|kinh doanh|thuong mai|經費|預算|開支|商業|市場|thi truong|budget|cost|market|business|commercial", ("total_budget", "budget", "price_per_month", "monthly_revenue", "annual_revenue")),
+        ("doi ngu|團隊|人手|nhan su|nang luc|team|capab", ("so_thanh_vien", "launch_date")), ("van de|問題|需要|需求|nhu cau|thuc trang|problem|need|pain|relevan", ("pain_points",)),
+        ("giai phap|技術|科技|創新|方案|做法|cach lam|cong nghe|ky thuat|doi moi|sang tao|solution|techn|innovat", ("technical_solution", "accuracy")),
+        ("ket qua|成果|成效|影響|試驗|tac dong|hieu qua|trien khai|thu nghiem|impact|outcome|result|traction|implement", ("expected_outcomes", "pilot_weeks", "active_users", "registered_users", "partner_schools", "classrooms", "demo_video"))]
 
 
 def _tran(x):
@@ -71,7 +73,7 @@ def _slug(x, cu=()):
 
 # --- Mẫu để tải về
 
-def mau(ma=None):
+def mau(ma=None, tieng="vi"):
     ma = ma or chuong_trinh.DANG_CHAY
     k, nhan = khuon.nap(ma), chuong_trinh.nhan_ho_so(ma)
     muc = {t: chuong_trinh.muc(t, ma) or {} for t in ("van-hanh", "cham-diem", "thong-bao")} | {"nhan-ho-so": nhan}
@@ -94,7 +96,9 @@ def mau(ma=None):
         ws.append([ten, co(q["gia_tri"]) if q else "Không" if t != "so_thanh_vien" else None, q and q["noi_dung"], q and q["nguon"]])
     for q in theo.values():
         if q["truong"] not in DIEU_KIEN.values():
-            ws.append([q["noi_dung"], "Người tự kiểm", q["noi_dung"], q["nguon"]])
+            so = q["gia_tri"] if type(q["gia_tri"]) in (int, float) else None
+            cau = q["noi_dung"] + (f": {so:,}".replace(",", ".") if so and str(so) not in q["noi_dung"] else "")   # “Trần tài trợ mỗi năm (HK$)” phải kèm con số
+            ws.append([cau, "Người tự kiểm", cau, q["nguon"]])
     ws = wb.create_sheet("Phần bắt buộc")
     ws.append(THE["Phần bắt buộc"])
     for p in k["phan_bat_buoc"].values():
@@ -129,13 +133,13 @@ def mau(ma=None):
         hang[0].fill, hang[0].number_format = PatternFill("solid", fgColor="FFF7D6"), "@"
     ra = io.BytesIO()
     wb.save(ra)
-    return ra.getvalue()
+    return bang_tieng.sang(ra.getvalue(), tieng)
 
 
 # --- Đọc tệp người tải lên
 
 def _co_khong(x):
-    return {"co": True, "yes": True, "true": True, "x": True, "khong": False, "no": False, "false": False}.get(_tran(x))
+    return {"co": True, "yes": True, "true": True, "x": True, "是": True, "有": True, "khong": False, "no": False, "false": False, "否": False, "沒有": False, "没有": False}.get(_tran(x))
 
 
 def _o(x, kieu):
@@ -179,7 +183,7 @@ def _hang(wb, the, loi, bat_buoc=True):
         loi.append(f"Thiếu thẻ “{the}”. Tải lại mẫu rồi điền vào đúng các thẻ có sẵn.")
         return []
     n = len({**THE, **THE_TIEN}.get(the, "abc"))
-    ra = [(i, [c.strip() if isinstance(c, str) else c for c in (*h, *[None] * n)][:n]) for i, h in enumerate(ws.iter_rows(min_row=2, max_row=500, values_only=True), 2)]
+    ra = [(i, [c.strip() if isinstance(c, str) else c for c in (*h, *[None] * n)][:n]) for i, h in enumerate(ws.iter_rows(min_row=2, max_row=500, max_col=n, values_only=True), 2)]
     return [(i, h) for i, h in ra if any(x not in (None, "") for x in h)]
 
 
@@ -223,15 +227,17 @@ def _doc_tien(wb, dien, loi):
 
 
 def _tach(x):
-    return [y.strip() for y in re.split(r"[;\n]", str(x or "")) if y.strip()]
+    return [y.strip() for y in re.split(r"[;；\n]", str(x or "")) if y.strip()]
 
 
 def doc(noi_dung):
     """(chương trình, các lỗi). Chương trình có đúng dạng của một tệp cau-hinh/chuong-trinh/<mã>.json."""
+    kenh.xet_excel(noi_dung)
     try:
         wb = openpyxl.load_workbook(io.BytesIO(noi_dung), data_only=True)
     except Exception as e:   # openpyxl ném nhiều loại lỗi khác nhau khi tệp hỏng hoặc có mật khẩu
         raise LoiSo("Không mở được tệp này. Medaka đọc bộ luật ở tệp .xlsx làm từ mẫu tải về, hoặc tệp .json.") from e
+    bang_tieng.ve_viet(wb, {"Thông tin": ["Mục"], **THE, **THE_TIEN}, {"Thông tin": [*CHUNG, *TIEN], "Điều kiện": list(DIEU_KIEN)})
     loi, muc, chung = [], {"van-hanh": {}, "nhan-ho-so": {}, "cham-diem": {"cach_gop": "trung bình", "hieu_chinh_irt": False}, "thong-bao": {}}, {}
     dien = {_tran(h[0]): h[1] for _, h in _hang(wb, "Thông tin", loi)}
     if loi:
@@ -273,7 +279,7 @@ def doc(noi_dung):
         d["phan_bat_buoc"].append({"id": ma, "ten": str(ten), "nguon": o or nguon, "cach_goi": cach})
     co = {_tran(c) for p in d["phan_bat_buoc"] for c in p["cach_goi"]}
     d["slide_khac"] = [x for x in d["slide_khac"] if _tran(x) not in co]
-    nguoc, xep = {_tran(v): k for k, v in TEN_BC.items()}, []
+    nguoc, xep = {_tran(bang_tieng.cau(v, t)): k for k, v in TEN_BC.items() for t in ("en", "zh", "vi")}, []
     for i, (ten, diem, y, o, bc) in _hang(wb, "Tiêu chí", loi):
         so = float(diem) if isinstance(diem, (int, float)) and not isinstance(diem, bool) else _o(diem, int)
         if not ten or so is None:

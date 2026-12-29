@@ -14,6 +14,7 @@ import pypdfium2
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
+import khoa_pdf  # noqa: E402
 from dich_ai import so_chuan  # noqa: E402
 from chuong_trinh import khuon  # noqa: E402
 
@@ -218,11 +219,12 @@ def kiem(html, so_db, ho_so):
 
 def kiem_pdf(pdf, html, mot_trang):
     """Bản PDF phải mang đúng những con số của bản đã soát, và bản giới thiệu phải vừa một trang."""
-    d = pypdfium2.PdfDocument(pdf)
-    try:
-        chu, n = " ".join(t.get_textpage().get_text_range() for t in d), len(d)
-    finally:
-        d.close()
+    with khoa_pdf.KHOA:
+        d = pypdfium2.PdfDocument(pdf)
+        try:
+            chu, n = " ".join(t.get_textpage().get_text_range() for t in d), len(d)
+        finally:
+            d.close()
     a, b = _so(chu), _so(" ".join(ET.fromstring(html).find("body").itertext()))
     loi = [f"PDF có số lạ: {x}" for x in sorted(a - b)] + [f"PDF thiếu số: {x}" for x in sorted(b - a)]
     return loi + ([f"bản giới thiệu dài {n} trang"] if mot_trang and n != 1 else [])

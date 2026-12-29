@@ -95,11 +95,11 @@ Sổ chỉ ghi thêm, không sửa đè, và có nhật ký ai ghi gì lúc nào
 | `lan_chay` | Nhánh 1, 2, 3 | Thời gian, mô hình, phiên bản lời dặn và bộ luật, lỗi nếu có |
 | `nguon_phat_hien` | Nhánh 2, 3 | Phát hiện nào dựa trên bằng chứng nào |
 
-Giới hạn: trigger không chặn được người mở thẳng tệp cơ sở dữ liệu rồi gỡ trigger hoặc xóa tệp. Tên người quyết do họ tự gõ, chưa có đăng nhập. Chưa chạy thử trên PostgreSQL. Bảng cho nhánh 4 đến 7 chưa có.
+Giới hạn: trigger không chặn được người mở thẳng tệp cơ sở dữ liệu rồi gỡ trigger hoặc xóa tệp. Tên người quyết lấy từ tài khoản đang đăng nhập (`may-chu/tai_khoan.py`, `may-chu/cua.py`), không lấy tên trình duyệt gửi lên. Có sáu vai: chủ vòng, người soát, hội đồng, giám khảo, giữ tiền, chỉ xem. Chưa chạy thử trên PostgreSQL. Bảng cho nhánh 4 đến 7 chưa có.
 
 ### An toàn
 
-**Nội dung tệp chỉ là dữ liệu, không phải lệnh.** Chữ ẩn bị gắn cờ và không gửi cho AI. AI đọc hồ sơ không có quyền gửi thư, đổi điểm hay đổi bộ luật, nên câu lệnh giấu trong tệp không kích hoạt được việc gì. Email và số điện thoại được che trước khi gửi cho AI; tên người thì chưa che được.
+**Nội dung tệp chỉ là dữ liệu, không phải lệnh.** Chữ ẩn bị gắn cờ và không gửi cho AI. AI đọc hồ sơ không có quyền gửi thư, đổi điểm hay đổi bộ luật, nên câu lệnh giấu trong tệp không kích hoạt được việc gì. Email, số điện thoại, số giấy tờ và tên người được đổi thành nhãn trước khi gửi cho AI, câu trả lời về thì đổi lại (`nhanh/ai/che_ten.py`). Máy tìm tên theo họ, chức danh và danh sách thành viên nên tên lạ vẫn có thể lọt; trang chỉ có ảnh thì gửi nguyên.
 
 **Nơi gọi AI (cập nhật 28/12/2026):** 12 nơi: Gemini, OpenAI, Anthropic, DeepSeek, Qwen, Kimi, GLM, Grok, OpenRouter, SCNet, Ollama trên máy, hoặc một nơi riêng cùng kiểu gọi với OpenAI. Mỗi lúc một nơi, chọn bằng `MEDAKA_AI` trong `.env`. Có nhiều khóa mà chưa chọn thì không gọi nơi nào. Khóa chỉ đọc từ `.env`, chỉ gửi tới địa chỉ của đúng hãng đó. Nơi đang chọn bị lỗi thì báo lỗi, không tự gửi hồ sơ sang nơi khác. Màn hình và trang nộp ghi đúng nơi nhận. Có nơi chỉ hứa trả về JSON, không hứa đúng khuôn, nên mã kiểm khuôn trước khi dùng.
 
@@ -179,6 +179,8 @@ Giới hạn: mỗi câu hỏi tối đa **hai lượt**. Chưa rõ thì chuyể
 ### Nhánh 7. Quản lý dự án
 - **Tham khảo:** bằng chứng mỏng nhất. Có nghiên cứu dùng mô hình ngôn ngữ lấy nguyên nhân chậm tiến độ từ 44 báo cáo tuần, nhưng trong ngành xây dựng. [16] Kiểm toán Mỹ năm 2025 đếm gần 1.000 báo cáo cuối kỳ của NIH bị trễ. [17]
 - **Chọn:** mã theo dõi hạn, tiền và cột mốc. AI đọc báo cáo và đối chiếu với cam kết ban đầu. Không dự đoán dự án thất bại khi chưa có dữ liệu lịch sử. Giải ngân luôn chờ người duyệt.
+- **Soát chứng từ (thêm 28/12/2026):** mã đọc số tiền, ngày và số hóa đơn trong từng chứng từ, so với dòng chi trong bảng, tìm chứng từ dùng hai lần trong một dự án hoặc giữa hai dự án. Máy phân biệt số tổng với từng dòng, giảm giá, tiền cọc, loại tiền, và nhiều dòng chi cộng lại lớn hơn một hóa đơn. Dùng hai lần thì xét cùng người bán và cùng số hóa đơn, nên hai cửa hàng khác nhau cùng có hóa đơn số 45 thì không báo. Số tiền viết bằng chữ tiếng Việt và chữ Trung thì đọc được, tiếng Anh thì chưa. Chứng từ chỉ có ảnh thì người mở xem.
+- **Phiếu chấm trên màn hình (thêm 28/12/2026):** giám khảo khai có quan hệ thì phiếu không được tính và không tự rút lại được, người phân công xem lại và ghi lý do. Bảng Excel không thay phiếu đã nộp nếu người nạp chưa xác nhận.
 - **Lịch và đợt tiền (thêm 27/12/2026):** hồ sơ được chọn thì người lập lịch ngay, mỗi kỳ báo cáo mở khóa một đợt tiền. Mã tính hạn, nhắc trước, soạn thư nhắc; người duyệt lịch, duyệt thư, duyệt từng đợt. Mỗi mốc đều ghi giờ và tên người. Lý do chọn: báo cáo ngày 31/3/2026 của Ủy ban Kiểm toán Hong Kong về quỹ SIE thấy 49% báo cáo nộp trễ, tiền phải ngưng tới khi nhận xong báo cáo, và ngày của các bước chính không được ghi lại. [18]
 
 ## 5. Mức độ được quan tâm (tra ngày 25/12/2026)
@@ -210,10 +212,10 @@ Bảng này ghi phần có sẵn lúc bắt đầu ghép. Tình trạng hiện n
 |---|---|---|
 | `loi/doc_tep.py`, `loi/so.py`, `loi/ai_doc.py` | Nhánh 1 | Video, nhiều kênh nhận (sau) |
 | `khuon/` | Bộ luật chương trình, nhánh 2 | AI đề xuất luật từ thể lệ, kiểm tra xung đột lợi ích |
-| `loi/kiem.py` | Nhánh 2, 3 | Còn thiếu tính lại ngoài bảng ngân sách, hai mức kết quả, đọc lại nguồn, bất thường theo thống kê |
+| `loi/kiem.py` | Nhánh 2, 3 | Còn thiếu tính lại ngoài bảng ngân sách, hai mức kết quả, đọc lại nguồn. Số khác xa cả vòng đã có ở `nhanh/dieu-phoi/vong.py` |
 | `loi/hieu_chinh.py`, `irt/` | Nhánh 5 | Soát bảng điểm, khoảng chênh điểm, gom nhận xét; đổi Rasch thành mặc định tắt và sửa cảnh báo nhầm |
 | `n8n/medaka.json` | Điều phối | Đã chạy trong n8n thật, đủ 7 nhánh; chưa chạy trên máy chủ chung |
-| `loi/so_cai.py`, `loi/nhanh.py` | Sổ hồ sơ chung | Đăng nhập và phân quyền theo người, thử PostgreSQL, bảng cho nhánh 4 đến 7 |
+| `loi/so_cai.py`, `loi/nhanh.py` | Sổ hồ sơ chung | Thử PostgreSQL. Đăng nhập và phân quyền theo người đã có ở `may-chu/` |
 
 ## 7. Thứ tự làm
 

@@ -365,17 +365,29 @@ class DoiSlide(unittest.TestCase):
     def test_pdf_khac_so_slide_hoac_hong_thi_khong_dung(self):
         mau = next((duong_dan.DEMO / "slide-pdf").iterdir())
 
-        def gia(lenh, **_):
+        def gia(lenh, *_):
             d = Path(lenh[lenh.index("--outdir") + 1])
             import pypdfium2
             a, b = pypdfium2.PdfDocument(mau), pypdfium2.PdfDocument.new()
             b.import_pages(a, [0])
             b.save(d / "a.pdf")
-        with mock.patch.object(doi_slide, "libreoffice", lambda: "lo"), mock.patch.object(doi_slide.subprocess, "run", gia):
+        with mock.patch.object(doi_slide, "libreoffice", lambda: "lo"), mock.patch.object(doi_slide, "_chay_kin", gia):
             xong, hong = doi_slide.doi(self.so)
         self.assertEqual(xong, 0)
         self.assertTrue(all("nhưng PDF có 1 trang" in x for x in hong.values()))
         self.assertFalse((self.so / "slide-pdf").exists() and list((self.so / "slide-pdf").iterdir()))
+
+    def test_qua_gio_hay_qua_bo_nho_thi_noi_ro(self):
+        for loi, cau in ((doi_slide.QuaBoNho("x"), "cần hơn 2,5 GB bộ nhớ"), (doi_slide.subprocess.TimeoutExpired("lo", 180), "hơn 3 phút chưa xong"), (OSError(), "LibreOffice không mở được tệp")):
+            with mock.patch.object(doi_slide, "libreoffice", lambda: "lo"), mock.patch.object(doi_slide, "_chay_kin", side_effect=loi):
+                xong, hong = doi_slide.doi(self.so)
+            self.assertEqual(xong, 0)
+            self.assertTrue(hong and all(cau in x for x in hong.values()), hong)
+
+    @unittest.skipUnless(doi_slide.libreoffice(), "máy này không có LibreOffice")
+    def test_libreoffice_that_qua_tran_thi_bi_tat(self):
+        with mock.patch.object(doi_slide, "TRAN", 30 << 20), self.assertRaises(doi_slide.QuaBoNho):
+            doi_slide.doi_mot(doi_slide.libreoffice(), self.so / "tep" / doi_slide._chua_doi(self.so)[0], self.so.parent / "ra" / "a.pdf")
 
     @unittest.skipUnless(doi_slide.libreoffice(), "máy này không có LibreOffice")
     def test_doi_that_bang_libreoffice(self):

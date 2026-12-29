@@ -1,9 +1,11 @@
-"""Lời tiếng Việt cho cảnh báo và thư nháp. Không gọi AI: cùng dữ liệu thì luôn ra cùng câu chữ.
+"""Lời cho cảnh báo (tiếng Việt) và thư nháp (tiếng Việt, Anh, Trung). Không gọi AI: cùng dữ liệu thì luôn ra cùng câu chữ.
 
 Mỗi cảnh báo có hai câu cho thư: "sua" yêu cầu sửa, "hoi" nhờ làm rõ và không khẳng định đội sai.
 """
 import re
 from decimal import Decimal
+
+import dich
 
 TEN = {"active_users": "Số người đang dùng", "registered_users": "Số người đăng ký", "accuracy": "Độ chính xác", "so_thanh_vien": "Số thành viên",
        "danh_sach_thanh_vien": "Danh sách thành viên", "monthly_revenue": "Doanh thu một tháng", "annual_revenue": "Doanh thu một năm",
@@ -169,21 +171,46 @@ def dien_ta(p):
     return {"ten": ten, "tom_tat": tho, "sua": f"{ten}: {tho}. Đề nghị đội sửa.", "hoi": f"{ten}: {tho}. Nhờ đội làm rõ giúp."}
 
 
-def loi_them(x):
-    """Câu cho thư của lỗi do người thêm. Giữ nguyên lời người xem viết."""
+_DUOI = {"vi": (" Đề nghị đội sửa.", " Nhờ đội làm rõ giúp."), "en": (" Please correct this.", " Please clarify this."), "zh": ("請更正。", "請說明。")}
+
+
+def loi_them(x, tieng="vi"):
+    """Câu cho thư của lỗi do người thêm. Giữ nguyên lời người xem viết, thư tiếng nào cũng vậy."""
     nd = x["noi_dung"].rstrip()
-    nd += "" if nd[-1:] in ".?!" else "."
-    return f"{noi(x)}: {nd}" + (" Đề nghị đội sửa." if x["xu_ly"] == "dung_la_loi" else "" if nd.endswith("?") else " Nhờ đội làm rõ giúp.")
+    nd += "" if nd[-1:] in ".?!。？！" else "。" if tieng == "zh" and dich.HAN.search(nd[-1:]) else "."
+    sua, ro = _DUOI[tieng]
+    return f"{dich.dich(noi(x), tieng)}{'：' if tieng == 'zh' else ': '}{nd}" + (sua if x["xu_ly"] == "dung_la_loi" else "" if nd[-1] in "?？" else ro)
 
 
-def thu(ten_doi, sua, hoi, han=None, bao_cao=False):
-    """Thư nháp, hoặc None nếu chưa có mục nào để hỏi hay yêu cầu sửa. han: ngày cuối nhận bản bổ sung theo bộ luật."""
+THU = {
+    "vi": {"chao": "Chào đội {ten},", "mo": "Cảm ơn đội đã nộp {viec}, ban tổ chức cần đội giúp mấy điểm sau.",
+           "ho_so": "hồ sơ. Trước khi chuyển sang vòng chấm", "bao_cao": "báo cáo. Trước khi cập nhật phần theo dõi dự án",
+           "sua": "Những điểm cần sửa:", "hoi": "Những điểm nhờ đội làm rõ:", "han_ho_so": "Nhờ đội gửi lại đủ bộ hồ sơ đã bổ sung, hạn {han}.", "han_bao_cao": "Nhờ đội gửi lại đủ bộ báo cáo đã bổ sung, hạn {han}.",
+           "ket": "Nếu chỗ nào chúng tôi đọc chưa đúng, đội cứ trả lời thư này.", "ky": "Ban tổ chức"},
+    "en": {"chao": "Dear {ten} team,", "mo": "Thank you for submitting your {viec}, the organisers need your help with the points below.",
+           "ho_so": "application. Before it moves on to scoring", "bao_cao": "report. Before we update the project record",
+           "sua": "Points to correct:", "hoi": "Points to clarify:", "han_ho_so": "Please send the full updated application by {han}.", "han_bao_cao": "Please send the full updated report by {han}.",
+           "ket": "If we have misread anything, please reply to this letter and tell us.", "ky": "The organisers"},
+    "zh": {"chao": "致 {ten} 團隊：", "mo": "感謝你們提交{viec}，主辦機構希望你們協助處理以下各點。",
+           "ho_so": "申請。在進入評分階段之前", "bao_cao": "報告。在更新項目記錄之前",
+           "sua": "需要更正的地方：", "hoi": "需要說明的地方：", "han_ho_so": "請於 {han}或之前重新提交完整的申請文件。", "han_bao_cao": "請於 {han}或之前重新提交完整的報告。",
+           "ket": "如果我們有任何誤讀，請直接回覆本函告知。", "ky": "主辦機構"}}
+
+
+def thu(ten_doi, sua, hoi, han=None, bao_cao=False, tieng="vi"):
+    """Thư nháp, hoặc None nếu chưa có mục nào để hỏi hay yêu cầu sửa. han: ngày cuối nhận bản bổ sung theo bộ luật. sua, hoi: các câu đã ở đúng thứ tiếng của thư."""
     if not sua and not hoi:
         return None
-    doan = [f"Chào đội {ten_doi},", "Cảm ơn đội đã nộp " + ("báo cáo. Trước khi cập nhật phần theo dõi dự án" if bao_cao else "hồ sơ. Trước khi chuyển sang vòng chấm") + ", ban tổ chức cần đội giúp mấy điểm sau."]
-    for dau, ds in (("Những điểm cần sửa:", sua), ("Những điểm nhờ đội làm rõ:", hoi)):
+    t, loai = THU[tieng], "bao_cao" if bao_cao else "ho_so"
+    doan = [t["chao"].format(ten=ten_doi), t["mo"].format(viec=t[loai])]
+    for dau, ds in ((t["sua"], sua), (t["hoi"], hoi)):
         if ds:
             doan.append("\n".join([dau, *(f"{i}. {c}" for i, c in enumerate(ds, 1))]))
     if han:
-        doan.append(f"Nhờ đội gửi lại đủ bộ {'báo cáo' if bao_cao else 'hồ sơ'} đã bổ sung, hạn {han.day}/{han.month}/{han.year}.")
-    return "\n\n".join([*doan, "Nếu chỗ nào chúng tôi đọc chưa đúng, đội cứ trả lời thư này.", "Ban tổ chức"])
+        doan.append(t["han_" + loai].format(han=dich.ngay(han, tieng)))
+    return "\n\n".join([*doan, t["ket"], t["ky"]])
+
+
+def tieng_thu(chu):
+    """Thư máy soạn đang ở thứ tiếng nào, nhìn theo lời chào do chính máy viết. None nếu không phải thư máy soạn."""
+    return next((t for t, dau in (("en", "Dear "), ("zh", "致 "), ("vi", ("Chào đội ", "Kính gửi đội "))) if str(chu or "").startswith(dau)), None)

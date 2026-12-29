@@ -2,6 +2,7 @@
 import io
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -20,12 +21,17 @@ from ai_doc import LoiAI
 from kiem_ban import kiem
 from so_cai import LoiSo
 from so_theo_doi import SoTheoDoi
+from test_kenh import PDF
 
 HO_SO = duong_dan.HO_SO_MAU / "B03"
 
 
 def tep(*duoi):
     return [(f.name, f.read_bytes()) for f in sorted(HO_SO.iterdir()) if f.suffix in duoi]
+
+
+def pdf(so):
+    return PDF + f"\n% {so}".encode()
 
 
 def khong_ai(*a, **k):
@@ -91,6 +97,56 @@ class Nhan(unittest.TestCase):
         for ma in ("", " ", "a/b", "a\\b", "a#b", "a?b", "a%b", "x" * 81):
             with self.assertRaisesRegex(LoiSo, "Mã hồ sơ"):
                 nhan.ho_so(self.so, ma, tep(".pptx"))
+
+    def _cu(self, *ma):
+        """Hồ sơ đã nằm trong sổ từ trước khi có luật về mã."""
+        for i, m in enumerate(ma):
+            self.so.nop(m, nhan._tach([("cu.pdf", pdf(i))]))
+
+    def test_trung_khit_thi_dung_dung_ma_do(self):
+        self.duyet()
+        self._cu("k9", "K9", "B02")
+        for go, ra in (("K9", "K9"), ("k9", "k9"), (" K9 ", "K9"), ("b02", "B02")):
+            self.assertEqual(nhan.ma_dung(self.so, go), ra)
+            self.assertEqual(nhan.ho_so(self.so, go, [("a.pdf", pdf(go))])["ho_so"], ra)
+        self.assertEqual([self.so.phien_ban_moi_nhat(m) for m in ("K9", "k9", "B02", "b02")], [3, 2, 2, 0])
+        self._cu("HS-a", "hs-A")
+        with self.assertRaisesRegex(LoiSo, "2 hồ sơ có mã chỉ khác chữ hoa chữ thường: HS-a, hs-A"):   # đoán thì có thể ghi đè bài của đội khác
+            nhan.ho_so(self.so, "HS-A", [("a.pdf", pdf("x"))])
+
+    def test_ma_cu_co_ky_tu_la_van_nop_ban_moi_duoc(self):
+        self.duyet()
+        cu = ("HK&K1", "K+1", "K,1", "K’4", "x" * 90)
+        self._cu(*cu)
+        for ma in cu:
+            self.assertEqual((nhan.ho_so(self.so, ma, [("a.pdf", pdf("moi"))])["phien_ban"], nhan.ho_so(self.so, ma.lower(), [("b.pdf", pdf("them"))], giu_tep_cu=True)["phien_ban"]), (2, 3), ma)
+        for ma in ("HK&K2", "K+2", "K,2", "x" * 91):   # mã mới thì vẫn theo luật
+            with self.assertRaisesRegex(LoiSo, "Mã hồ sơ"):
+                nhan.ho_so(self.so, ma, [("a.pdf", pdf("moi"))])
+
+    def test_hai_cach_viet_toi_cung_luc_thi_vao_mot_ho_so(self):
+        self.duyet()
+        that = nhan._tach
+
+        def chen(ds):   # đúng lúc đang đọc tệp của "K2" thì "k2" vào sổ
+            nhan._tach = that
+            nhan.ho_so(self.so, "k2", [("a.pdf", pdf(1))])
+            return that(ds)
+        with mock.patch.object(nhan, "_tach", chen):
+            x = nhan.ho_so(self.so, "K2", [("a.pdf", pdf(2))])
+        self.assertEqual((x["ho_so"], x["phien_ban"], self.so.phien_ban_moi_nhat("K2")), ("k2", 2, 0))
+        # Hai kết nối riêng tới cùng một sổ, như hai tiến trình.
+        cho, ra = threading.Barrier(2), []
+
+        def nop(ma):
+            so = SoTheoDoi(self.so.thu_muc)
+            cho.wait()
+            ra.append(nhan.ho_so(so, ma, [("a.pdf", pdf(ma))]))
+        for a, b in (("m1", "M1"), ("Đội 2", "ĐỘI 2"), ("q3", "Q3")):
+            ra.clear()
+            ds = [threading.Thread(target=nop, args=(m,)) for m in (a, b)]
+            [t.start() for t in ds], [t.join() for t in ds]
+            self.assertEqual((len({x["ho_so"] for x in ra}), sorted(x["phien_ban"] for x in ra)), (1, [1, 2]), (a, ra))
 
     def test_nop_bo_sung_giu_tep_cu(self):
         self.duyet()

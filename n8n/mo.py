@@ -16,12 +16,13 @@ from pathlib import Path
 DAY = Path(__file__).parent
 sys.path.insert(0, str(DAY.parent))
 import duong_dan  # noqa: E402
+import cua  # noqa: E402
 from may_chu import chuan_bi, loi_chao  # noqa: E402
 
 GOC = duong_dan.GOC
 N8N = Path(os.environ.get("MEDAKA_N8N") or GOC.parent / "medaka-n8n")
 MA_LUONG = "medakaLuongChinh"
-CONG = {"màn hình": (8020, "/api/tong"), "API": (8016, "/suc-khoe"), "n8n": (5678, "/healthz/readiness")}
+CONG = {"màn hình": (8020, "/api/may"), "API": (8016, "/suc-khoe"), "n8n": (5678, "/healthz/readiness")}
 
 
 def _song(cong, duong):
@@ -42,12 +43,19 @@ def _n8n(*lenh, **k):
 
 
 def nhap():
-    for lenh in (("import:workflow", f"--input={DAY / 'medaka.json'}"), ("publish:workflow", f"--id={MA_LUONG}")):
-        a, k = _n8n(*lenh, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        r = subprocess.run(a, **k)
-        if r.returncode:
-            sys.exit(f"n8n {lenh[0]} hỏng:\n{(r.stdout + r.stderr)[-1500:]}")
-    (N8N / "du-lieu" / "da-nhap").touch()
+    """Khóa máy được điền vào một bản tạm rồi xóa bản đó; medaka.json trong thư mục này không có khóa."""
+    tam = N8N / "du-lieu" / "medaka-tam.json"
+    tam.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        tam.write_text((DAY / "medaka.json").read_text(encoding="utf-8").replace("__KHOA_MAY__", cua.khoa_may(tao=True)), encoding="utf-8")
+        for lenh in (("import:workflow", f"--input={tam}"), ("publish:workflow", f"--id={MA_LUONG}")):
+            a, k = _n8n(*lenh, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            r = subprocess.run(a, **k)
+            if r.returncode:
+                sys.exit(f"n8n {lenh[0]} hỏng:\n{(r.stdout + r.stderr)[-1500:]}")
+    finally:
+        tam.unlink(missing_ok=True)
+    (N8N / "du-lieu" / "da-nhap-khoa").touch()
 
 
 def mo(so, nhap_lai=False):
@@ -55,7 +63,7 @@ def mo(so, nhap_lai=False):
         sys.exit(f"Đang có chương trình khác dùng cổng của {', '.join(ban)}. Tắt chương trình đó trước.")
     if not (N8N / "node_modules/n8n").exists():
         sys.exit(f"Chưa có n8n ở {N8N}. Cài bằng: npm install n8n@2.50.20 trong thư mục đó.")
-    if nhap_lai or not (N8N / "du-lieu" / "da-nhap").exists():
+    if nhap_lai or not (N8N / "du-lieu" / "da-nhap-khoa").exists():
         print("Đang nhập luồng vào n8n...", flush=True)
         nhap()
     chay = [subprocess.Popen([sys.executable, "-W", "ignore", "-c", "import sys, uvicorn, may_chu; a = may_chu.tao_app(sys.argv[1]); may_chu.mo_tu_nhan(a); uvicorn.run(a, host='127.0.0.1', port=8020, log_level='warning')", str(so)], cwd=duong_dan.MAY_CHU)]

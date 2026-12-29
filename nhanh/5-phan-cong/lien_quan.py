@@ -6,28 +6,91 @@ Tên và đơn vị viết bằng chữ Trung thì so ở ten_han.py.
 import re
 import sys
 import unicodedata
+from difflib import SequenceMatcher
 from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ten_han  # noqa: E402
 from ten_han import HAN, co  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parents[1] / "ai"))
+from tu_ten import TEN_ANH, TEN_ANH_HAI_NGHIA  # noqa: E402
+
+TEN_ANH_THUONG = {x.casefold() for x in TEN_ANH | TEN_ANH_HAI_NGHIA}
 
 CHUNG = {"gmail.com", "yahoo.com", "yahoo.com.vn", "outlook.com", "hotmail.com", "icloud.com", "proton.me", "example.com", "example.org"}
 KHAI = re.compile(r"khai báo (?:quan hệ|lợi ích|xung đột)|xung đột lợi ích|quan hệ lợi ích|conflicts? of interest|declaration of interest", re.I)
-KHONG = {"", "khong", "khong co", "none", "no", "nil", "n/a"}
-# "Không có quan hệ nào với các đội trong vòng này", "Chưa từng làm việc với đội nào"
-KHONG_CO = re.compile(r"(?:(?:toi|minh|hien|em) )*(?:khong|chua)(?: he| tung)?(?: co)?(?: bat ky| bat cu| moi)?(?: moi)? (?:quan he|xung dot|lien quan|loi ich|quen|biet|huong dan|lam viec|co van|gi|ai)\b|no (?:conflicts?|relationships?|relations?)\b|(?:khong|none|nil|no|n/a)$")
-TRU = re.compile(r"\b(?:nhung|tuy nhien|tru|ngoai|rieng|but|except|however)\b|(?<!khong )(?<!chua )\btung\b")
+KHONG = {"", "khong", "khong co", "ko", "ko co", "none", "no", "nil", "n/a"}
+# Bản khai chỉ được coi là "không có quan hệ" khi đọc được trọn vẹn thành các vế phủ định. Mỗi cụm từ quen đổi thành một nhãn một chữ, rồi so cả chuỗi nhãn với khuôn câu ở dưới,
+# nên thứ tự được xét: từ phủ định phải đứng trước và phủ lên đúng điều được khai. Gặp từ lạ, vế khẳng định hay phủ định hai lần thì không khớp khuôn, và người đọc lại:
+# "Không có xung đột, chồng tôi là trưởng nhóm một đội", "Có hướng dẫn đội không xung đột", "I have never not worked with this team".
+_CUM = {
+    "k": "khong|ko|ko he|khong he|khong tung|khong bao gio|khong he tung|chua tung|chua he|chua bao gio|chua tung bao gio|chang|chang he|da khong|hoan toan khong|cung khong|deu khong|deu chua tung|cung chua tung",
+    "j": "chua|cung chua|hoan toan chua", "0": "no|without|neither|not any", "t": "not|never|dont|doesnt|didnt|havent|hasnt|hadnt|isnt|arent|wasnt|werent|cannot",
+    "z": "none|nil|nothing|none known|not applicable|khong ap dung|not that i know of|not that i am aware of|not that im aware of|none whatsoever|nobody|no one",
+    "c": "co", "h": "have|has|had|ive|weve", "b": "am|is|are|was|were|been|im|there is|there are|theres|there was|there were", "y": "do|does|did", "6": "la", "1": "a|an", "7": "tung|da tung",
+    "i": "toi|minh|em|chung toi|ban than|ban than toi|ban than minh|ca nhan toi|ca nhan minh|giam khao|ban giam khao|i|we|me|myself|us|i myself",
+    "m": "xin|cam ket|cam doan|xac nhan|khang dinh|khai|khai bao|rang|hereby|declare|confirm|certify|state|affirm|that|this is to confirm|this is to certify|this is to declare",
+    "g": "hien tai|hien nay|hien|bay gio|tinh den hien tai|tinh den nay|tinh den thoi diem nay|tinh den thoi diem hien tai|tinh toi hien tai|tinh toi nay|cho den nay|cho toi nay|den nay|tai thoi diem nay|tai thoi diem hien tai|"
+         "den thoi diem nay|den thoi diem hien tai|trong vong nay|trong vong thi nay|trong cuoc thi nay|trong dot nay|trong chuong trinh nay|trong giai nay|hoan toan|currently|presently|now|personally|at present|at the moment|"
+         "at this time|at this point|as of now|as of today|so far|to date|thus far|at all|whatsoever|in this round|in this competition|in this programme|in this program|for this round|for this competition",
+    "u": "that i know of|that i am aware of|that im aware of|i know of|i am aware of|im aware of|to my knowledge|to the best of my knowledge|to the best of my knowledge and belief|as far as i know|as far as i am aware|as far as im aware|theo toi biet|ma toi biet|theo toi duoc biet",
+    "x": "to declare|to disclose|to report|can khai bao|can khai|phai khai bao|phai khai|de khai bao|de khai|can phai khai bao|can phai khai|can cong bo|can ke khai|phai ke khai",
+    "q": "quan he|moi quan he|cac moi quan he|quan he loi ich|quan he quyen loi|lien he|moi lien he|moi lien quan|su lien quan|moi quen biet|quan he quen biet|rang buoc",
+    "Q": "relationship|relationships|relation|relations|connection|connections|tie|ties|link|links|affiliation|affiliations|association|associations|contact|contacts|involvement|dealings|work relationship|work relationships|working relationship|working relationships",
+    "f": "xung dot|xung dot loi ich|xung dot ve loi ich|xung dot quyen loi|su xung dot|mau thuan|mau thuan loi ich|loi ich|loi ich lien quan|quyen loi|conflict|conflicts|conflict of interest|conflicts of interest|conflict of interests|conflicts of interests|"
+         "conflicting interest|conflicting interests|competing interest|competing interests|vested interest|vested interests|interest|interests|coi",
+    "a": "ca nhan|rieng tu|cong viec|tai chinh|tien bac|kinh te|kinh doanh|thuong mai|nghe nghiep|chuyen mon|hop dong|lam an|truc tiep hay gian tiep|truc tiep hoac gian tiep|truc tiep va gian tiep|truc tiep lan gian tiep|"
+         "personal|professional|financial|business|commercial|economic|social|academic|known|potential|actual or potential|potential or actual|actual or perceived|real or perceived|actual potential or perceived|prior|previous|past|direct or indirect|direct and indirect|direct nor indirect",
+    "r": "ho hang|huyet thong|ruot thit|ho hang ruot thit|than thich|than toc|than nhan|gia dinh|ba con|nguoi than|nguoi nha|nguoi quen|con cai|con chau|ban be|dong nghiep|thay tro|su do|hoc tro|hoc tro cu|hoc sinh cu|"
+         "family|familial|kinship|blood|family member|family members|relative|relatives|friend|friends|friendship|friendships|colleague|colleagues|acquaintance|acquaintances",
+    "v": "quen|quen biet|lam viec|lam viec chung|cong tac|hop tac|huong dan|giang day|day|day hoc|day kem|co van|tu van|ho tro|giup do|giup|tai tro|dinh liu|dinh dang|gap|tiep xuc|trao doi|"
+         "worked|working|meet|met|teach|taught|teaching|mentor|mentored|advise|advised|coach|coached|supervise|supervised|train|trained|tutor|tutored|collaborate|collaborated|funded|sponsor|sponsored|help|helped|support|supported|guided",
+    "V": "biet|know|knew|recognise|recognize", "5": "work", "4": "lien quan|lien quan den|lien quan toi|dinh dang den|dinh liu den|dinh dang toi|dinh liu toi",
+    "s": "related|connected|affiliated|associated|linked|involved|acquainted|familiar|in contact", "2": "phat hien|nhan thay|thay|ghi nhan|aware of", "R": "doc lap|independent",
+    "w": "voi|doi voi|cung voi|giua|between", "p": "cua|trong|thuoc|with|to|in|of|from|among|amongst|for|on|within|regarding|concerning",
+    "d": "cac|nhung|doi|nhom|thanh vien|hoc sinh|sinh vien|thi sinh|tac gia|nguoi|nguoi thi|ho so|du an|san pham|bai thi|bai du thi|du thi|tham gia|tham du|dang|nop|nop ho so|ung tuyen|nay|kia|doi do|nhom do|cuoc thi|vong|vong thi|chuong trinh|giai|dot|truong|"
+         "duoc giao|duoc phan cong|the|these|this|those|each|either|team|teams|group|groups|applicant|applicants|application|applications|participant|participants|contestant|contestants|competitor|competitors|candidate|candidates|member|members|student|students|"
+         "school|schools|project|projects|entry|entries|submission|submissions|organisation|organisations|organization|organizations|company|companies|party|parties|person|persons|people|individual|individuals|them|their|participating|competing|applying|listed|assigned|"
+         "shortlisted|round|competition|contest|programme|program|fund|award",
+    "L": "tat ca|tat ca cac|toan bo|moi|all|every|both", "n": "nao|nao ca|nao het|ai|ai ca|ai het|bat ky|bat ki|bat cu|any|anyone|anybody|any one", "l": "gi|gi ca|gi het|anything",
+    "O": "hay|hay la", "o": "hoac|hoac la|or|nor", "E": "va|lan|cung nhu", "e": "and|as well as",
+    "!": "nao do|ai do|gi do"}   # "đội nào đó" là có
+_NHAN = {cum: nhan for nhan, ds in _CUM.items() for cum in ds.split("|")}
+_TACH_CUM = re.compile(r"\b(?:" + "|".join(sorted(_NHAN, key=len, reverse=True)) + r")\b|\w+|\S")
 
+# (?>…) là đã nhận một vế thì không thử lại cách đọc khác: câu dài bịa ra cũng không làm máy đứng.
+_CAM = "(?=[^;:kj0tz]*[nl])"   # vế nối bằng dấu phẩy hay "và" không có từ phủ định riêng: chỉ còn nằm trong lời phủ định khi có "nào", "gì", "any"
+_AI = "(?:,?[oO][dn]+)*"   # "trường hay đội nào"
+_VOI = f"[wp4](?:i[eE])?[dnL]+{_AI}|[wp]i(?!i)"
+_DUOI = f"(?:{_VOI}|[gux1])*"
+_DTV = f"n?(?:(?:q(?:[ar]|v(?=[^d]|$)|{_CAM}v)?|fa?)[nl]?|r[nl]?6?d*)"   # danh từ quan hệ tiếng Việt, tính chất đứng sau: "quan hệ họ hàng", "người thân dự thi"
+_NGV = f"{_DTV}(?>,?[oO]{_DTV}|,?[oO]a|,?ov|,?[oO]{_CAM}7?c?(?:{_DTV}|[v4])|[,E]a|Er|(?:,?E|,){_CAM}7?c?(?:{_DTV}|[v4])|,f(?=[,;:]|$))*(?:d*n[dn]*)?"
+_DTA = "(?>[n1]?(?:[ar5](?:,?[oe]|,)?1?(?=[ar5Qf]))*[Qfr])"   # tiếng Anh, tính chất đứng trước: "personal or professional relationship"
+_NGA = f"{_DTA}(?>,?o{_DTA}|(?:,?e|,){_CAM}{_DTA}|,(?:{_CAM}|(?=a,?o))a(?:(?:,?[oe]|,)a)*,?(?=[p;:]|$))*"
+_KHONG_CO = "|".join((
+    f"(?:k(?:c(?:n|l[mx]?|x)?)?|jc[nl]?x?|[z0]){_DUOI}",   # "không", "không có gì cần khai", "none"
+    f"[kj]cr(?:,r)+,?[oO]r6?d*{_DUOI}",   # "không có người thân, học trò hay đồng nghiệp trong các đội": "hay" ở cuối cho biết cả dãy nằm trong lời phủ định
+    f"[kj]c?{_NGV}{_DUOI}", f"[kj]2(?:c?{_NGV})?{_DUOI}",   # "chưa có quan hệ nào", "không phát hiện xung đột"
+    f"[kj]c?[v4](?>,?o[v4]|(?:,?[OE]|,){_CAM}[v4])*(?:,?[oOE]{_CAM}7?c{_DTV})?(?:[wp]?[dn]+{_AI}{_DUOI}|i?[gux1]*)",   # "không quen hay làm việc với đội nào"
+    f"[kj]c?[vV4](?:,?[oO]{_CAM}[vV4])*[wp]?[dn]+{_AI}{_DUOI}",   # "không biết" trống thì là không rõ
+    f"kc?d*n[dn]*(?:pd+)?c?(?:{_DTV}|[v4])(?:i|{_VOI})?[gux1]*",   # "không đội nào có quan hệ với tôi"
+    f"0{_NGA}{_DUOI}", f"th{_NGA}{_DUOI}", f"t2{_NGA}{_DUOI}", f"tg*b?s(?:,?os|,?e{_CAM}s)*(?:p[dn1]+{_DUOI}|[gux1]*)",
+    f"tg*h?[v5V]p?(?:(?:,?o|(?:,?e|,){_CAM})[v5V]p?)*[dn1]+{_AI}{_DUOI}", f"[vV5]p?(?:zp[dn]+|0d+){_DUOI}", f"R{_DUOI}"))
+_MO = "(?>(?:i[eE][dnL]+(?:p[dnL]+)*|i(?!i)|m6?|[gubhy]|w(?:i[eE])?[dnL]+(?:p[dnL]+)*)*)"   # chủ ngữ, lời cam kết, thời gian đứng trước từ phủ định; chưa nói gì là có
+_NHAN_O = f"m?[arqQf](?:,?[oOeE]?[arqQf5])*[nl]?(?:{_VOI})*:(?:kc?[nl]?|jc|z|0)g*1?"   # "Xung đột lợi ích: không"
+_DEM = "(?:i?[gu]*(?:m6?)+[gu]*|[gu]+|w(?:i[eE])?[dnL]+(?:p[dnL]+)*[gu]*|p(?=[^,;:]*[nL])[dnL]+(?:p[dnL]+)*[gu]*)"
+_NOI = "[eEoO](?=[imgubhywdnLpeE6]*[kj0t])(?![kj0tz]c?(?:[,;:]|$))"   # "và không có xung đột"; còn "hay không" thì không phải
+_VE = f"(?>(?:{_NHAN_O}|{_MO}(?:{_KHONG_CO}))(?=[,;:]|$|{_NOI}))"
+_CAU_KHONG = re.compile(ten_han.nguyen_khoi(f"(?:{_DEM}[,;:])*{_VE}(?:(?:[,;:]|,?{_NOI})(?:{_VE}|{_DEM}(?=[,;:]|$)))*"))
 
 def gon(s):
     """'Trần  Thị Đào' -> 'tran thi dao'. Chữ Trung phồn thể về giản thể."""
-    s = ten_han.gian(unicodedata.normalize("NFD", str(s or "").replace("đ", "d").replace("Đ", "D")))
+    s = ten_han.gian(unicodedata.normalize("NFD", str(s or "").replace("đ", "d").replace("Đ", "D").replace("Ð", "D").replace("ð", "d")))
     return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip().casefold()
 
 
-HOC_HAM = {"gs", "pgs", "ts", "tskh", "ths", "th.s", "cn", "ks", "bs", "ck1", "ck2", "cki", "ckii", "ncs", "nsnd", "nsut", "ngnd", "ngut", "dr", "prof", "professor", "phd", "ph.d", "msc", "mr", "mrs", "ms", "mba",
+HOC_HAM = {"gs", "pgs", "ts", "tskh", "ths", "th.s", "cn", "ks", "bs", "ck1", "ck2", "cki", "ckii", "ncs", "nsnd", "nsut", "ngnd", "ngut", "dr", "prof", "professor", "phd", "ph.d", "msc", "mr", "mrs", "ms", "miss", "mdm", "madam", "ir", "mba",
            "giao su", "pho giao su", "tien si", "tien sy", "thac si", "thac sy", "cu nhan", "ky su", "bac si", "nghien cuu sinh", "giang vien", "chuyen gia", "nha giao", "thay giao", "co giao", "giam khao"}
 XUNG_HO = {"thay", "co", "ong", "ba", "anh", "chi"}
 
@@ -56,7 +119,7 @@ def _bo_danh(s):
 
 
 def _dau(tu):
-    return sorted(c for c in unicodedata.normalize("NFD", tu.replace("đ", "d\u0335").replace("Đ", "D\u0335")) if unicodedata.combining(c))
+    return sorted(c for c in unicodedata.normalize("NFD", tu.replace("đ", "d\u0335").replace("Đ", "D\u0335").replace("Ð", "D\u0335").replace("ð", "d\u0335")) if unicodedata.combining(c))
 
 
 def nhac_ten(ten, chu):
@@ -172,6 +235,21 @@ def _gan(a, b):
     return False
 
 
+def _viet_lien(tu):
+    """"Lee Ka Yan", "Lee Kayan" và "Ka-yan Lee" ra cùng một chuỗi. Chỉ dùng cho tên không dấu."""
+    if len(tu) < 2 or any(t[1] for t in tu):
+        return set()
+    c = [t[0] for t in tu]
+    return {"".join(x) for x in (c, c[1:] + c[:1], c[-1:] + c[:-1])} if len("".join(c)) > 5 else set()
+
+
+def _ten_anh(o_ten, ten):
+    """"Peter Chan" với "Chan Tai Man, Peter": mọi chữ của tên ngắn đều có trong tên dài, và có một tên gọi tiếng Anh."""
+    a, b = ({t[0] for cum in _ten_latinh(x)[0] for t in cum} | {gon(x) for x in re.findall(r"[A-Za-z]+", str(x))} - {c for d in DANH for c in d} for x in (o_ten, ten))
+    ngan, dai = sorted((a, b), key=len)
+    return 2 <= len(ngan) < len(dai) <= 6 and ngan <= dai and bool(ngan & TEN_ANH_THUONG)
+
+
 def so_nguoi(o_ten, ten):
     """Tên trong ô giám khảo so với tên một người: 2 là trùng, 1 là gần giống, 0 là khác."""
     kq, nguoi = ten_han.so(o_ten, ten), max(_ten_latinh(ten)[0], key=len, default=[])
@@ -183,9 +261,36 @@ def so_nguoi(o_ten, ten):
             continue   # tên đặt tạm: "Giám khảo thử 1"
         if n > 1:
             kq = max([kq, *(_so_tu(tu[i:i + n], nguoi) for i in range(len(tu) - n + 1))])
+        if _viet_lien(tu) & _viet_lien(nguoi):
+            kq = 2
         if kq < 2 and any(_gan(x, nguoi) for x in (_cua_so(tu) or [tu] * (len(tu) == 1))):
             kq = max(kq, 1)
-    return kq
+    return kq or int(_ten_anh(o_ten, ten))
+
+
+def _tran(ten):
+    """Tên đã bỏ chức danh, hoa thường, dấu câu và ký tự ẩn, còn giữ dấu và số: "TS.  Giám khảo Thử 1" -> "thử 1"."""
+    s = "".join(c for c in unicodedata.normalize("NFKC", str(ten or "")).casefold() if unicodedata.category(c) != "Cf")
+    tu = re.findall(r"\w+", unicodedata.normalize("NFC", s))
+    while n := next((n for n in (3, 2, 1) if len(tu) > n and tuple(map(gon, tu[:n])) in DANH), 0):
+        tu = tu[n:]
+    while len(tu) > 2 and (gon(tu[-1]),) in DANH and gon(tu[-1]) not in XUNG_HO:
+        tu = tu[:-1]
+    return " ".join(tu)
+
+
+def cung_ten(a, b):
+    """Hai ô tên trong danh sách giám khảo, phiếu hay bảng điểm có thể là một người không: 2 là trùng sau khi bỏ chức danh, 1 là gần giống (kể cả gõ sai một chữ cái), 0 là khác."""
+    x, y = _tran(a), _tran(b)
+    if x == y or gon(x) == gon(y) and any(not any(map(_dau, t.split())) for t in (x, y)):
+        return 2
+    if re.search(r"\d", x) and re.search(r"\d", y) and re.findall(r"\d+", x) != re.findall(r"\d+", y):
+        return 0   # "Giám khảo thử 1" và "Giám khảo thử 2"
+    kq = max(so_nguoi(a, b), so_nguoi(b, a))
+    if kq == 2 and ten_han.so(a, b) < 2:   # một bên thừa chữ thì có thể là hai người: "Lê Thị Hồng" và "Lê Thị Hồng Hạnh"
+        cai = [sorted(re.findall("[a-z]", gon(t))) for t in (x, y)]
+        kq = 2 if not all(cai) or cai[0] == cai[1] else 1
+    return kq or int(min(len(x), len(y)) > 7 and SequenceMatcher(None, gon(x), gon(y), False).ratio() >= 0.9)
 
 
 def tim_nguoi(o_ten, chu):
@@ -234,9 +339,48 @@ def khai_bao(dong):
     return [{"noi": noi(d), "trich": d["chu"]} for d in dong if d["co"] is None and (KHAI.search(d["chu"]) or ten_han.KHAI.search(gon(d["chu"])))]
 
 
-def khai_khong(khai):
-    """Bản khai nói là không có quan hệ. Chỉ một câu không chắc cũng tính là có khai, để người đọc lại."""
-    return all(c in KHONG or KHONG_CO.match(c) and not TRU.search(c) or ten_han.khong_quan_he(c) for c in (x.strip(" ,，") for x in re.split(r"[.;\n。；]", gon(khai))))
+@lru_cache(4096)   # mỗi lần mở trang phân công đọc lại bản khai của mọi giám khảo
+def khai_khong(khai, ten=()):
+    """Bản khai nói là không có quan hệ. Chỉ một vế không chắc cũng tính là có khai, để người đọc lại. ten: tên các đội, để "không có quan hệ với đội Vườn Chữ" vẫn là nói không."""
+    khai = gon(khai)
+    for t in sorted({gon(t) for t in ten if _du_rieng(gon(t))}, key=len, reverse=True):
+        khai = re.sub((r"(?<!\w)" if t[0].isalnum() else "") + re.escape(t) + r"(?!\w)", " doi ", khai) if not HAN.search(t) else khai.replace(t, " doi ")
+    if khai.strip(" .-–—") in KHONG:
+        return True
+    ve = [x for x in re.split(r"[.;!?\n()（）。；！？/…]", re.sub(r"\bn/a\b", "none", khai)) if x.strip()]
+    han = ",".join(x for x in ve if HAN.search(x))
+    la = khai if not han else ";".join(x for x in ve if not HAN.search(x))
+    return bool(han or la) and (not han or ten_han.khong_quan_he(han)) and (not la or _noi_khong(la))
+
+
+def _noi_khong(khai):
+    """khai đã qua gon(). Dấu câu cũng là nhãn: "," và "/" có thể chỉ là liệt kê, ":" có thể là tên mục, còn lại là hết câu."""
+    khai = re.sub(r"\bn/a\b", "none", re.sub("[\"'’‘“”]", "", khai))
+    khai = re.sub(r"[.;!\n()（）\[\]…]|\b(?:but|though|although|while|whereas|however|nhung|tuy nhien)\b", ";", re.sub(r"\s[-–—]+\s|\?", ":", khai))
+    nhan = "".join(_NHAN.get(x, x if x in ",;:" else "?") for x in _TACH_CUM.findall(re.sub(r"[/，、]", ",", khai).replace("&", " and ").replace("-", " ")))
+    nhan = re.sub("[,;:]{2,}", lambda m: ":" if ":" in m[0] else ";", nhan).strip(",;:")
+    return len(nhan) <= 150 and "?" not in nhan and _CAU_KHONG.fullmatch(nhan) is not None
+
+
+def _mien(thu):
+    """Tên miền của cơ quan: gk@cs.hku.hk và doi@hku.hk cùng là hku.hk, a@stu.vnu.edu.vn là vnu.edu.vn."""
+    m = thu.strip().split("@")[-1].split(".")
+    return ".".join(m[-3 if len(m) > 2 and m[-2] in ("com", "edu", "org", "gov", "net", "ac", "co", "idv", "sch") else -2:])
+
+
+def _du_chu(s):
+    """"ĐH Bách Khoa", "Trường Đại học Bách khoa" về cùng một cách viết. s đã qua gon()."""
+    s = re.sub(r"\bdh(?= )", "dai hoc", re.sub(r"\bcty\b", "cong ty", s))
+    return re.sub(r"\b(cong ty)(?: tnhh| co phan| cp| trach nhiem huu han)+\b", r"\1", re.sub(r"\btruong (?=dai hoc)", "", s))
+
+
+def _goi_tat(dv):
+    """Các cách viết khác của tên cơ quan: đủ chữ, và viết tắt kiểu "ĐHBK Hà Nội"."""
+    x = _du_chu(dv)
+    ra, tu = [x] if x != dv and len(x) > 9 else [], x.split()
+    if tu[:2] == ["dai", "hoc"] and len(tu) > 4:
+        ra += ["dh" + "".join(t[0] for t in tu[2:n]) + " " + " ".join(tu[n:]) for n in (4, 5) if len(tu) > n]
+    return ra
 
 
 def _du_rieng(x):
@@ -247,7 +391,8 @@ def _du_rieng(x):
 def soat(gk, hs):
     """gk: {ten, don_vi, email, khai_bao}. hs: {ma, ten, thanh_vien: [{ten, noi}], email: [{email, noi}], dong, doi_khac: [mã hoặc tên đội khác]}. Trả [{chu, noi, trich}].
     Có thêm khai: True nghĩa là chính giám khảo đã khai có quan hệ với đội này, không phải máy ngờ; người đó không được giao."""
-    ra, dv, khai = [], [x for x in ten_han.don_vi(gon(gk["don_vi"])) if x], gon(gk["khai_bao"])
+    ra, dv = [], [x for x in ten_han.don_vi(gon(gk["don_vi"])) if x]
+    dv = list(dict.fromkeys([*dv, *(y for x in dv for y in _goi_tat(x))]))
     them = lambda chu, noi="", trich="", **k: ra.append({"chu": chu, "noi": noi, "trich": trich, **k})  # noqa: E731
     for t in hs["thanh_vien"]:
         if muc := so_nguoi(gk["ten"], t["ten"]):
@@ -257,7 +402,7 @@ def soat(gk, hs):
         e_doi = e["email"].casefold()
         if thu and thu == e_doi:
             them("Trùng email liên hệ của đội", e["noi"], e["email"])
-        elif thu and "@" in thu and thu.split("@")[1] == e_doi.split("@")[-1] and thu.split("@")[1] not in CHUNG:
+        elif thu and "@" in thu and (noi_thu := _mien(thu)) == _mien(e_doi) and noi_thu not in CHUNG:
             them("Email cùng tên miền với email của đội", e["noi"], e["email"])
     thay, gan = {"dv": False, "ten": bool(ra)}, None
     for d in hs["dong"]:
@@ -269,20 +414,31 @@ def soat(gk, hs):
                 thay["ten"] = True
                 them("Hồ sơ có nhắc tên giám khảo này", noi(d), d["chu"])
             gan = gan or (f"Hồ sơ có nhắc “{nhac[1]}”, gần giống tên giám khảo này", noi(d), d["chu"])
-        if not thay["dv"] and any(co(x, chu) for x in dv):
+        if not thay["dv"] and any(co(x, chu) or co(x, _du_chu(chu)) for x in dv):
             thay["dv"] = True
             them(f"Hồ sơ có nhắc đơn vị của giám khảo, {gk['don_vi'].strip()}", noi(d), d["chu"])
     if gan and not thay["ten"]:
         them(*gan)
-    if khai not in KHONG:
-        ten = [x for t in hs["thanh_vien"] for x in (ten_tran(t["ten"]), *(a for a, _ in ten_han.tach(t["ten"])["ten"]))]
-        doi = [x for x in (hs["ma"], hs["ten"], *ten, *(e["email"] for e in hs["email"])) if _du_rieng(gon(x)) and co(gon(x), khai)]
-        if doi:
-            them(f"Giám khảo tự khai có quan hệ, nhắc tới {doi[0]}", "bản khai của giám khảo", gk["khai_bao"].strip(), **({} if khai_khong(gk["khai_bao"]) else {"khai": True}))
-        elif not khai_khong(gk["khai_bao"]) and not any(_du_rieng(gon(x)) and co(gon(x), khai) for x in hs.get("doi_khac", ())):
-            # Không biết là đội nào thì có thể chính là đội này. Hỏi lại giám khảo, hoặc ghi lý do vẫn giao.
-            them("Giám khảo khai có quan hệ nhưng máy không rõ với đội nào", "bản khai của giám khảo", gk["khai_bao"].strip())
-    return ra
+    return ra + tu_khai(gk["khai_bao"], hs)
+
+
+KHONG_RO = "Giám khảo khai có quan hệ nhưng máy không rõ với đội nào"
+
+
+def tu_khai(khai_bao, hs):
+    """Phần soát chỉ dựa vào bản khai trong danh sách giám khảo: [] hoặc một mục như của soat."""
+    khai = gon(khai_bao)
+    if khai in KHONG:
+        return []
+    o = {"noi": "bản khai của giám khảo", "trich": khai_bao.strip()}
+    ten = [x for t in hs["thanh_vien"] for x in (ten_tran(t["ten"]), *(a for a, _ in ten_han.tach(t["ten"])["ten"]))]
+    nay = (hs["ma"], hs["ten"], *ten, *(e["email"] for e in hs["email"]))
+    doi = [x for x in nay if _du_rieng(gon(x)) and co(gon(x), khai)]
+    khong = khai_khong(khai_bao, (*nay, *hs.get("doi_khac", ())))
+    if doi:
+        return [{"chu": f"Giám khảo tự khai có quan hệ, nhắc tới {doi[0]}", **o, **({} if khong else {"khai": True})}]
+    # Không biết là đội nào thì có thể chính là đội này. Hỏi lại giám khảo, hoặc ghi lý do vẫn giao.
+    return [] if khong or any(_du_rieng(gon(x)) and co(gon(x), khai) for x in hs.get("doi_khac", ())) else [{"chu": KHONG_RO, **o}]
 
 
 def khai_khac(gk):

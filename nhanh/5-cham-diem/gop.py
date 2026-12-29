@@ -2,6 +2,7 @@
 
 Có lỗi thì không ra điểm gộp, chỉ báo lỗi cho ban tổ chức. IRT không nằm ở đây: nó chỉ để hiệu chỉnh giám khảo, mặc định tắt (loi/hieu_chinh.py).
 """
+import math
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
 from statistics import stdev
@@ -17,7 +18,7 @@ def tron(x):
 
 
 def la_so(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
 def _tb(ds):

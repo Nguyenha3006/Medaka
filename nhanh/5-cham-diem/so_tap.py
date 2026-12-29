@@ -14,6 +14,7 @@ DAY = Path(__file__).parent
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402,F401
 import chuong_trinh  # noqa: E402
+import khoa_pdf  # noqa: E402
 import lap_ban  # noqa: E402
 import trang_goc  # noqa: E402
 from gop import khoa as _khoa, la_so, tron  # noqa: E402
@@ -109,9 +110,10 @@ class SoTap(SoPhanCong):
         if not ten.lower().endswith(".pdf"):
             raise LoiSo(f"{ten} không phải PDF. Lưu tệp ra PDF rồi chọn lại.")
         try:
-            pdf = pypdfium2.PdfDocument(nd)
-            n = len(pdf)
-            pdf.close()
+            with khoa_pdf.KHOA:
+                pdf = pypdfium2.PdfDocument(nd)
+                n = len(pdf)
+                pdf.close()
         except pypdfium2.PdfiumError as e:
             raise LoiSo(f"Không mở được {ten}. Kiểm tra tệp có bị hỏng hay đặt mật khẩu không.") from e
         return n

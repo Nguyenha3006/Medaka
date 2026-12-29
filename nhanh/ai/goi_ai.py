@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[2]))
 import duong_dan  # noqa: E402
 import ai_doc  # noqa: E402
+import che_ten  # noqa: E402
 import goi_chat  # noqa: E402
 import goi_claude  # noqa: E402
 from ai_doc import MO_HINH_MAC_DINH, LoiAI, doc_env  # noqa: E402
@@ -121,18 +122,28 @@ def _mac_dinh():
     return mo_hinh("doc_ho_so")
 
 
-def goi_gemini(loi_dan, noi_dung, khuon, mo_hinh=None):
-    """Tên có từ khi chỉ có Gemini. Giờ gọi nơi đang chọn trong .env."""
+def goi_gemini(loi_dan, noi_dung, khuon, mo_hinh=None, ca_bo=""):
+    """Tên có từ khi chỉ có Gemini. Giờ gọi nơi đang chọn trong .env. Tên người được đổi thành nhãn trước khi gửi, câu trả lời về thì đổi lại (che_ten.py).
+    ca_bo: chữ của cả bộ hồ sơ, xem kem_ten."""
     if not (o := noi()):
         return lay_da_luu(loi_dan, noi_dung, khuon)
-    if o != "gemini":
-        return goi_hang(o, loi_dan, noi_dung, khuon, mo_hinh or _mac_dinh())
-    return ai_doc.goi_gemini(loi_dan, noi_dung, khuon, mo_hinh)
+    goi = ai_doc.goi_gemini if o == "gemini" else lambda *x: goi_hang(o, *x[:3], x[3] or _mac_dinh())
+    if o == "ollama" or not isinstance(noi_dung, str):   # mô hình chạy ngay trên máy này thì tên không đi đâu; ảnh thì không che được
+        return goi(loi_dan, noi_dung, khuon, mo_hinh)
+    loi_dan, noi_dung, kho = che_ten.che(loi_dan, noi_dung, ca_bo)
+    return kho.tra(goi(loi_dan, noi_dung, khuon, mo_hinh))
 
 
 def cho_viec(goi, viec):
     """Gắn mô hình của việc vào hàm gọi thật. Hàm giả của bài thử thì giữ nguyên."""
-    return partial(goi, mo_hinh=mo_hinh(viec)) if goi is goi_gemini else goi
+    return partial(goi, mo_hinh=mo_hinh(viec)) if goi is goi_gemini or isinstance(goi, partial) and goi.func is goi_gemini else goi
+
+
+def kem_ten(goi, so, ho_so, phien_ban=None):
+    """Mỗi lần gọi thường chỉ gửi vài trang. Đưa kèm chữ của cả bộ hồ sơ cho phần che tên, để người chỉ có chức danh ở trang khác vẫn được che ở những trang này. Chữ này không được gửi đi."""
+    if goi is not goi_gemini or not (pb := phien_ban or so.phien_ban_moi_nhat(ho_so)):
+        return goi
+    return partial(goi, ca_bo="\n".join(d["chu"] for d in so.dong(ho_so, pb)))
 
 
 def thu_khoa():

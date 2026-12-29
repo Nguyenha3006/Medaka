@@ -1,16 +1,15 @@
 """Ảnh trang gốc và chỗ cần tô sáng. Chỉ đọc tệp trên máy, không gọi mạng."""
 import io
-import threading
 import unicodedata
 from functools import lru_cache
 
 import pypdfium2
 import pypdfium2.raw as pdfium_c
 
+import khoa_pdf
 import tieng_trung
 
-# pdfium không chạy được nhiều luồng cùng lúc.
-_khoa = threading.Lock()
+_khoa = khoa_pdf.KHOA
 
 
 @lru_cache(maxsize=64)

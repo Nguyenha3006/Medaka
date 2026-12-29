@@ -15,7 +15,7 @@ import duong_dan  # noqa: E402
 import lap_ban  # noqa: E402
 import viet  # noqa: E402
 from ai_doc import LoiAI  # noqa: E402
-from goi_ai import goi_gemini, nhan  # noqa: E402
+from goi_ai import goi_gemini, kem_ten, nhan  # noqa: E402
 from kiem_ban import kiem  # noqa: E402
 from so_cai import LoiSo, _ma_moi, bay_gio  # noqa: E402
 from so_luat import SoLuat  # noqa: E402
@@ -73,7 +73,7 @@ class SoDuyet(SoLuat):
                 if self.bo(ho_so)["trang_thai"] == "da_duyet":
                     raise LoiSo("Bộ tài liệu này đã được duyệt nên AI không viết lại.")
                 return lap_ban.cho_ai(lap_ban.lay(self, ho_so))
-        self._viet_nhap("tom_tat", ho_so, nguoi, lay_vao, lambda v: viet.tom_tat(v["trich"], v["so_dang_lech"], goi))
+        self._viet_nhap("tom_tat", ho_so, nguoi, lay_vao, lambda v: viet.tom_tat(v["trich"], v["so_dang_lech"], kem_ten(goi, self, ho_so)))
         return self.bo(ho_so)
 
     def bo(self, ma):

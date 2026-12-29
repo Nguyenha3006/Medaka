@@ -83,7 +83,7 @@ def gom(ma=KHUON):
                                        d("Bàn lại khi một tiêu chí lệch quá", f"{c['lech_tieu_chi_phan_tram']}% khung điểm"), d("Bàn lại khi tổng lệch quá", f"{c['lech_tong']} điểm"), d("Hiệu chỉnh IRT", co(c["hieu_chinh_irt"]))]},
         {"ten": "Báo kết quả", "dong": [d("Gửi phản hồi cho đội không được chọn", co(b["gui_phan_hoi"])), d("Đội được chọn xác nhận trong", f"{b['xac_nhan_ngay']} ngày"), d("Đội khác hỏi lại trong", f"{b['hoi_lai_ngay']} ngày")]},
         {"ten": "Sau khi được chọn", "dong": [d("Nhắc trước khi tới hạn", f"{theo['sap_toi_han_ngay']} ngày"), *_dong_tien(tien, d)]},
-        {"ten": "AI", "dong": [d("Cho AI đọc trang chỉ có ảnh. Ảnh không che được email và số điện thoại", co(vh["ai_doc_anh"])), *(d(ten, co(k["cai_dat"][x]["gia_tri"]), k["cai_dat"][x]["nguon"] + ", không đổi được")
+        {"ten": "AI", "dong": [d("Cho AI đọc trang chỉ có ảnh. Ảnh không che được tên, email và số điện thoại", co(vh["ai_doc_anh"])), *(d(ten, co(k["cai_dat"][x]["gia_tri"]), k["cai_dat"][x]["nguon"] + ", không đổi được")
                for x, ten in (("nguoi_quyet_cuoi", "Người quyết cuối"), ("tu_dong_loai", "Máy tự loại hồ sơ"), ("tu_dong_gui_thu", "Máy tự gửi thư")))]},
         {"ten": "Mốc thời gian", "dong": [d(m["ten"], viet(m["ngay"]), m["nguon"]) for m in k["moc"]]},
         {"ten": "Nhận hồ sơ", "dong": [d("Hạn nhận bài nộp", f"{han['luc']:%H:%M}, {han['luc'].day}/{han['luc'].month}/{han['luc'].year}, giờ GMT{n['mui_gio']}", f"Ngày theo {han['nguon']}. Giờ và múi giờ do ban tổ chức chọn") if han else d("Hạn nhận bài nộp", "Không có hạn"),
@@ -105,6 +105,11 @@ class SoLuat(SoXem):
         self._tao_bang(DAY / "so_luat.sql", {"duyet_luat": "id"})
         self._tao_bang(DAY / "kenh.sql", {"nguon_nop": "id"})
         self._tao_bang(DAY / "tiep_nhan.sql", {"tiep_nhan": "id", "tiep_nhan_viec": "id"})
+
+    def _ten_khai(self, c, ma):
+        ds = self._chay(c, "SELECT chi_tiet FROM tiep_nhan t LEFT JOIN tiep_nhan_viec v ON v.id = (SELECT id FROM tiep_nhan_viec WHERE tiep_nhan = t.id ORDER BY id DESC LIMIT 1) "
+                           "WHERE t.nguon = 'cong_nop' AND v.viec = 'vao_so' AND v.ho_so = ? ORDER BY t.id DESC LIMIT 1", ma)
+        return " ".join(str((json.loads(ds[0]["chi_tiet"]).get("thu") or {}).get("tieu_de") or "").split())[:120] or None if ds else None
 
     # --- Duyệt bộ luật
 

@@ -1,12 +1,25 @@
 """Chạy: python -m unittest test_chu_an. Tệp thử tạo ngay trong bài: chữ nào mắt không thấy thì phải bị bắt, chữ thấy được thì không."""
 import io
+import re
 import sys
 import tempfile
+import time
 import unittest
+import zipfile
+from copy import deepcopy
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image, ImageDraw
 from lxml import etree
+from openpyxl import Workbook
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
+from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, DataBarRule, FormulaRule, IconSetRule, Rule
+from openpyxl.styles import Alignment, Font, GradientFill, PatternFill
+from openpyxl.styles.colors import Color
+from openpyxl.styles.differential import DifferentialStyle
+from openpyxl.worksheet.table import Table, TableStyleInfo
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
@@ -21,6 +34,7 @@ import moi_truong  # noqa: E402,F401
 import duong_dan  # noqa: E402
 import chu_an  # noqa: E402
 import loi_van  # noqa: E402
+import tieng_trung  # noqa: E402
 import khuon  # noqa: E402
 from doc_tep import cho_ai, doc_tep  # noqa: E402
 from kiem import tu_luat  # noqa: E402
@@ -50,6 +64,37 @@ def loi_xem(dong):
 class Slide(unittest.TestCase):
     def setUp(self):
         self.bai = Presentation()
+
+    def test_mot_doan_rat_nhieu_mau_chu(self):
+        """Slide 40 kB có một đoạn gồm hàng trăm nghìn mẩu chữ: đọc xong hoặc dừng đúng hạn, không chạy mãi."""
+        def slide(n):
+            b = Presentation()
+            sl = b.slides.add_slide(b.slide_layouts[1])
+            sl.shapes.title.text, sl.placeholders[1].text = "T", "MAU"
+            doan = sl.placeholders[1].text_frame.paragraphs[0]._p
+            for _ in range(n):
+                doan.append(deepcopy(doan[0]))
+            ra = io.BytesIO()
+            b.save(ra)
+            return ra.getvalue()
+        t = time.process_time()
+        self.assertIn("MAUMAU", "".join(x[1] for x in chu_an._pptx(slide(8000))))
+        self.assertLess(time.process_time() - t, 20)   # máy rảnh khoảng 3 giây; bản cũ khoảng 16 giây với 10.000 mẩu, tăng theo bình phương
+        nd, t = slide(60_000), time.process_time()
+        with self.assertRaises(tieng_trung.QuaLon), tieng_trung.han(1):
+            list(chu_an._pptx(nd))
+        self.assertLess(time.process_time() - t, 12)
+
+    def test_nhieu_dong_ngan_khong_cham_binh_phuong(self):
+        """Đếm số lần dò kiểu chữ của khung thay vì đo giờ, vì máy chạy thử lúc nhanh lúc chậm."""
+        s = self.bai.slides.add_slide(self.bai.slide_layouts[1])
+        s.shapes.title.text, s.placeholders[1].text = "Kết quả", "\n".join(["12"] * 400)
+        b = io.BytesIO()
+        self.bai.save(b)
+        with mock.patch.object(chu_an._Slide, "_kieu_hinh", autospec=True, side_effect=chu_an._Slide._kieu_hinh) as do:
+            dong = chu_an.xet("a.pptx", b.getvalue(), [])
+        self.assertEqual([d["co"] for d in dong], [None] * 401)
+        self.assertLess(do.call_count, 10)
 
     def trang(self, nen=None):
         s = self.bai.slides.add_slide(self.bai.slide_layouts[6])
@@ -413,6 +458,102 @@ class Slide(unittest.TestCase):
         self.assertEqual([(d["chu"], d["co"]) for d in dong if "|" in d["chu"]], [("Khoản | Số tiền", None), ("Thiết bị | 120 triệu", None), ("Đi lại | ẨN 30 triệu", "chu_an")])
 
 
+DAU_KHOA = """
+import io, sys, threading, time
+sys.path[:0] = [%r, %r]
+import moi_truong, duong_dan, chu_an, khoa_pdf, trang_goc
+import pypdfium2, pypdfium2.raw as raw
+cac = [str(p) for p in sorted(duong_dan.HO_SO_MAU.rglob("*.pdf"))]
+"""
+KHONG_GIU = DAU_KHOA + """
+ngoai = set()
+
+def boc(ten, ham):
+    def f(*a):
+        if not khoa_pdf.KHOA._is_owned():
+            ngoai.add(ten)
+        return ham(*a)
+    return f
+
+goi = [t for t in dir(raw) if t.startswith("FPDF") and hasattr(getattr(raw, t), "argtypes")]
+for t in goi:
+    setattr(raw, t, boc(t, getattr(raw, t)))
+chu_an.xet("a.pdf", open(cac[0], "rb").read(), [])
+trang_goc.anh.__wrapped__(cac[0], 1, 900)
+print("xong", len(goi) > 100, sorted(ngoai))
+"""
+DOC_VA_VE = DAU_KHOA + """
+nds = []
+for p in cac:   # chỉ trang đầu, để pdfium chiếm phần lớn thời gian và các luồng hay chạm nhau
+    goc, mot, b = pypdfium2.PdfDocument(p), pypdfium2.PdfDocument.new(), io.BytesIO()
+    mot.import_pages(goc, [0])
+    mot.save(b)
+    mot.close()
+    goc.close()
+    nds.append(b.getvalue())
+dung = [chu_an.xet("a.pdf", nd, []) for nd in nds]
+het, sai, dem = time.time() + 10, [], [0, 0]
+
+def chay(viec, o, i):
+    while time.time() < het:
+        i += 1
+        try:
+            viec(i %% len(cac))
+        except BaseException as e:
+            sai.append(repr(e))
+        dem[o] += 1
+
+def doc(i):
+    if chu_an.xet("a.pdf", nds[i], []) != dung[i]:
+        raise ValueError("doc ra khac")
+
+def ve(i):
+    trang_goc.anh.__wrapped__(cac[i], 1, 900)
+
+luong = [threading.Thread(target=chay, args=(f, o, k)) for k in range(4) for o, f in enumerate((doc, ve))]
+[t.start() for t in luong]
+[t.join() for t in luong]
+print("xong", min(dem) > 0, sai[:5])
+"""
+
+
+class NhieuLuong(unittest.TestCase):
+    """pdfium chạy hai luồng cùng lúc thì tắt cả chương trình, nên thử trong tiến trình con."""
+
+    def con(self, ma):
+        import subprocess
+        ma %= str(Path(__file__).parent), str(Path(__file__).parents[1] / "may-chu")
+        r = subprocess.run([sys.executable, "-W", "ignore", "-X", "utf8", "-c", ma], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=150)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "xong True []"), r.stderr[-800:])
+
+    def test_moi_loi_goi_pdfium_deu_giu_khoa(self):
+        self.con(KHONG_GIU)
+
+    def test_vua_doc_vua_ve_pdf(self):
+        """Chạy đua thật trong 10 giây."""
+        self.con(DOC_VA_VE)
+
+    def test_doi_khoa_khong_tinh_vao_han_doc(self):
+        import threading
+        import time
+        khoa, da_giu = threading.Lock(), threading.Event()
+
+        def noi_khac():
+            with khoa:
+                da_giu.set()
+                time.sleep(1)
+        t = threading.Thread(target=noi_khac)
+        t.start()
+        da_giu.wait()
+        with chu_an.tieng_trung.han(0.3):   # đồng hồ cho gấp đôi: 0,6 giây
+            with chu_an.tieng_trung.giu(khoa):
+                chu_an.tieng_trung.con_gio()
+            time.sleep(0.7)
+            with self.assertRaises(chu_an.tieng_trung.QuaLon):
+                chu_an.tieng_trung.con_gio()
+        t.join()
+
+
 class Pdf(unittest.TestCase):
     def tao(self, than):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
@@ -474,6 +615,200 @@ class GiongCachCu(unittest.TestCase):
         for p in sorted((duong_dan.HO_SO_MAU).glob("B0[1-4]/*.p*")):
             cu = doc_tep(p)
             self.assertEqual(chu_an.xet(p.name, p.read_bytes(), cu), cu, p)
+
+
+class BangTinhExcel(unittest.TestCase):
+    CAU = "Our product has 99999 active users"
+
+    def doc(self, sua=None):
+        w = Workbook()
+        a = w.active
+        a.title = "Ngân sách"
+        for h in (["Khoản", "Số tiền"], ["Thiết bị", 1000], ["Quà tặng", 500], [self.CAU]):
+            a.append(h)
+        if sua:
+            sua(w, a)
+        b = io.BytesIO()
+        w.save(b)
+        return doc("b.xlsx", b.getvalue())
+
+    def test_bang_thuong_thi_khong_bao(self):
+        def mau(w, a):
+            a["A1"].font, a["A1"].fill = Font(color="FFFFFFFF", bold=True), PatternFill("solid", fgColor="FF1F4E79")   # tiêu đề chữ trắng nền xanh đậm
+            a["A2"].font = Font(color="FF7F7F7F", size=8)
+            a["B2"].number_format = '#,##0;[Red]-#,##0'
+            a["B3"].number_format = '_-* #,##0_-;-* #,##0_-;_-* "-"_-;_-@_-'
+        for sua in (None, mau):
+            dong = self.doc(sua)
+            self.assertEqual([d["co"] for d in dong], [None] * 4)
+            self.assertEqual([d["chu"] for d in dong], ["Khoản | Số tiền", "Thiết bị | 1000", "Quà tặng | 500", self.CAU])
+
+    def test_chu_trang_trong_bang_co_kieu_san_khong_phai_chu_an(self):
+        """Bảng có kiểu của Excel tự tô nền dòng tiêu đề, tệp không ghi màu đó vào ô."""
+        def sua(w, a):
+            a.add_table(Table(displayName="B1", ref="A1:B3"))
+            a["A1"].font = a["B1"].font = Font(color="FFFFFFFF")
+        self.assertEqual([d["co"] for d in self.doc(sua)], [None] * 4)
+
+    def test_tieu_de_bang_theo_tung_kieu(self):
+        """Tiêu đề chữ trắng nằm trong bảng thì đọc được; nằm ngoài vùng bảng, trên nền trắng, thì vẫn là chữ ẩn."""
+        def bang(kieu, vung):
+            def sua(w, a):
+                b = Table(displayName="B1", ref=vung)
+                b.tableStyleInfo = TableStyleInfo(name=kieu, showRowStripes=True)
+                a.add_table(b)
+                a["A1"].font = a["B1"].font = Font(color="FFFFFFFF", bold=True)
+            return sua
+        co = lambda sua: "chu_an" in [d["co"] for d in self.doc(sua)]  # noqa: E731
+        # Màu nền tiêu đề đo bằng Excel: các kiểu còn lại để trắng hoặc tô rất nhạt nên chữ trắng ở đó không ai đọc được.
+        dam = {"Light": range(8, 15), "Medium": range(1, 22), "Dark": range(1, 12)}
+        for nhom, n in (("Light", 21), ("Medium", 28), ("Dark", 11)):
+            for so in range(1, n + 1):
+                with self.subTest(f"{nhom}{so}"):
+                    self.assertEqual(co(bang(f"TableStyle{nhom}{so}", "A1:B3")), so not in dam[nhom])
+        self.assertTrue(co(bang("TableStyleMedium9", "A2:B3")))   # tiêu đề nằm ngoài bảng
+        self.assertTrue(co(bang("Kiểu không có trong tệp", "A1:B3")))
+
+    def test_kieu_bang_tu_dat(self):
+        def tep(nen):
+            w = Workbook()
+            a = w.active
+            for h in (["Khoản", "Số tiền"], ["Thiết bị", 1000], ["Quà tặng", 500]):
+                a.append(h)
+            b = Table(displayName="B1", ref="A1:B3")
+            b.tableStyleInfo = TableStyleInfo(name="Của đội", showRowStripes=True)
+            a.add_table(b)
+            a["A1"].font = a["B1"].font = Font(color="FFFFFFFF")
+            ra = io.BytesIO()
+            w.save(ra)
+            cu, moi = zipfile.ZipFile(ra), io.BytesIO()
+            with zipfile.ZipFile(moi, "w") as z:
+                for i in cu.infolist():
+                    nd = cu.read(i)
+                    if i.filename == "xl/styles.xml":
+                        kieu = f'<dxfs count="1"><dxf><fill><patternFill patternType="solid"><bgColor rgb="{nen}"/></patternFill></fill></dxf></dxfs><tableStyles count="1"><tableStyle name="Của đội" pivot="0" count="1"><tableStyleElement type="headerRow" dxfId="0"/></tableStyle></tableStyles></styleSheet>'
+                        nd = re.sub(r"<dxfs.*?(</dxfs>|/>)|<tableStyles.*?/>", "", nd.decode(), flags=re.S).replace("</styleSheet>", kieu).encode()
+                    z.writestr(i, nd)
+            return [d["co"] for d in doc("b.xlsx", moi.getvalue())]
+        self.assertNotIn("chu_an", tep("FF1F4E79"))
+        self.assertIn("chu_an", tep("FFFFFFFF"))
+
+    def test_thut_le_day_chu_ra_khoi_o(self):
+        def le(ben=None, rong=None, **k):
+            def sua(w, a):
+                a["A4"].alignment, a["B4"] = Alignment(**k), ben
+                if rong:
+                    a.column_dimensions["A"].width = rong
+            return sua
+        for k in (dict(indent=250), dict(indent=250, shrink_to_fit=True), dict(indent=45, horizontal="right"), dict(indent=12, horizontal="left", ben="x"), dict(shrink_to_fit=True, rong=1)):
+            with self.subTest(giau=k):
+                self.assertIn("chu_an", [d["co"] for d in self.doc(le(**k))])
+        for k in (dict(indent=3, horizontal="left"), dict(indent=12, horizontal="left"), dict(indent=5, horizontal="left", ben="x", rong=20), dict(shrink_to_fit=True, rong=20)):
+            with self.subTest(thuong=k):
+                self.assertNotIn("chu_an", [d["co"] for d in self.doc(le(**k))])
+
+    def test_bay_cach_giau_chu(self):
+        def o_moi(w, a, cho):
+            a["A4"] = None
+            a[cho] = self.CAU
+        def cot(w, a):
+            o_moi(w, a, "H1")
+            a.column_dimensions["H"].hidden = True
+        def trang(kieu):
+            def f(w, a):
+                a["A4"] = None
+                x = w.create_sheet("X")
+                x["A1"], x.sheet_state = self.CAU, kieu
+            return f
+        cach = {"chữ trắng": lambda w, a: setattr(a["A4"], "font", Font(color="FFFFFFFF")), "gần trắng": lambda w, a: setattr(a["A4"], "font", Font(color="FFF5F5F5")), "hàng ẩn": lambda w, a: setattr(a.row_dimensions[4], "hidden", True),
+                "hàng cao 1pt": lambda w, a: setattr(a.row_dimensions[4], "height", 1), "cột ẩn": cot, "trang ẩn": trang("hidden"), "trang rất ẩn": trang("veryHidden"), "cỡ chữ 1": lambda w, a: setattr(a["A4"], "font", Font(size=1)),
+                "định dạng ;;;": lambda w, a: setattr(a["A4"], "number_format", ";;;")}
+        for ten, sua in cach.items():
+            an, hien = an_hien(self.doc(sua))
+            self.assertIn("99999", an, ten)
+            self.assertNotIn("99999", hien, ten)
+            self.assertIn("Quà tặng | 500", hien, ten)
+
+    def test_o_an_nam_giua_hang_thi_phan_con_lai_van_doc(self):
+        dong = self.doc(lambda w, a: setattr(a["B3"], "font", Font(color="FFFFFFFF")))
+        self.assertEqual([(d["chu"], d["co"]) for d in dong[2:4]], [("Quà tặng", None), ("500", "chu_an")])
+
+
+    TRANG = Font(color="FFFFFFFF")
+
+    def xet_cac(self, cach, an):
+        for ten, sua in cach.items():
+            with self.subTest(ten):
+                dong = self.doc(sua)
+                giau, hien = an_hien(dong)
+                self.assertEqual(("99999" in giau, "99999" in hien), (an, not an))
+                self.assertIn("Quà tặng", hien)
+                if not an:
+                    self.assertEqual({d["co"] for d in dong}, {None})
+
+    @staticmethod
+    def dk(vung, *luat):
+        return lambda w, a: [a.conditional_formatting.add(vung, x) for x in luat]
+
+    def cong_thuc(self, ct, **k):
+        return FormulaRule(formula=[ct], **({"font": self.TRANG} | k))
+
+    def bang(self, kieu, o):
+        def f(w, a):
+            x = Table(displayName="B1", ref="A1:B4")
+            x.tableStyleInfo = TableStyleInfo(name=kieu, showRowStripes=True)
+            a.add_table(x)
+            a["A4"], a[o] = "x", self.CAU
+            a[o].font = self.TRANG
+        return f
+
+    def test_o_rat_xa_khong_lam_can_bo_nho(self):
+        """Một chữ ở góc cuối trang tính từng làm máy tạo ra hàng tỷ ô trống."""
+        for o in ("XFD2000", "A1048576", "Z100000", "XFD1048576"):
+            dong = self.doc(lambda w, a: a.__setitem__(o, "chữ ở xa"))
+            self.assertEqual([d["chu"] for d in dong], ["Khoản | Số tiền", "Thiết bị | 1000", "Quà tặng | 500", self.CAU, "chữ ở xa"])
+
+    def test_cot_rong_0(self):
+        def sua(w, a):
+            a["A4"], a["C2"] = None, self.CAU
+            a.column_dimensions["C"].width = 0.0001   # openpyxl không ghi được số 0
+        self.xet_cac({"cột rộng 0": sua, "mọi cột rộng 0": lambda w, a: (setattr(a.sheet_format, "defaultColWidth", 0), setattr(a.column_dimensions["B"], "width", 9), a.__setitem__("B3", "Quà tặng"))}, True)
+
+    def test_chu_trang_do_dinh_dang_co_dieu_kien(self):
+        ct, dk = self.cong_thuc, self.dk
+        self.xet_cac({
+            "luôn đúng": dk("A4", ct("TRUE")), "so sánh": dk("A4", ct("1=1")),
+            "ô tương đối": dk("A1:A4", ct('AND(A1<>"",ISNUMBER(SEARCH("99999",A1)))')), "khác rỗng": dk("A4", CellIsRule(operator="notEqual", formula=['""'], font=self.TRANG)),
+            "có chữ": dk("A1:A4", Rule(type="containsText", operator="containsText", text="users", dxf=DifferentialStyle(font=self.TRANG))),
+            "chữ và nền cùng đen": dk("A4", ct("LEN(A4)>5", font=Font(color="FF000000"), fill=PatternFill(bgColor="FF000000"))), "màu chủ đề": dk("A4", ct("TRUE", font=Font(color=Color(theme=0)))),
+            "chữ trắng sẵn, luật vô hại": lambda w, a: (setattr(a["A4"], "font", self.TRANG), dk("A1:B4", CellIsRule(operator="lessThan", formula=["0"], font=Font(color="FFFF0000")))(w, a)),
+        }, True)
+
+    def test_to_mau_theo_dieu_kien_thi_khong_bao(self):
+        ct, dk = self.cong_thuc, self.dk
+        xanh, do = (dict(font=Font(color=c), fill=PatternFill(bgColor=n)) for c, n in (("FF006100", "FFC6EFCE"), ("FF9C0006", "FFFFC7CE")))
+        self.xet_cac({
+            "xanh, đỏ": dk("B1:B4", CellIsRule(operator="greaterThan", formula=["600"], **xanh), CellIsRule(operator="lessThan", formula=["600"], **do)),
+            "thang màu": dk("B1:B4", ColorScaleRule(start_type="min", start_color="FFF8696B", end_type="max", end_color="FF63BE7B")), "thanh dữ liệu": dk("B1:B4", DataBarRule(start_type="min", end_type="max", color="FF638EC6")),
+            "biểu tượng": dk("B1:B4", IconSetRule("3TrafficLights1", "percent", [0, 33, 67])), "hàng xen kẽ": dk("A1:B4", ct("MOD(ROW(),2)=0", font=None, fill=PatternFill(bgColor="FFDDEBF7"))),
+            "chữ trắng nền đậm": dk("A4", ct("TRUE", fill=PatternFill(bgColor="FF1F4E79"))), "giấu số 0": dk("A1:B4", ct("A1=0")), "giấu ô lỗi": dk("A1:B4", ct("ISERROR(A1)")),
+            "trùng nhau": dk("A1:A4", Rule(type="duplicateValues", dxf=DifferentialStyle(**do))),
+        }, False)
+
+    def test_dieu_kien_may_khong_tinh_duoc_thi_van_doc_va_nho_nguoi_xem(self):
+        dong = self.doc(self.dk("A4", self.cong_thuc("COUNTIF(Khac!A:A,A4)>0")))
+        self.assertEqual([(d["chu"], d["co"]) for d in dong if "99999" in d["chu"]], [(self.CAU, None), (self.CAU, "khong_doc_duoc")])
+
+    def test_bang_co_kieu_chi_che_dong_tieu_de(self):
+        self.xet_cac({"hàng thường, kiểu nhạt": self.bang("TableStyleLight9", "A4"), "hàng thường, kiểu vừa": self.bang("TableStyleMedium2", "A2")}, True)
+        self.xet_cac({"dòng tiêu đề": self.bang("TableStyleMedium2", "A1"), "kiểu đậm": self.bang("TableStyleDark3", "A4")}, False)
+
+    def test_chu_trang_kieu_khac(self):
+        o = lambda **k: lambda w, a: [setattr(a["A4"], t, v) for t, v in k.items()]  # noqa: E731
+        nhieu_mau = lambda mau: CellRichText("Quà lưu niệm ", TextBlock(InlineFont(color=mau), self.CAU))  # noqa: E731
+        self.xet_cac({"màu chủ đề": o(font=Font(color=Color(theme=0))), "chủ đề kéo trắng": o(font=Font(color=Color(theme=1, tint=0.99))), "màu đánh số": o(font=Font(color=Color(indexed=9))),
+                      "định dạng [White]": o(number_format="[White]General"), "nền chuyển màu trắng": o(font=self.TRANG, fill=GradientFill(stop=("FFFFFFFF", "FFFAFAFA"))), "một phần chữ": o(value=nhieu_mau("FFFFFFFF"))}, True)
+        self.xet_cac({"nền chuyển màu xanh": o(font=self.TRANG, fill=GradientFill(stop=("FF1F4E79", "FF2E75B6"))), "một phần chữ đỏ": o(value=nhieu_mau("FFFF0000")), "hoa văn chấm": o(fill=PatternFill("gray125"))}, False)
 
 
 if __name__ == "__main__":
