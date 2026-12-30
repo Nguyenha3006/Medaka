@@ -1,4 +1,4 @@
-# Thư viện để chạy Medaka. chay.bat và Dockerfile tự cài; cài tay: python -m pip install -r requirements.txt
+# Libraries to run Medaka. start.bat and the Dockerfile install them; to install by hand: python -m pip install -r requirements.txt
 fastapi==0.139.2
 starlette==1.3.1
 uvicorn==0.49.0
@@ -10,7 +10,7 @@ pdfplumber==0.11.10
 python-pptx==1.0.2
 openpyxl==3.1.5
 pillow==13.0.0; python_version >= "3.11"
-# Python 3.10 không cài được bản 13. Bản 12.3.0 có lỗ hổng đã công bố, nên dùng Python 3.12 nếu nhận hồ sơ từ người lạ.
+# Python 3.10 cannot install version 13. Version 12.3.0 has a published vulnerability, so use Python 3.12 if you accept applications from strangers.
 pillow==12.3.0; python_version < "3.11"
 lxml==6.2.1
 numpy>=1.23

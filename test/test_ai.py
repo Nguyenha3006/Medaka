@@ -8,24 +8,24 @@ from pathlib import Path
 
 GOC = Path(__file__).parents[1]
 sys.path.insert(0, str(Path(__file__).parent))
-import moi_truong  # noqa: E402,F401
-import duong_dan  # noqa: E402
-import chay_tron  # noqa: E402
-import dich_ai  # noqa: E402
-import doc_bao_cao  # noqa: E402
-import doc_chac  # noqa: E402
-import hoi_lai  # noqa: E402
-import lap_ban  # noqa: E402
-import noi_trich  # noqa: E402
-import thu  # noqa: E402
-import viet  # noqa: E402
+import isolate_env as moi_truong  # noqa: E402,F401
+import paths as duong_dan  # noqa: E402
+import run_full_cycle as chay_tron  # noqa: E402
+import ai_translations as dich_ai  # noqa: E402
+import read_reports as doc_bao_cao  # noqa: E402
+import careful_read as doc_chac  # noqa: E402
+import recheck as hoi_lai  # noqa: E402
+import build_pack as lap_ban  # noqa: E402
+import match_quotes as noi_trich  # noqa: E402
+import letters as thu  # noqa: E402
+import write_drafts as viet  # noqa: E402
 from ai_doc import LOI_DAN, LoiAI, nap_truong  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from kiem_ban import kiem  # noqa: E402
-from lam_mau import quyet_dat  # noqa: E402
-from may_chu import dung_demo, tao_app  # noqa: E402
+from check_pack import kiem  # noqa: E402
+from build_sample_pack import quyet_dat  # noqa: E402
+from app import dung_demo, tao_app  # noqa: E402
 from so_cai import LoiSo  # noqa: E402
-from tong import SoTheoDoi  # noqa: E402
+from progress import SoTheoDoi  # noqa: E402
 
 KIEU = {t["ten"]: t["kieu"] for t in nap_truong()}
 

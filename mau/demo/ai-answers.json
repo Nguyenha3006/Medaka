@@ -1,0 +1,2702 @@
+{
+ "ghi_chu": "Câu trả lời thật của AI cho hồ sơ giả lập, lưu bằng mau/save_ai_answers.py. Chỉ dùng khi máy chưa có khóa.",
+ "mo_hinh": "gemini-3.5-flash-lite",
+ "tra_loi": {
+  "00e0e7902dfea1b03582c2628884d971638badc8fc698dc2414f06eb0aa399b9": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "021b907a14d79d95d9f3ae4acec24edc996e404fba184eda89d9c13bc1889746": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": false,
+     "ly_do": "Thêm thông tin đội xây dựng sản phẩm."
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": false,
+     "ly_do": "Thêm thông tin đội xây dựng sản phẩm."
+    },
+    {
+     "ma": "C1_zh",
+     "dung": false,
+     "ly_do": "Thêm thông tin đội xây dựng sản phẩm."
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "042c776253b36eef24c3386487e12f9ecad9074f2012fb7aeb87dc8de8003ff5": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "060bc952c8b044a8894031caa96a66c89b7a1a92ac510aae393b1f146413da73": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "093a1d832336b459e7fab10b0064addc88bac83ad317ac2fc3636058de21bf32": {
+   "ket_qua": [
+    {
+     "ma": "L1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "0ac2eb58b6ee1153d7650a76a8859970b92c69d84c0a6d136436745acca611f0": {
+   "ket_qua": [
+    {
+     "ma": "L1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L5",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L5_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L5_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "0ee862fc348c856dc55e5c1c0d963c6a04d4d5b2c47d8e5ecb190e7f4c40bebf": {
+   "ket_qua": [
+    {
+     "ma": "L1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "12cf8eba35cd33e20cd1c96207dc14deea0bf67458f8078ba7d0cdc825729a14": {
+   "phan_hoi": "",
+   "lam_ro": [
+    {
+     "id": "L1",
+     "chu": "Giá mỗi tháng: chúng tôi đọc thấy 59.000 đồng ở slide.pptx trang 6 và 49.000 đồng ở thuyet-minh.pdf trang 7. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Monthly price: we found 59,000 VND on slide.pptx page 6 and 49,000 VND on thuyet-minh.pdf page 7. Please clarify if these refer to the same item and time, and which one we should follow.",
+     "chu_zh": "每月價格：我们在 slide.pptx 第 6 頁看到 59,000 越南盾，在 thuyet-minh.pdf 第 7 頁看到 49,000 越南盾。請說明這些是否指同一項目及同一時間，以及我們應參考哪一個。"
+    },
+    {
+     "id": "L2",
+     "chu": "slide.pptx trang 4 có chữ mà người xem không nhìn thấy được. Nhờ đội cho biết phần chữ này dùng để làm gì.",
+     "chu_en": "slide.pptx page 4 contains text that is not visible to viewers. Please let us know the purpose of this text.",
+     "chu_zh": "slide.pptx 第 4 頁包含觀眾無法看到的文字。請告知此文字的用途。"
+    },
+    {
+     "id": "L3",
+     "chu": "Slide đề án: chúng tôi chưa rõ phần Kết quả mong đợi nằm ở đâu. Nhờ đội cho biết phần này được trình bày ở slide nào.",
+     "chu_en": "Project slides: it is not clear where the Expected Results section is located. Please let us know which slide presents this part.",
+     "chu_zh": "計劃簡報：我們不清楚預期成果部分位於何處。請告知此部分展示於哪一頁簡報。"
+    },
+    {
+     "id": "L4",
+     "chu": "Số người đang dùng: chúng tôi đọc thấy 1.200 người ở slide.pptx trang 4 và 860 người (tháng 11/2026) ở thuyet-minh.pdf trang 2. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Number of active users: we found 1,200 people on slide.pptx page 4 and 860 people (November 2026) on thuyet-minh.pdf page 2. Please clarify if these refer to the same item and time, and which one we should follow.",
+     "chu_zh": "目前使用者人數：我们在 slide.pptx 第 4 頁看到 1,200 人，在 thuyet-minh.pdf 第 2 頁看到 860 人（2026年11月）。請說明這些是否指同一項目及同一時間，以及我們應參考哪一個。"
+    }
+   ],
+   "phan_hoi_en": "",
+   "phan_hoi_zh": ""
+  },
+  "13163d476b1eed6eb212203d7ef60f86d680ed337794f93334b59114b8297e84": {
+   "cau": [
+    {
+     "chu": "Đội nêu học sinh học về số liệu nhưng không có số liệu của mình.",
+     "chu_en": "The team states that students learn about data but do not have their own data.",
+     "chu_zh": "團隊指出學生學習數據但沒有自己的數據。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Theo hồ sơ, học sinh dùng hằng tuần là 1.120.",
+     "chu_en": "According to the file, students using it weekly are 1,120.",
+     "chu_zh": "根據檔案，每週使用的學生為 1,120 人。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến phát hành rộng rãi tháng 8/2027.",
+     "chu_en": "The team plans a wide release in August 2027.",
+     "chu_zh": "團隊計劃於 2027年8月 廣泛發行。",
+     "nguon": [
+      "E12"
+     ]
+    }
+   ]
+  },
+  "15e78fabb3f34a39c166c13adb326d426257587f12793de4ddedd9de5d92fd1e": {
+   "phan_hoi": "",
+   "lam_ro": [
+    {
+     "id": "L1",
+     "chu": "Slide đề án: chúng tôi chưa rõ phần Giải pháp kỹ thuật và Kết quả mong đợi nằm ở đâu. Nhờ đội cho biết phần này được trình bày ở slide nào.",
+     "chu_en": "Project slides: we are not clear where the Technical solution and Expected results sections are located. Please let us know which slide presents this part.",
+     "chu_zh": "專案投影片：我们不清楚“技术解决方案”和“预期结果”部分位于何处。请告知这部分在第几张投影片中呈现。"
+    }
+   ],
+   "phan_hoi_en": "",
+   "phan_hoi_zh": ""
+  },
+  "1c31b6b6866ac4ac95bb3ce18e012c62c98c42dd306ce14e5fa2f05ac906cd27": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Vườn Chữ",
+     "trich_nguyen_van": "Vườn Chữ Ứng dụng luyện đọc thành tiếng cho học sinh đầu cấp tiểu học Hồ sơ đề nghị hỗ trợ dự án giáo dục số Đầu mối: Nguyễn Khánh Linh, phòng dự án Thư điện tử: [email_1] Tài liệu gồm phần thuyết minh, bảng số liệu thử nghiệm và dự toán.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1860",
+     "trich_nguyen_van": "Tính đến hết tháng 11/2026 có 1.860 em đang dùng ứng dụng đều đặn, và 14 trường tiểu học đã ký thỏa thuận hợp tác.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "14",
+     "trich_nguyen_van": "Tính đến hết tháng 11/2026 có 1.860 em đang dùng ứng dụng đều đặn, và 14 trường tiểu học đã ký thỏa thuận hợp tác.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "81",
+     "trich_nguyen_van": "Tháng 6/2026 | 420 | 81%",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "89",
+     "trich_nguyen_van": "Tháng 11/2026 | 760 | 89%",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "registered_users",
+     "gia_tri": "4300",
+     "trich_nguyen_van": "Tài khoản đã đăng ký | 4.300",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1860",
+     "trich_nguyen_van": "Học sinh dùng đều mỗi tuần | 1.860",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "10000",
+     "trich_nguyen_van": "Mục tiêu của nhóm là đạt 10.000 học sinh dùng thường xuyên vào tháng 12/2027.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-12",
+     "trich_nguyen_van": "Mục tiêu của nhóm là đạt 10.000 học sinh dùng thường xuyên vào tháng 12/2027.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "3000000",
+     "trich_nguyen_van": "Một ứng dụng nước ngoài công bố 3 triệu người dùng và 97% nhận đúng tiếng Anh, nhưng chưa hỗ trợ tiếng Việt.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "97",
+     "trich_nguyen_van": "Một ứng dụng nước ngoài công bố 3 triệu người dùng và 97% nhận đúng tiếng Anh, nhưng chưa hỗ trợ tiếng Việt.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 480000000",
+     "trich_nguyen_van": "Tổng kinh phí đề nghị | 480",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "4",
+     "trich_nguyen_van": "Đội thực hiện có 4 người, đều đã làm việc cùng nhau từ năm 2025.",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Nguyễn Khánh Linh",
+     "trich_nguyen_van": "Nguyễn Khánh Linh | Điều phối, làm việc với trường",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lê Quốc Bảo",
+     "trich_nguyen_van": "Lê Quốc Bảo | Nhận dạng tiếng nói",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Phạm Gia Hân",
+     "trich_nguyen_van": "Phạm Gia Hân | Thiết kế trải nghiệm cho trẻ",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Đỗ Minh Khôi",
+     "trich_nguyen_van": "Đỗ Minh Khôi | Lập trình ứng dụng",
+     "trang_id": "P10"
+    }
+   ]
+  },
+  "25dcf1ffd9018846f03f3bafb9f984aeb2da5942d6ddcac0b60d8f2e87a5108d": {
+   "ket_qua": [
+    {
+     "ma": "L1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L5",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L6",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L7",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L3_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L4_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L5_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L5_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L6_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L6_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L7_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L7_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "2988090a37b36544a968577d07287d3383813ed9979470b38a2c443d8e453fea": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "2e9270aff8375830c67f943412f49df61e78bcab4b5c34e2b36756b4e99f394a": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "ReadAloud HK",
+     "trich_nguyen_van": "ReadAloud HK",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "project_name",
+     "gia_tri": "ReadAloud HK",
+     "trich_nguyen_van": "Project: ReadAloud HK",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "4",
+     "trich_nguyen_van": "Team of 4 members",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "92",
+     "trich_nguyen_van": "Accuracy: 92% of words marked the same as a teacher",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1240",
+     "trich_nguyen_van": "1,240 pupils read with us every week (November 2026)",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "12",
+     "trich_nguyen_van": "12-week pilot in 6 partner schools",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "6",
+     "trich_nguyen_van": "12-week pilot in 6 partner schools",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "classrooms",
+     "gia_tri": "31",
+     "trich_nguyen_van": "31 classrooms",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-06",
+     "trich_nguyen_van": "Public launch in June 2027",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "HKD 38",
+     "trich_nguyen_van": "HK$38 per pupil per month",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "HKD 480000",
+     "trich_nguyen_van": "Total budget: HK$480,000",
+     "trang_id": "P7"
+    }
+   ]
+  },
+  "32f399b1fbaf3e49141f82aaaad2114baaf67de1eb2e696393a3b9fa4fe958e4": {
+   "cau": [
+    {
+     "chu": "Theo hồ sơ, học sinh ngồi nhiều, ngủ muộn.",
+     "chu_en": "According to the application, students sit a lot and sleep late.",
+     "chu_zh": "根據檔案，學生坐很久且睡得很晚。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Đội xây dựng vòng tay không màn hình, không thông báo.",
+     "chu_en": "The team built a screenless, notification-free wristband.",
+     "chu_zh": "團隊打造了無螢幕、無通知的手環。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Theo hồ sơ, 5 trường trung học phổ thông đã thử nghiệm.",
+     "chu_en": "According to the application, 5 high schools have tested it.",
+     "chu_zh": "根據檔案，5所高中已經進行了測試。",
+     "nguon": [
+      "E3"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến phát hành tháng 5/2027.",
+     "chu_en": "The team plans to release it in May 2027.",
+     "chu_zh": "團隊預計於2027年5月發布。",
+     "nguon": [
+      "E8"
+     ]
+    }
+   ]
+  },
+  "335d52fa392a5fa67687e40db778afd2b0849cf39f6f715cbab39d148dcb06c9": {
+   "cau": [
+    {
+     "chu": "Đội nêu học sinh ven biển học về biển qua hình vẽ.",
+     "chu_en": "The team states that coastal students learn about the sea through drawings.",
+     "chu_zh": "團隊指出沿海學生透過繪畫學習海洋。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Theo hồ sơ, nhóm thực hiện chụp, nhận biết, ghi nhật ký chung của lớp.",
+     "chu_en": "According to the file, the group takes photos, identifies, and keeps a joint class log.",
+     "chu_zh": "根據檔案，團隊進行拍攝、辨識並記錄班級共同日誌。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Đội cho biết có 7 trường phối hợp và 26 lớp sử dụng.",
+     "chu_en": "The team reports there are 7 cooperating schools and 26 classes using it.",
+     "chu_zh": "團隊表示有7所合作學校和26個班級使用。",
+     "nguon": [
+      "E6",
+      "E7"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến ra mắt chính thức vào tháng 3/2027.",
+     "chu_en": "The team plans an official launch in March 2027.",
+     "chu_zh": "團隊計劃於2027年3月正式推出。",
+     "nguon": [
+      "E10"
+     ]
+    }
+   ]
+  },
+  "3812754ace9d807a925a9aef9291e8afc29b9dcae6326afc59636304817fcfd6": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "NHỊP KHỎE",
+     "trich_nguyen_van": "Hồ sơ dự án NHỊP KHỎE Theo dõi vận động và giấc ngủ, giúp học sinh trung học tự chăm sóc sức khỏe Trưởng nhóm: Dương Nhật Minh Địa chỉ nhận thông báo: [email_1]",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "project_name",
+     "gia_tri": "Nhịp Khỏe",
+     "trich_nguyen_van": "Tổng quan Nhịp Khỏe gồm một vòng đeo tay giá rẻ và một ứng dụng nhắc học sinh đứng dậy, uống nước, đi ngủ đúng giờ.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "3",
+     "trich_nguyen_van": "Nhóm sáng lập có 3 người, từng tham gia câu lạc bộ y tế học đường.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "860",
+     "trich_nguyen_van": "Đến cuối tháng 11/2026, 860 học sinh đeo vòng và mở ứng dụng hằng tuần.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "project_name",
+     "gia_tri": "Nhịp Khỏe",
+     "trich_nguyen_van": "Nhịp Khỏe không chẩn đoán bệnh.",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "87",
+     "trich_nguyen_van": "Nhận biết giấc ngủ | Tháng 10/2026 | Độ chính xác 87%",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "5",
+     "trich_nguyen_van": "Dự án đang phối hợp với 5 trường trung học phổ thông.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "8",
+     "trich_nguyen_van": "Đợt chạy thử kéo dài 8 tuần, bắt đầu sau khi có sự đồng ý của phụ huynh.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "VND 49000",
+     "trich_nguyen_van": "Phí ứng dụng là 49.000 đồng/tháng cho mỗi học sinh.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "monthly_revenue",
+     "gia_tri": "VND 21000000",
+     "trich_nguyen_van": "Doanh thu tháng 11/2026: 21 triệu đồng.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 310000000",
+     "trich_nguyen_van": "Tổng kinh phí | 310.000.000",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Dương Nhật Minh",
+     "trich_nguyen_van": "Dương Nhật Minh | Thiết bị đeo",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Hồ Thùy Trang",
+     "trich_nguyen_van": "Hồ Thùy Trang | Y tế công cộng",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Kiều Anh Tú",
+     "trich_nguyen_van": "Kiều Anh Tú | Phần mềm",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-05",
+     "trich_nguyen_van": "Bản phát hành đầu tiên dự kiến tháng 5/2027, sau khi có kết quả đánh giá y khoa.",
+     "trang_id": "P10"
+    }
+   ]
+  },
+  "43f7fe002643bd189c69bd2bfaf7e515d5ad082f91c73dad9cfcc0a7f06641cc": {
+   "cau": [
+    {
+     "chu": "Theo hồ sơ, lớp đông, cô không thể nghe từng em đọc mỗi ngày.",
+     "chu_en": "According to the application, classes are crowded and the teacher cannot listen to every student read every day.",
+     "chu_zh": "根據申請，班級擁擠，老師無法每天聽每位學生朗讀。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Đội nêu máy nghe đọc ngay trên điện thoại.",
+     "chu_en": "The team mentions a reading listening device right on the phone.",
+     "chu_zh": "團隊提到手機上即可使用的閱讀聆聽設備。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Đội nêu tài khoản đã đăng ký là 4.300.",
+     "chu_en": "The team states that registered accounts are 4300.",
+     "chu_zh": "團隊指出已註冊帳戶為 4300。",
+     "nguon": [
+      "E4"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến mục tiêu 10.000 học sinh dùng thường xuyên vào tháng 12/2027.",
+     "chu_en": "The team plans a target of 10,000 students using it regularly by December 2027.",
+     "chu_zh": "團隊預計到 2027 年 12 月實現 10,000 名學生經常使用的目標。",
+     "nguon": [
+      "E3"
+     ]
+    }
+   ]
+  },
+  "494053f1127ad318072bb6aa5e103f1fe20f7b17b144a6e76673d6f7099d5206": {
+   "tra_loi": [
+    {
+     "ma": "N1",
+     "noi_ve": "Thời gian thí điểm là 12 tuần.",
+     "noi_ve_en": "The pilot duration is 12 weeks.",
+     "noi_ve_zh": "試點時間為12週。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "12-week pilot in 6 partner schools"
+    },
+    {
+     "ma": "N2",
+     "noi_ve": "Chương trình thí điểm kéo dài trong 10 tuần.",
+     "noi_ve_en": "The pilot ran for 10 weeks.",
+     "noi_ve_zh": "試點運行了10週。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "The pilot ran for 10 weeks in 6 partner schools and 31 classrooms."
+    },
+    {
+     "ma": "N3",
+     "noi_ve": "Số học sinh đọc sách cùng nhóm mỗi tuần tính đến tháng 11/2026.",
+     "noi_ve_en": "Number of pupils reading with the team every week as of November 2026.",
+     "noi_ve_zh": "截至2026年11月每週與團隊一起閱讀的學生人數。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "1,240 pupils read with us every week (November 2026)"
+    },
+    {
+     "ma": "N4",
+     "noi_ve": "Số học sinh sử dụng ReadAloud HK mỗi tuần tính đến tháng 11/2026.",
+     "noi_ve_en": "Number of pupils using ReadAloud HK every week as of November 2026.",
+     "noi_ve_zh": "截至2026年11月每週使用ReadAloud HK的學生人數。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Traction As of November 2026, 860 pupils use ReadAloud HK every week."
+    }
+   ]
+  },
+  "56cfaf446383e6d5c50f2b3048bbcb10f82d930cb1be3886ce3af7f91f5cf0ae": {
+   "ket_qua": [
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "12",
+     "trich_nguyen_van": "Thử nghiệm 12 tuần tại hai huyện",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "690",
+     "trich_nguyen_van": "690 người học hằng tuần (tháng 11/2026)",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "monthly_revenue",
+     "gia_tri": "VND 81000000",
+     "trich_nguyen_van": "Doanh thu tháng 11/2026: 81 triệu đồng",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Nông Thị Hiền",
+     "trich_nguyen_van": "Nông Thị Hiền",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Hoàng Văn Thắng",
+     "trich_nguyen_van": "Hoàng Văn Thắng",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lương Bảo Châu",
+     "trich_nguyen_van": "Lương Bảo Châu",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Mã Quốc Huy",
+     "trich_nguyen_van": "Mã Quốc Huy",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Trịnh Kim Ngân",
+     "trich_nguyen_van": "Trịnh Kim Ngân",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "VND 39000",
+     "trich_nguyen_van": "Gói gia đình 39.000 đồng/tháng",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-06",
+     "trich_nguyen_van": "Ra mắt bản cho trường học: tháng 6/2027",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 600000000",
+     "trich_nguyen_van": "Xin tài trợ tổng cộng 600 triệu đồng",
+     "trang_id": "P7"
+    }
+   ]
+  },
+  "592307d9b0694aae3a85d0dbd6177d7369b16df572a143b206599e604462ab94": {
+   "cau": [
+    {
+     "chu": "Theo hồ sơ, học sinh học về số liệu nhưng không có số liệu của mình.",
+     "chu_en": "According to the file, students learn about data but do not have their own data.",
+     "chu_zh": "根據檔案，學生學習數據却没有自己的數據。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Đội nêu giai đoạn chạy thử dài 6 tuần, thực hiện ở cả trường nội thành và ngoại thành.",
+     "chu_en": "The team states the trial period lasted 6 weeks, implemented in both inner-city and suburban schools.",
+     "chu_zh": "團隊表示試運行階段為期 6 週，在城區和郊區學校均有實施。",
+     "nguon": [
+      "E5"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến phát hành rộng rãi tháng 8/2027.",
+     "chu_en": "The team plans a wide release in 8/2027.",
+     "chu_zh": "團隊計劃於 2027年8月 廣泛發行。",
+     "nguon": [
+      "E12"
+     ]
+    }
+   ]
+  },
+  "663a32734da1ffae926a682a61935e1d86c151fcd49ab5fd3eaef2f056d1f02f": {
+   "cot_moc": [
+    {
+     "ma": "M1",
+     "tinh_trang": "xong",
+     "trich": "Đội đã thu âm đủ hai huyện, xong ngày 30/3/2027.",
+     "trang_id": "T1"
+    },
+    {
+     "ma": "M2",
+     "tinh_trang": "chua_xong",
+     "trich": "Bản cho trường học chưa ra mắt, mới chạy thử nội bộ và còn lỗi khi nhiều học sinh dùng cùng lúc.",
+     "trang_id": "T2"
+    }
+   ],
+   "kho_khan": [
+    {
+     "trich": "Khó khăn: phần thu âm tốn hơn dự tính vì phải thu lại ở ba xã.",
+     "trang_id": "T2"
+    }
+   ]
+  },
+  "8a42e877b74e98a4506716846a4e70cb5f86a6a6ada08ac101f58b8911c6d4df": {
+   "ket_qua": []
+  },
+  "8c1564963fab3a84de9c0e6892392bb41b0a670c3d5e17f20b0f62cf918de58d": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Lớp Học Xanh",
+     "trich_nguyen_van": "Lớp Học Xanh",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "93",
+     "trich_nguyen_van": "Trả lời đúng 93% câu hỏi, tháng 11/2026",
+     "trang_id": "P3"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "9",
+     "trich_nguyen_van": "Trường hợp tác | 9",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "classrooms",
+     "gia_tri": "38",
+     "trich_nguyen_van": "Lớp đang dùng | 38",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1120",
+     "trich_nguyen_van": "Học sinh dùng hằng tuần | 1.120",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "4",
+     "trich_nguyen_van": "4 thành viên: Đinh Phương Anh, Ngô Thành Đạt, Lưu Hoài Thu, Tạ Công Vinh",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Đinh Phương Anh",
+     "trich_nguyen_van": "4 thành viên: Đinh Phương Anh, Ngô Thành Đạt, Lưu Hoài Thu, Tạ Công Vinh",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Ngô Thành Đạt",
+     "trich_nguyen_van": "4 thành viên: Đinh Phương Anh, Ngô Thành Đạt, Lưu Hoài Thu, Tạ Công Vinh",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lưu Hoài Thu",
+     "trich_nguyen_van": "4 thành viên: Đinh Phương Anh, Ngô Thành Đạt, Lưu Hoài Thu, Tạ Công Vinh",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Tạ Công Vinh",
+     "trich_nguyen_van": "4 thành viên: Đinh Phương Anh, Ngô Thành Đạt, Lưu Hoài Thu, Tạ Công Vinh",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-08",
+     "trich_nguyen_van": "Phát hành rộng rãi tháng 8/2027",
+     "trang_id": "P7"
+    }
+   ]
+  },
+  "93774127cda59750a0ead09c75e25ce317024d649caad256cb80670ff80bd56b": {
+   "ket_qua": [
+    {
+     "ma": "L1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "L1_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "9839ff2bcc43b1bdc4f8fd8c6d4093aa1b96e69b088397152685458dcacbcae1": {
+   "ket_qua": [
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-06",
+     "trich_nguyen_van": "Báo cáo quý 2/2027 của dự án B04 Bản cho trường học chưa ra mắt, mới chạy thử nội bộ và còn lỗi khi nhiều học sinh dùng cùng lúc.",
+     "trang_id": "P1"
+    }
+   ]
+  },
+  "a2b3b190f4551c82ea23fc8d9eaedae51e1716707a659128029ab0adfcc670b1": {
+   "cot_moc": [
+    {
+     "ma": "M1",
+     "tinh_trang": "xong",
+     "trich": "Đợt lắp hộp cảm biến đầu tiên đã xong ngày 12/4/2027, muộn hơn hạn vì hàng về chậm.",
+     "trang_id": "T1"
+    },
+    {
+     "ma": "M2",
+     "tinh_trang": "chua_xong",
+     "trich": "Việc phát hành rộng rãi chưa bắt đầu.",
+     "trang_id": "T1"
+    }
+   ],
+   "kho_khan": [
+    {
+     "trich": "Khó khăn: nhà cung cấp báo giá cảm biến có thể tăng trong quý sau.",
+     "trang_id": "T1"
+    }
+   ]
+  },
+  "a8ed1e5121ad419ad0514331f160f5363c169edd1538ad68b90c4bf413cfbf63": {
+   "ket_qua": [
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-03",
+     "trich_nguyen_van": "Bản chính thức đã ra mắt ngày 26/3/2027, sớm hơn kế hoạch.",
+     "trang_id": "P1"
+    }
+   ]
+  },
+  "aab079ee4d82a30e7dd8cfeda1c445f42b880d4247146d50352b6518ba26821f": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "ad024c2b2c3cdbb910cd43ff18f521cc6617f8fbe23be62dfec0827dde0c19a1": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "aeb66874bc069c301ecb38feca93190fd18a1d465ac93bae7da6a9a321db4e31": {
+   "phan_hoi": "",
+   "lam_ro": [
+    {
+     "id": "L1",
+     "chu": "Độ chính xác: chúng tôi đọc thấy 91% (tháng 10/2026) ở slide.pptx trang 3 và 88,5% (tháng 10/2026) ở thuyet-minh.pdf trang 6. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Accuracy: we read 91% (October 2026) on slide.pptx page 3 and 88.5% (October 2026) on thuyet-minh.pdf page 6. Please let us know if these refer to the same thing and time, and which one to follow.",
+     "chu_zh": "準確度：我们在 slide.pptx 第 3 頁看到 91%（2026年10月），在 thuyet-minh.pdf 第 6 頁看到 88.5%（2026年10月）。請告知這些是否指同一事項及同一時間，以及應參考哪一個。"
+    },
+    {
+     "id": "L2",
+     "chu": "Số thành viên: chúng tôi đọc thấy thuyet-minh.pdf trang 2 ghi 6 người, còn danh sách ở slide.pptx trang 5 có 5 tên. Nhờ đội cho biết đội có bao nhiêu thành viên và gồm những ai.",
+     "chu_en": "Number of members: we read thuyet-minh.pdf page 2 states 6 people, while the list on slide.pptx page 5 has 5 names. Please let us know how many members the team has and who they are.",
+     "chu_zh": "成員人數：我们在 thuyet-minh.pdf 第 2 頁讀到 6 人，而 slide.pptx 第 5 頁的名單有 5 個名字。請告知團隊有多少成員及包括哪些人。"
+    },
+    {
+     "id": "L3",
+     "chu": "Slide đề án: chúng tôi chưa rõ phần Kết quả mong đợi nằm ở đâu. Nhờ đội cho biết phần này được trình bày ở slide nào.",
+     "chu_en": "Project slides: it is not clear to us where the Expected Results section is located. Please let us know which slide presents this section.",
+     "chu_zh": "專案簡報：我們尚未清楚「預期成果」部分位於何處。請告知此部分展示於哪一頁簡報。"
+    },
+    {
+     "id": "L4",
+     "chu": "Số thành viên: chúng tôi đọc thấy thuyet-minh.pdf trang 2 ghi 6 người và danh sách ở slide.pptx trang 5 có 5 tên. Thể lệ: Đội không quá 5 người, không tính người hướng dẫn. Nhờ đội cho biết số thành viên chính thức.",
+     "chu_en": "Number of members: we read thuyet-minh.pdf page 2 states 6 people and the list on slide.pptx page 5 has 5 names. Rules: Teams must not exceed 5 members, excluding mentors. Please let us know the official number of members.",
+     "chu_zh": "成員人數：我们在 thuyet-minh.pdf 第 2 頁讀到 6 人，且 slide.pptx 第 5 頁的名單有 5 個名字。規則：隊伍不超過 5 人，不含指導人員。請告知正式成員人數。"
+    }
+   ],
+   "phan_hoi_en": "",
+   "phan_hoi_zh": ""
+  },
+  "aecc1d6b4893db0e9041044db56c8a1d07806c0141a60f6190fe279feaaf0272": {
+   "cau": [
+    {
+     "chu": "Đội nêu trẻ em không còn trả lời ông bà bằng tiếng mẹ đẻ.",
+     "chu_en": "The team states children no longer reply to grandparents in their mother tongue.",
+     "chu_zh": "團隊表示兒童不再用母語回答祖父母。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Hồ sơ cho biết gia đình ghi âm, máy gỡ băng nháp, người biết tiếng sửa.",
+     "chu_en": "The application states families record audio, machines transcribe drafts, and fluent speakers correct them.",
+     "chu_zh": "申請表指出家族錄音，機器轉錄草稿，懂語言者修正。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Theo hồ sơ có 690 người học hằng tuần (tháng 11/2026).",
+     "chu_en": "According to the application, there are 690 weekly learners (November 2026).",
+     "chu_zh": "根據申請表，每週有690名學習者（2026年11月）。",
+     "nguon": [
+      "E3"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến doanh thu cả năm 2027 đạt 420 triệu đồng.",
+     "chu_en": "The team projects total revenue for the year 2027 to reach 420 million VND.",
+     "chu_zh": "團隊預計2027全年營收達到420百萬越南盾。",
+     "nguon": [
+      "E6"
+     ]
+    }
+   ]
+  },
+  "af01c6eabec291b9f2494820ac45e9d612a589b47e87980827b2755bcc2c3862": {
+   "cau": [
+    {
+     "chu": "Theo hồ sơ, lớp đông, cô không thể nghe từng em đọc mỗi ngày.",
+     "chu_en": "According to the application, classes are crowded, and teachers cannot listen to every student read every day.",
+     "chu_zh": "根據申請，班級擁擠，老師無法每天聽每位學生朗讀。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Đội nêu, máy nghe đọc ngay trên điện thoại.",
+     "chu_en": "The team states that the reading listening device is right on the phone.",
+     "chu_zh": "團隊表示，閱讀聆聽設備就在手機上。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Tài khoản đã đăng ký là 4.300.",
+     "chu_en": "Registered accounts are 4,300.",
+     "chu_zh": "註冊帳戶為 4,300。",
+     "nguon": [
+      "E4"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến mục tiêu 10.000 học sinh dùng thường xuyên vào tháng 12/2027.",
+     "chu_en": "The team plans a target of 10,000 students using it regularly by December/2027.",
+     "chu_zh": "團隊預計目標是到 2027 年 12 月有 10,000 名學生經常使用。",
+     "nguon": [
+      "E3"
+     ]
+    }
+   ]
+  },
+  "b46a01c29b8ad4d7ecc36a52e8055616a5d9f974dd6a68bb5a3d88167e096a8f": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "b9b4aab84ba33d7aaecc4a6e93fb4a100dd294dd67ac44b0815275efab98730a": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Vườn Chữ",
+     "trich_nguyen_van": "Vườn Chữ",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Nguyễn Khánh Linh",
+     "trich_nguyen_van": "Nguyễn Khánh Linh - điều phối",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lê Quốc Bảo",
+     "trich_nguyen_van": "Lê Quốc Bảo - tiếng nói",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Phạm Gia Hân",
+     "trich_nguyen_van": "Phạm Gia Hân - thiết kế",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Đỗ Minh Khôi",
+     "trich_nguyen_van": "Đỗ Minh Khôi - lập trình",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "89",
+     "trich_nguyen_van": "Nhận đúng 89% (tháng 11/2026)",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1860",
+     "trich_nguyen_van": "1.860 học sinh dùng đều mỗi tuần, tháng 11/2026",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "11",
+     "trich_nguyen_van": "Hợp tác với 11 trường tiểu học",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "10000",
+     "trich_nguyen_van": "Mục tiêu 10.000 học sinh dùng thường xuyên vào tháng 12/2027",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 520000000",
+     "trich_nguyen_van": "Tổng kinh phí đề nghị: 520 triệu đồng",
+     "trang_id": "P7"
+    }
+   ]
+  },
+  "c25e11f69bad72e7eb335154f7d3663b6e97ce55a0e6ae7d655bad4737d199ef": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "ReadAloud HK",
+     "trich_nguyen_van": "ReadAloud HK: project proposal Simulated application for testing Medaka.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lau Wing Sum",
+     "trich_nguyen_van": "Team members • Lau Wing Sum, project lead • Cheng Ho Yin, speech engineer • Priya Raman, app developer • Mak Tsz Kiu, primary teacher • Daniel Okafor, designer Industry pain points In a class of 30, a teacher can hear each pupil read for about 2 minutes a week.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Cheng Ho Yin",
+     "trich_nguyen_van": "Team members • Lau Wing Sum, project lead • Cheng Ho Yin, speech engineer • Priya Raman, app developer • Mak Tsz Kiu, primary teacher • Daniel Okafor, designer Industry pain points In a class of 30, a teacher can hear each pupil read for about 2 minutes a week.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Priya Raman",
+     "trich_nguyen_van": "Team members • Lau Wing Sum, project lead • Cheng Ho Yin, speech engineer • Priya Raman, app developer • Mak Tsz Kiu, primary teacher • Daniel Okafor, designer Industry pain points In a class of 30, a teacher can hear each pupil read for about 2 minutes a week.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Mak Tsz Kiu",
+     "trich_nguyen_van": "Team members • Lau Wing Sum, project lead • Cheng Ho Yin, speech engineer • Priya Raman, app developer • Mak Tsz Kiu, primary teacher • Daniel Okafor, designer Industry pain points In a class of 30, a teacher can hear each pupil read for about 2 minutes a week.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Daniel Okafor",
+     "trich_nguyen_van": "Team members • Lau Wing Sum, project lead • Cheng Ho Yin, speech engineer • Priya Raman, app developer • Mak Tsz Kiu, primary teacher • Daniel Okafor, designer Industry pain points In a class of 30, a teacher can hear each pupil read for about 2 minutes a week.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "92",
+     "trich_nguyen_van": "In our own test on 400 recordings, accuracy was 92% compared with a teacher.",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "860",
+     "trich_nguyen_van": "Traction As of November 2026, 860 pupils use ReadAloud HK every week.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "10",
+     "trich_nguyen_van": "The pilot ran for 10 weeks in 6 partner schools and 31 classrooms.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "6",
+     "trich_nguyen_van": "The pilot ran for 10 weeks in 6 partner schools and 31 classrooms.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "classrooms",
+     "gia_tri": "31",
+     "trich_nguyen_van": "The pilot ran for 10 weeks in 6 partner schools and 31 classrooms.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "5000",
+     "trich_nguyen_van": "We aim for 5,000 weekly pupils by December 2027.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-06",
+     "trich_nguyen_van": "The public launch is planned for June 2027 at HK$38 per pupil per month.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "HKD 38",
+     "trich_nguyen_van": "The public launch is planned for June 2027 at HK$38 per pupil per month.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "HKD 480000",
+     "trich_nguyen_van": "Total | 480,000",
+     "trang_id": "P2"
+    }
+   ]
+  },
+  "c3bdf08762956d1c638dbafcb3022119c243296bcae4b8965dcef13d89564794": {
+   "ket_qua": [
+    {
+     "ma": "C0",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2",
+     "dung": false,
+     "ly_do": "Thêm thông tin đã thử nghiệm không có trong nguồn."
+    },
+    {
+     "ma": "C3",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C0_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C1_zh",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C2_en",
+     "dung": false,
+     "ly_do": "Thêm thông tin đã thử nghiệm không có trong nguồn."
+    },
+    {
+     "ma": "C2_zh",
+     "dung": false,
+     "ly_do": "Thêm thông tin đã thử nghiệm không có trong nguồn."
+    },
+    {
+     "ma": "C3_en",
+     "dung": true,
+     "ly_do": ""
+    },
+    {
+     "ma": "C3_zh",
+     "dung": true,
+     "ly_do": ""
+    }
+   ]
+  },
+  "c476b661248e85b4fea6a76b562b0b534b4d59496c574e09b000cfb1b1bb5e6f": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Sổ Tay Biển",
+     "trich_nguyen_van": "Sổ Tay Biển",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "91",
+     "trich_nguyen_van": "Độ chính xác 91% (tháng 10/2026)",
+     "trang_id": "P3"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "7",
+     "trich_nguyen_van": "7 trường phối hợp, 26 lớp sử dụng",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "classrooms",
+     "gia_tri": "26",
+     "trich_nguyen_van": "7 trường phối hợp, 26 lớp sử dụng",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "540",
+     "trich_nguyen_van": "540 học sinh dùng hằng tuần, tháng 11/2026",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Võ Hải Đăng",
+     "trich_nguyen_van": "Võ Hải Đăng | Trưởng nhóm",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Trương Ngọc Mai",
+     "trich_nguyen_van": "Trương Ngọc Mai | Sinh học biển",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Bùi Tuấn Kiệt",
+     "trich_nguyen_van": "Bùi Tuấn Kiệt | Mô hình",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Hoàng Yến Nhi",
+     "trich_nguyen_van": "Hoàng Yến Nhi | Ứng dụng",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Phan Đức Long",
+     "trich_nguyen_van": "Phan Đức Long | Trường học",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-03",
+     "trich_nguyen_van": "Ra mắt chính thức: tháng 3/2027",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 298500000",
+     "trich_nguyen_van": "Kinh phí đề nghị: 298,5 triệu đồng",
+     "trang_id": "P6"
+    }
+   ]
+  },
+  "c99dc6e074a17f58846fb9e3dde60392906763983b8e2a6ed1ddba0f8a204067": {
+   "tra_loi": [
+    {
+     "ma": "N1",
+     "noi_ve": "Tổng kinh phí đề nghị cho dự án",
+     "noi_ve_en": "Total proposed budget for the project",
+     "noi_ve_zh": "項目的總建議經費",
+     "cua_ai": "doi",
+     "luc": "ke_hoach",
+     "can_cu": "Tổng kinh phí đề nghị: 520 triệu đồng"
+    },
+    {
+     "ma": "N2",
+     "noi_ve": "Tổng kinh phí đề nghị cho dự án",
+     "noi_ve_en": "Total proposed budget for the project",
+     "noi_ve_zh": "項目的總建議經費",
+     "cua_ai": "doi",
+     "luc": "ke_hoach",
+     "can_cu": "Tổng kinh phí đề nghị | 480"
+    },
+    {
+     "ma": "N3",
+     "noi_ve": "Tỷ lệ nhận đúng vào tháng 11/2026",
+     "noi_ve_en": "Correct recognition rate in November 2026",
+     "noi_ve_zh": "2026年11月的正確識別率",
+     "cua_ai": "doi",
+     "luc": "ke_hoach",
+     "can_cu": "Nhận đúng 89% (tháng 11/2026)"
+    },
+    {
+     "ma": "N4",
+     "noi_ve": "Tỷ lệ nhận đúng tiếng Anh của ứng dụng nước ngoài",
+     "noi_ve_en": "English correct recognition rate of a foreign application",
+     "noi_ve_zh": "外國應用程式的英語正確識別率",
+     "cua_ai": "ben_khac",
+     "luc": "da_co",
+     "can_cu": "Một ứng dụng nước ngoài công bố 3 triệu người dùng và 97% nhận đúng tiếng Anh, nhưng chưa hỗ trợ tiếng Việt."
+    },
+    {
+     "ma": "N5",
+     "noi_ve": "Số học sinh dùng đều mỗi tuần vào tháng 11/2026",
+     "noi_ve_en": "Number of students using it regularly every week in November 2026",
+     "noi_ve_zh": "2026年11月每週穩定使用的學生人數",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "1.860 học sinh dùng đều mỗi tuần, tháng 11/2026"
+    },
+    {
+     "ma": "N6",
+     "noi_ve": "Số lượng người dùng của ứng dụng nước ngoài",
+     "noi_ve_en": "Number of users of a foreign application",
+     "noi_ve_zh": "外國應用程式的用戶數量",
+     "cua_ai": "ben_khac",
+     "luc": "da_co",
+     "can_cu": "Một ứng dụng nước ngoài công bố 3 triệu người dùng và 97% nhận đúng tiếng Anh, nhưng chưa hỗ trợ tiếng Việt."
+    },
+    {
+     "ma": "N7",
+     "noi_ve": "Số trường tiểu học hợp tác",
+     "noi_ve_en": "Number of cooperating primary schools",
+     "noi_ve_zh": "合作的小學數量",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Hợp tác với 11 trường tiểu học"
+    },
+    {
+     "ma": "N8",
+     "noi_ve": "Số trường tiểu học đã ký thỏa thuận hợp tác tính đến hết tháng 11/2026",
+     "noi_ve_en": "Number of primary schools that have signed cooperation agreements by the end of November 2026",
+     "noi_ve_zh": "截至2026年11月底已簽署合作協議的小學數量",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Tính đến hết tháng 11/2026 có 1.860 em đang dùng ứng dụng đều đặn, và 14 trường tiểu học đã ký thỏa thuận hợp tác."
+    }
+   ]
+  },
+  "ccdb50713c681b62c34454bcd512c2a6c0a58b8ec840686aa41fc913e94a1ebe": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Nhịp Khỏe",
+     "trich_nguyen_van": "Nhịp Khỏe",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "87",
+     "trich_nguyen_van": "Nhận biết giấc ngủ chính xác 87%, tháng 10/2026",
+     "trang_id": "P3"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1200",
+     "trich_nguyen_van": "1.200 học sinh đang dùng hằng tuần",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "5",
+     "trich_nguyen_van": "5 trường trung học phổ thông",
+     "trang_id": "P4"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Dương Nhật Minh",
+     "trich_nguyen_van": "Dương Nhật Minh, Hồ Thùy Trang, Kiều Anh Tú",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Hồ Thùy Trang",
+     "trich_nguyen_van": "Dương Nhật Minh, Hồ Thùy Trang, Kiều Anh Tú",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Kiều Anh Tú",
+     "trich_nguyen_van": "Dương Nhật Minh, Hồ Thùy Trang, Kiều Anh Tú",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "VND 59000",
+     "trich_nguyen_van": "59.000 đồng mỗi học sinh mỗi tháng",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 310000000",
+     "trich_nguyen_van": "Tổng kinh phí: 310 triệu đồng",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-05",
+     "trich_nguyen_van": "Phát hành: tháng 5/2027",
+     "trang_id": "P7"
+    }
+   ]
+  },
+  "cde43a3877317852f40c5a27d5ee3354191ed86ef3ec811ff57dd9a471fc481f": {
+   "phan_hoi": "",
+   "lam_ro": [
+    {
+     "id": "L1",
+     "chu": "Tổng kinh phí: chúng tôi thấy 520 triệu đồng ở slide.pptx trang 7 và 480 triệu đồng ở thuyet-minh.pdf trang 9. Nhờ đội làm rõ các số liệu này có cùng nội dung và thời điểm không, cũng như xác định mức kinh phí cần theo.",
+     "chu_en": "Total budget: we found 520 million VND on slide.pptx page 7 and 480 million VND on thuyet-minh.pdf page 9. Please clarify whether these figures refer to the same item and time, and which one to follow.",
+     "chu_zh": "總經費：我们在 slide.pptx 第 7 頁看到 520 百萬越南盾，在 thuyet-minh.pdf 第 9 頁看到 480 百萬越南盾。請說明這些數據是否指同一事項及同一時間，并指出應以哪一個為準。"
+    },
+    {
+     "id": "L2",
+     "chu": "Độ chính xác: chúng tôi thấy 89% (tháng 11/2026) ở slide.pptx trang 4 và 97% ở thuyet-minh.pdf trang 7. Nhờ đội làm rõ các số liệu này có cùng nội dung và thời điểm không, cũng như xác định tỷ lệ cần theo.",
+     "chu_en": "Accuracy: we found 89% (November 2026) on slide.pptx page 4 and 97% on thuyet-minh.pdf page 7. Please clarify whether these figures refer to the same item and time, and which one to follow.",
+     "chu_zh": "準確度：我们在 slide.pptx 第 4 頁看到 89%（2026年11月），在 thuyet-minh.pdf 第 7 頁看到 97%。請說明這些數據是否指同一事項及同一時間，并指出應以哪一個為準。"
+    },
+    {
+     "id": "L3",
+     "chu": "Số người đang dùng: chúng tôi thấy 1.860 người (tháng 11/2026) ở slide.pptx trang 5 và 3.000.000 người ở thuyet-minh.pdf trang 7. Nhờ đội làm rõ các số liệu này có cùng nội dung và thời điểm không, cũng như xác định số lượng cần theo.",
+     "chu_en": "Number of active users: we found 1,860 people (November 2026) on slide.pptx page 5 and 3,000,000 people on thuyet-minh.pdf page 7. Please clarify whether these figures refer to the same item and time, and which one to follow.",
+     "chu_zh": "用戶人數：我们在 slide.pptx 第 5 頁看到 1,860 人（2026年11月），在 thuyet-minh.pdf 第 7 頁看到 3,000,000 人。請說明這些數據是否指同一事項及同一時間，并指出應以哪一個為準。"
+    },
+    {
+     "id": "L4",
+     "chu": "Số trường hợp tác: chúng tôi thấy 11 trường ở slide.pptx trang 5 và 14 trường (tháng 11/2026) ở thuyet-minh.pdf trang 2. Nhờ đội làm rõ các số liệu này có cùng nội dung và thời điểm không, cũng như xác định số lượng cần theo.",
+     "chu_en": "Number of partner schools: we found 11 schools on slide.pptx page 5 and 14 schools (November 2026) on thuyet-minh.pdf page 2. Please clarify whether these figures refer to the same item and time, and which one to follow.",
+     "chu_zh": "合作學校數：我们在 slide.pptx 第 5 頁看到 11 所學校，在 thuyet-minh.pdf 第 2 頁看到 14 所學校（2026年11月）。請說明這些數據是否指同一事項及同一時間，并指出應以哪一個為準。"
+    },
+    {
+     "id": "L5",
+     "chu": "Tháng ra mắt: có phải là tháng 12/2027 không? Chúng tôi đọc ở thuyet-minh.pdf trang 6 và chưa chắc chắn.",
+     "chu_en": "Launch month: is it December 2027? We read this on thuyet-minh.pdf page 6 and are not certain.",
+     "chu_zh": "推出月份：是否為 2027年12月？我们在 thuyet-minh.pdf 第 6 頁讀到此內容，目前尚不確定。"
+    }
+   ],
+   "phan_hoi_en": "",
+   "phan_hoi_zh": ""
+  },
+  "d0fae1549fd9c044ee145e0ea85600e143716921202b3565f0963d61bd4e0a1e": {
+   "tra_loi": [
+    {
+     "ma": "N1",
+     "noi_ve": "Thu phí mỗi học sinh mỗi tháng là 59.000 đồng.",
+     "noi_ve_en": "Fee collection per student per month is 59,000 VND.",
+     "noi_ve_zh": "每位學生每月收費 59,000 越南盾。",
+     "cua_ai": "doi",
+     "luc": "khong_ro",
+     "can_cu": "59.000 đồng mỗi học sinh mỗi tháng"
+    },
+    {
+     "ma": "N2",
+     "noi_ve": "Phí ứng dụng là 49.000 đồng/tháng cho mỗi học sinh.",
+     "noi_ve_en": "Application fee is 49,000 VND/month for each student.",
+     "noi_ve_zh": "每位學生的應用程式費用為 49,000 越南盾/月。",
+     "cua_ai": "doi",
+     "luc": "khong_ro",
+     "can_cu": "Phí ứng dụng là 49.000 đồng/tháng cho mỗi học sinh."
+    },
+    {
+     "ma": "N3",
+     "noi_ve": "Số học sinh đang dùng hằng tuần là 1.200 học sinh.",
+     "noi_ve_en": "Number of students using weekly is 1,200 students.",
+     "noi_ve_zh": "每周正在使用的學生人數為 1,200 名學生。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "1.200 học sinh đang dùng hằng tuần"
+    },
+    {
+     "ma": "N4",
+     "noi_ve": "Đến cuối tháng 11/2026, số học sinh đeo vòng và mở ứng dụng hằng tuần là 860 học sinh.",
+     "noi_ve_en": "By the end of November 2026, the number of students wearing the band and opening the app weekly is 860 students.",
+     "noi_ve_zh": "截至 2026 年 11 月底，佩戴手環並每周打開應用程式的學生人數為 860 名學生。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Đến cuối tháng 11/2026, 860 học sinh đeo vòng và mở ứng dụng hằng tuần."
+    }
+   ]
+  },
+  "d2aea7d0e6a7db88a54c5e74b0c290e5c4b907896abd0bd78688f0bbeeed76d1": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Sổ Tay Biển",
+     "trich_nguyen_van": "Tên dự án: Sổ Tay Biển Lĩnh vực: giáo dục môi trường cho học sinh trung học cơ sở ven biển Hòm thư nhóm: [email_1] Phiên bản hồ sơ: nộp lần đầu",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "6",
+     "trich_nguyen_van": "Nhóm có 6 thành viên, gồm sinh viên ngành sinh học biển và công nghệ thông tin.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "79",
+     "trich_nguyen_van": "Tháng 5/2026 | Trời sáng | 79%",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "88.5",
+     "trich_nguyen_van": "Tháng 10/2026 | Mọi điều kiện | 88,5%",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "7",
+     "trich_nguyen_van": "Hiện có 7 trường trung học cơ sở phối hợp với nhóm, với 26 lớp đã đưa ứng dụng vào giờ hoạt động trải nghiệm.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "classrooms",
+     "gia_tri": "26",
+     "trich_nguyen_van": "Hiện có 7 trường trung học cơ sở phối hợp với nhóm, với 26 lớp đã đưa ứng dụng vào giờ hoạt động trải nghiệm.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "9",
+     "trich_nguyen_van": "Đợt thử nghiệm đầu tiên kéo dài 9 tuần trong học kỳ vừa qua.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "310",
+     "trich_nguyen_van": "Tháng 9/2026 | 310",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "475",
+     "trich_nguyen_van": "Tháng 10/2026 | 475",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "540",
+     "trich_nguyen_van": "Tháng 11/2026 | 540",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-03",
+     "trich_nguyen_van": "Nhóm dự kiến ra mắt bản chính thức vào tháng 3/2027, trước mùa hoạt động ngoài trời.",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "đồng 298500000",
+     "trich_nguyen_van": "Tổng cộng | 298.500.000",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Võ Hải Đăng",
+     "trich_nguyen_van": "1 | Võ Hải Đăng | Trưởng nhóm",
+     "trang_id": "P11"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Trương Ngọc Mai",
+     "trich_nguyen_van": "2 | Trương Ngọc Mai | Sinh học biển",
+     "trang_id": "P11"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Bùi Tuấn Kiệt",
+     "trich_nguyen_van": "3 | Bùi Tuấn Kiệt | Mô hình nhận dạng ảnh",
+     "trang_id": "P11"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Hoàng Yến Nhi",
+     "trich_nguyen_van": "4 | Hoàng Yến Nhi | Ứng dụng di động",
+     "trang_id": "P11"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Phan Đức Long",
+     "trich_nguyen_van": "5 | Phan Đức Long | Làm việc với trường học",
+     "trang_id": "P11"
+    }
+   ]
+  },
+  "d31c3aa5a9cfdc98118cc88161ca6f2773d027b32b11f85d57ab9a82aa51a9d8": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "LỚP HỌC XANH",
+     "trich_nguyen_van": "LỚP HỌC XANH Bộ cảm biến và bài học về không khí, ánh sáng, điện năng trong chính lớp học của các em",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "4",
+     "trich_nguyen_van": "Nhóm hiện có 4 người, làm việc bán thời gian bên cạnh việc học cao học.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "84",
+     "trich_nguyen_van": "Tháng 7/2026 | 150 | 84%",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "93",
+     "trich_nguyen_van": "Tháng 11/2026 | 300 | 93%",
+     "trang_id": "P5"
+    },
+    {
+     "truong": "partner_schools",
+     "gia_tri": "9",
+     "trich_nguyen_van": "Đã có 9 trường ký biên bản hợp tác.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "classrooms",
+     "gia_tri": "38",
+     "trich_nguyen_van": "Trong đó 38 lớp học đang lắp hộp cảm biến.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "6",
+     "trich_nguyen_van": "Giai đoạn chạy thử dài 6 tuần, thực hiện ở cả trường nội thành và ngoại thành.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "1120",
+     "trich_nguyen_van": "Tháng 11/2026, 1.120 học sinh sử dụng màn hình lớp học hằng tuần.",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "VND 250000",
+     "trich_nguyen_van": "Mỗi lớp trả 250.000 đồng một tháng, đã gồm bảo trì.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "monthly_revenue",
+     "gia_tri": "VND 9500000",
+     "trich_nguyen_van": "Doanh thu tháng 11/2026 là 9,5 triệu đồng.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "annual_revenue",
+     "gia_tri": "VND 180000000",
+     "trich_nguyen_van": "Kế hoạch doanh thu cả năm 2027 là 180 triệu đồng nhờ có thêm lớp mới.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-08",
+     "trich_nguyen_van": "Tháng 8/2027 | Phát hành rộng rãi cho mọi trường",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 365000000",
+     "trich_nguyen_van": "Tổng số tiền xin hỗ trợ | 365.000.000",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Đinh Phương Anh",
+     "trich_nguyen_van": "• Đinh Phương Anh: phụ trách chung và làm việc với nhà trường",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Ngô Thành Đạt",
+     "trich_nguyen_van": "• Ngô Thành Đạt: thiết kế mạch và hộp cảm biến",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lưu Hoài Thu",
+     "trich_nguyen_van": "• Lưu Hoài Thu: soạn bài học cùng giáo viên",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Tạ Công Vinh",
+     "trich_nguyen_van": "• Tạ Công Vinh: phần mềm và trợ lý",
+     "trang_id": "P10"
+    }
+   ]
+  },
+  "df56fffd6168bb1dde590a9c3a2c6d8eb81a13e0bd388c5f6e07443bc60ef453": {
+   "cau": [
+    {
+     "chu": "Theo hồ sơ, cháu không còn trả lời ông bà bằng tiếng mẹ đẻ.",
+     "chu_en": "According to the file, grandchildren no longer reply to grandparents in their mother tongue.",
+     "chu_zh": "根據檔案，孫輩不再用母語回覆祖父母。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Đội nêu gia đình ghi âm, máy gỡ băng nháp, người biết tiếng sửa.",
+     "chu_en": "The team states that families record audio, machines transcribe drafts, and fluent speakers correct them.",
+     "chu_zh": "團隊表示，家庭錄音，機器轉錄草稿，懂語言的人進行修正。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Hồ sơ cho biết có 690 người học hằng tuần (tháng 11/2026) và đến tháng 11/2026 đã có 2.750 tài khoản đăng ký với gói gia đình 39.000 đồng/tháng.",
+     "chu_en": "The application states there are 690 weekly learners (November 2026) and by November 2026, 2,750 accounts have registered with the family plan at 39,000 VND per month.",
+     "chu_zh": "申請資料顯示，截至2026年11月每週有690名學習者，且截至2026年11月已有2,750個帳號註冊，家庭方案為每月39,000越南盾。",
+     "nguon": [
+      "E3",
+      "E4",
+      "E5"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến doanh thu cả năm 2027 đạt 420 triệu đồng.",
+     "chu_en": "The team projects the total revenue for the year 2027 to reach 420 million VND.",
+     "chu_zh": "團隊預計2027全年營收將達到4.2億越南盾。",
+     "nguon": [
+      "E6"
+     ]
+    }
+   ]
+  },
+  "e0d9ce272cfa9d31b4d53716b3ecbbb3bf73c9abfdb2db0c34d785fe11151e9a": {
+   "tra_loi": [
+    {
+     "ma": "N1",
+     "noi_ve": "Độ chính xác của sản phẩm chụp, nhận biết, ghi nhật ký chung của lớp vào tháng 10/2026.",
+     "noi_ve_en": "Accuracy of the product capturing, recognizing, and logging the class general log in October 2026.",
+     "noi_ve_zh": "拍攝、識別並記錄班級共同日誌的產品在2026年10月的準確度。",
+     "cua_ai": "khong_ro",
+     "luc": "ke_hoach",
+     "can_cu": "Độ chính xác 91% (tháng 10/2026)"
+    },
+    {
+     "ma": "N2",
+     "noi_ve": "Độ chính xác của mô hình khi đánh giá với tập kiểm tra gồm ảnh chụp ở mọi điều kiện vào tháng 10/2026.",
+     "noi_ve_en": "Accuracy of the model when evaluated with a test set of photos taken under all conditions in October 2026.",
+     "noi_ve_zh": "模型在2026年10月使用在所有條件下拍攝的照片測試集進行評估時的準確度。",
+     "cua_ai": "khong_ro",
+     "luc": "ke_hoach",
+     "can_cu": "Tháng 10/2026 | Mọi điều kiện | 88,5%"
+    }
+   ]
+  },
+  "e62797736cbc2c184fc595370ffaaec8c8d48168b5e71088d4442a19d51d57ae": {
+   "phan_hoi": "",
+   "lam_ro": [
+    {
+     "id": "L1",
+     "chu": "Bảng kinh phí ở thuyet-minh.pdf trang 11: chúng tôi cộng các khoản được 640, còn dòng tổng ghi 600. Nhờ đội cho biết có khoản nào tính riêng không.",
+     "chu_en": "Budget table on page 11 of thuyet-minh.pdf: we sum the items to 640, while the total row shows 600. Please let us know if any item is calculated separately.",
+     "chu_zh": "thuyet-minh.pdf第11頁的經費表：我們將各項加總為640，而總計行寫的是600。請團隊告知是否有任何項目是單獨計算的。"
+    },
+    {
+     "id": "L2",
+     "chu": "Số tuần thử nghiệm: chúng tôi đọc thấy 12 tuần ở slide.pptx trang 4 và 10 tuần ở thuyet-minh.pdf trang 7. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Number of testing weeks: we found 12 weeks on page 4 of slide.pptx and 10 weeks on page 7 of thuyet-minh.pdf. Please let us know if these refer to the same thing and time, and which one to follow.",
+     "chu_zh": "測試周數：我們在slide.pptx第4頁看到12周，在thuyet-minh.pdf第7頁看到10周。請團隊告知這些地方是否指同一事項與時間，以及應參考哪一處。"
+    },
+    {
+     "id": "L3",
+     "chu": "Doanh thu một tháng: chúng tôi đọc thấy 81 triệu đồng (tháng 11/2026) ở slide.pptx trang 4 và 18 triệu đồng (tháng 11/2026) ở thuyet-minh.pdf trang 9. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Monthly revenue: we found 81 million VND (November 2026) on page 4 of slide.pptx and 18 million VND (November 2026) on page 9 of thuyet-minh.pdf. Please let us know if these refer to the same thing and time, and which one to follow.",
+     "chu_zh": "月營業額：我們在slide.pptx第4頁看到81 百萬越南盾（2026年11月），在thuyet-minh.pdf第9頁看到18 百萬越南盾（2026年11月）。請團隊告知這些地方是否指同一事項與時間，以及應參考哪一處。"
+    },
+    {
+     "id": "L4",
+     "chu": "Tháng ra mắt: chúng tôi đọc thấy tháng 6/2027 ở slide.pptx trang 7 và tháng 4/2027 ở thuyet-minh.pdf trang 10. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Launch month: we found June 2027 on page 7 of slide.pptx and April 2027 on page 10 of thuyet-minh.pdf. Please let us know if these refer to the same thing and time, and which one to follow.",
+     "chu_zh": "推出月份：我們在slide.pptx第7頁看到2027年6月，在thuyet-minh.pdf第10頁看到2027年4月。請團隊告知這些地方是否指同一事項與時間，以及應參考哪一處。"
+    },
+    {
+     "id": "L5",
+     "chu": "Độ chính xác: chúng tôi đọc thấy 76% (tháng 9/2026) ở thuyet-minh.pdf trang 6 và 71% (tháng 9/2026) ở thuyet-minh.pdf trang 6. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào.",
+     "chu_en": "Accuracy: we found 76% (September 2026) on page 6 of thuyet-minh.pdf and 71% (September 2026) on page 6 of thuyet-minh.pdf. Please let us know if these refer to the same thing and time, and which one to follow.",
+     "chu_zh": "準確率：我們在thuyet-minh.pdf第6頁看到76%（2026年9月）以及71%（2026年9月）。請團隊告知這些地方是否指同一事項與時間，以及應參考哪一處。"
+    },
+    {
+     "id": "L6",
+     "chu": "Video demo: chúng tôi chưa tìm thấy link trong hồ sơ. Nhờ đội cho biết link nằm ở trang nào, hoặc gửi giúp link.",
+     "chu_en": "Demo video: we could not find the link in the application. Please let us know which page the link is on, or send us the link.",
+     "chu_zh": "演示視頻：我們在申請資料中未找到鏈接。請團隊告知鏈接位於哪一頁，或提供該鏈接。"
+    },
+    {
+     "id": "L7",
+     "chu": "Slide đề án: chúng tôi chưa rõ phần Kết quả mong đợi nằm ở đâu. Nhờ đội cho biết phần này được trình bày ở slide nào.",
+     "chu_en": "Proposal slides: we are not sure where the Expected Results section is located. Please let us know which slide presents this section.",
+     "chu_zh": "提案幻燈片：我們尚未明確「預期結果」部分位於何處。請團隊告知該部分在哪一頁幻燈片中展示。"
+    }
+   ],
+   "phan_hoi_en": "",
+   "phan_hoi_zh": ""
+  },
+  "e8ca02ab5e29ca1e30eb8ae4fd58e8025094e11d8c89183e8476a32d30403280": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Tiếng Quê",
+     "trich_nguyen_van": "Tiếng Quê Học tiếng Tày và tiếng Nùng qua truyện kể của ông bà Đề án gửi quỹ hỗ trợ sáng kiến giáo dục Liên hệ: [email_1]",
+     "trang_id": "P1"
+    },
+    {
+     "truong": "so_thanh_vien",
+     "gia_tri": "5",
+     "trich_nguyen_van": "Đội ngũ gồm 5 thành viên, trong đó ba người nói tiếng Tày từ nhỏ.",
+     "trang_id": "P2"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "76",
+     "trich_nguyen_van": "Tiếng Tày | Tháng 9/2026 | 76%",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "accuracy",
+     "gia_tri": "71",
+     "trich_nguyen_van": "Tiếng Nùng | Tháng 9/2026 | 71%",
+     "trang_id": "P6"
+    },
+    {
+     "truong": "pilot_weeks",
+     "gia_tri": "10",
+     "trich_nguyen_van": "Chương trình thử nghiệm diễn ra trong 10 tuần tại hai huyện.",
+     "trang_id": "P7"
+    },
+    {
+     "truong": "registered_users",
+     "gia_tri": "2750",
+     "trich_nguyen_van": "Đến tháng 11/2026 đã có 2.750 tài khoản đăng ký.",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "active_users",
+     "gia_tri": "690",
+     "trich_nguyen_van": "Trong tháng đó, 690 người vào học ít nhất một lần mỗi tuần.",
+     "trang_id": "P8"
+    },
+    {
+     "truong": "price_per_month",
+     "gia_tri": "VND 39000",
+     "trich_nguyen_van": "Gói gia đình có thêm kho truyện đầy đủ và bài luyện nói, giá 39.000 đồng mỗi tháng.",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "monthly_revenue",
+     "gia_tri": "VND 18000000",
+     "trich_nguyen_van": "Tháng 11/2026 doanh thu đạt 18 triệu đồng.",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "annual_revenue",
+     "gia_tri": "VND 420000000",
+     "trich_nguyen_van": "Dự kiến doanh thu cả năm 2027 đạt 420 triệu đồng.",
+     "trang_id": "P9"
+    },
+    {
+     "truong": "launch_date",
+     "gia_tri": "2027-04",
+     "trich_nguyen_van": "Tháng 4/2027 | Ra mắt chính thức bản dành cho trường học",
+     "trang_id": "P10"
+    },
+    {
+     "truong": "total_budget",
+     "gia_tri": "VND 600000000",
+     "trich_nguyen_van": "Tổng kinh phí xin tài trợ | 600",
+     "trang_id": "P11"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Nông Thị Hiền",
+     "trich_nguyen_van": "Nông Thị Hiền | Phụ trách chung",
+     "trang_id": "P12"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Hoàng Văn Thắng",
+     "trich_nguyen_van": "Hoàng Văn Thắng | Gỡ băng và dữ liệu tiếng nói",
+     "trang_id": "P12"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Lương Bảo Châu",
+     "trich_nguyen_van": "Lương Bảo Châu | Biên tập nội dung",
+     "trang_id": "P12"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Mã Quốc Huy",
+     "trich_nguyen_van": "Mã Quốc Huy | Lập trình",
+     "trang_id": "P12"
+    },
+    {
+     "truong": "danh_sach_thanh_vien",
+     "gia_tri": "Trịnh Kim Ngân",
+     "trich_nguyen_van": "Trịnh Kim Ngân | Tài chính và đối tác",
+     "trang_id": "P12"
+    }
+   ]
+  },
+  "ef0bba0488ea4e52c4d97dcb5acec304893b05cf2550b88ad25585c6367e0124": {
+   "ket_qua": [
+    {
+     "truong": "project_name",
+     "gia_tri": "Medaka",
+     "trich_nguyen_van": "TỜ GIẢ để thử Medaka, không phải giấy tờ thật Báo cáo quý 2/2027 của dự án B02 Bản chính thức đã ra mắt và chạy ổn định từ cuối tháng 3.",
+     "trang_id": "P1"
+    }
+   ]
+  },
+  "f77d606376dbfbba45d82c8d7c7117b40143f2ecec0e0f63883398bfc927cf68": {
+   "cot_moc": [
+    {
+     "ma": "M1",
+     "tinh_trang": "xong",
+     "trich": "Bản thử đã hoàn thành ngày 28/1/2027.",
+     "trang_id": "T1"
+    },
+    {
+     "ma": "M2",
+     "tinh_trang": "xong",
+     "trich": "Bản chính thức đã ra mắt ngày 26/3/2027, sớm hơn kế hoạch.",
+     "trang_id": "T1"
+    },
+    {
+     "ma": "M3",
+     "tinh_trang": "chua_xong",
+     "trich": "Việc mở rộng thêm lớp đang làm, đội đang tập huấn giáo viên cho các lớp mới.",
+     "trang_id": "T2"
+    }
+   ],
+   "kho_khan": [
+    {
+     "trich": "Khó khăn: hai buổi tập huấn phải dời lịch vì trùng tuần thi.",
+     "trang_id": "T2"
+    }
+   ]
+  },
+  "fa53ad25249e12d883b1ce6dbe39c3af0edd15ebfbeb2b45d3177a0ef38f0383": {
+   "ket_qua": []
+  },
+  "fbaed8471feb30d1763d5488ea06ffe243ab3185f7498c8165b9601fa262cc92": {
+   "cau": [
+    {
+     "chu": "Theo hồ sơ, học sinh ngồi nhiều, ngủ muộn.",
+     "chu_en": "According to the application, students sit a lot and sleep late.",
+     "chu_zh": "根據申請，學生久坐且睡得晚。",
+     "nguon": [
+      "E1"
+     ]
+    },
+    {
+     "chu": "Đội xây dựng vòng tay không màn hình, không thông báo.",
+     "chu_en": "The team built a screenless, notification-free wristband.",
+     "chu_zh": "團隊打造了無螢幕、無通知的手環。",
+     "nguon": [
+      "E2"
+     ]
+    },
+    {
+     "chu": "Đợt chạy thử kéo dài 8 tuần, bắt đầu sau khi có sự đồng ý của phụ huynh.",
+     "chu_en": "The test run lasts for 8 weeks, starting after parental consent.",
+     "chu_zh": "試運行持續8週，在取得家長同意後開始。",
+     "nguon": [
+      "E4"
+     ]
+    },
+    {
+     "chu": "Đội dự kiến phát hành: tháng 5/2027.",
+     "chu_en": "The team plans to release: May 2027.",
+     "chu_zh": "團隊預計發布：2027年5月。",
+     "nguon": [
+      "E8"
+     ]
+    }
+   ]
+  },
+  "fd81d78863f34cd3a823481f78926478220dd6c22139dca4440872eb7dda90dd": {
+   "tra_loi": [
+    {
+     "ma": "N1",
+     "noi_ve": "Thời gian thử nghiệm là 12 tuần tại hai huyện.",
+     "noi_ve_en": "Trial duration is 12 weeks in two districts.",
+     "noi_ve_zh": "試驗時間為兩個縣12週。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Thử nghiệm 12 tuần tại hai huyện"
+    },
+    {
+     "ma": "N2",
+     "noi_ve": "Chương trình thử nghiệm diễn ra trong 10 tuần tại hai huyện.",
+     "noi_ve_en": "The trial program takes place for 10 weeks in two districts.",
+     "noi_ve_zh": "試驗計畫在兩個縣進行10週。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Chương trình thử nghiệm diễn ra trong 10 tuần tại hai huyện."
+    },
+    {
+     "ma": "N3",
+     "noi_ve": "Doanh thu tháng 11/2026 là 81 triệu đồng.",
+     "noi_ve_en": "Revenue in November 2026 is 81 million VND.",
+     "noi_ve_zh": "2026年11月收入為81百萬越南盾。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Doanh thu tháng 11/2026: 81 triệu đồng"
+    },
+    {
+     "ma": "N4",
+     "noi_ve": "Doanh thu tháng 11/2026 đạt 18 triệu đồng.",
+     "noi_ve_en": "Revenue in November 2026 reached 18 million VND.",
+     "noi_ve_zh": "2026年11月收入達到18百萬越南盾。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Tháng 11/2026 doanh thu đạt 18 triệu đồng."
+    },
+    {
+     "ma": "N5",
+     "noi_ve": "Thời điểm ra mắt bản cho trường học là tháng 6/2027.",
+     "noi_ve_en": "Launch time for the school version is June 2027.",
+     "noi_ve_zh": "學校版本推出時間為2027年6月。",
+     "cua_ai": "doi",
+     "luc": "ke_hoach",
+     "can_cu": "Ra mắt bản cho trường học: tháng 6/2027"
+    },
+    {
+     "ma": "N6",
+     "noi_ve": "Thời điểm ra mắt chính thức bản dành cho trường học là tháng 4/2027.",
+     "noi_ve_en": "Official launch time for the school version is April 2027.",
+     "noi_ve_zh": "學校版本正式推出時間為2027年4月。",
+     "cua_ai": "doi",
+     "luc": "ke_hoach",
+     "can_cu": "Tháng 4/2027 | Ra mắt chính thức bản dành cho trường học"
+    },
+    {
+     "ma": "N7",
+     "noi_ve": "Tỷ lệ từ gỡ đúng tiếng Tày vào tháng 9/2026 là 76%.",
+     "noi_ve_en": "Correct transcription rate for Tay language in September 2026 is 76%.",
+     "noi_ve_zh": "2026年9月岱依語正確轉錄率為76%。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Tiếng Tày | Tháng 9/2026 | 76%"
+    },
+    {
+     "ma": "N8",
+     "noi_ve": "Tỷ lệ từ gỡ đúng tiếng Nùng vào tháng 9/2026 là 71%.",
+     "noi_ve_en": "Correct transcription rate for Nung language in September 2026 is 71%.",
+     "noi_ve_zh": "2026年9月儂語正確轉錄率為71%。",
+     "cua_ai": "doi",
+     "luc": "da_co",
+     "can_cu": "Tiếng Nùng | Tháng 9/2026 | 71%"
+    }
+   ]
+  }
+ }
+}

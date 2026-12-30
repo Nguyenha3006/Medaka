@@ -1,0 +1,29 @@
+{
+  "ghi_chu": "Bài tập chấm GIẢ LẬP. Đội, người và số liệu đều bịa. Điểm chuẩn là điểm đặt tay để thử, người phụ trách nên thay bằng chuẩn của mình. Hai tệp là một hồ sơ, bản tiếng Việt và bản tiếng Anh, cùng số trang. Dựng lại PDF: python build_practice.py",
+  "ten": "Góc Thí Nghiệm",
+  "tep": [{"ten": "lab-corner-vi.pdf", "tieng": "vi"}, {"ten": "lab-corner.pdf", "tieng": "en"}],
+  "chuan": {
+    "hk-agents": [
+      {"diem": 19, "ly_do": "Nhận ra dụng cụ bằng camera và dừng khi thiếu kính bảo hộ là ý mới, nói rõ cách làm. Hồ sơ chưa nói xin phép phụ huynh khi quay học sinh.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 2, "trich": "Hình quay được xử lý trên điện thoại, không gửi đi đâu."}, {"tep": "lab-corner.pdf", "trang": 2, "trich": "Video is processed on the phone and is not sent anywhere."}]},
+      {"diem": 15, "ly_do": "Đã chạy trọn 6 tuần ở hai lớp. Con số 94% không nói đo bằng cách nào, và 13 em bỏ dở mà hồ sơ không nói vì sao.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 3, "trich": "Ứng dụng nhận đúng dụng cụ 94%."}, {"tep": "lab-corner.pdf", "trang": 3, "trich": "The app names the right tool 94% of the time."}]},
+      {"diem": 20, "ly_do": "Nêu đúng người gặp khó và có khảo sát 14 giáo viên. Mới khảo sát ở hai trường nên chưa chắc trường khác cũng vậy.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 1, "trich": "Khảo sát 14 giáo viên ở hai trường: mỗi học kỳ học sinh chỉ được tự làm 2 thí nghiệm."}, {"tep": "lab-corner.pdf", "trang": 1, "trich": "We asked 14 teachers in two schools: pupils do only 2 experiments by themselves each term."}]},
+      {"diem": 9, "ly_do": "Các khoản kinh phí cộng đúng tổng. Hồ sơ chưa nói ai trả tiền sau khi hết tài trợ.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 4, "trich": "Trường học dùng miễn phí."}, {"tep": "lab-corner.pdf", "trang": 4, "trich": "Schools use it free of charge."}]}
+    ],
+    "sample-fund": [
+      {"diem": 20, "ly_do": "Nêu đúng người gặp khó và có khảo sát 14 giáo viên. Mới khảo sát ở hai trường nên chưa chắc trường khác cũng vậy.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 1, "trich": "Khảo sát 14 giáo viên ở hai trường: mỗi học kỳ học sinh chỉ được tự làm 2 thí nghiệm."}, {"tep": "lab-corner.pdf", "trang": 1, "trich": "We asked 14 teachers in two schools: pupils do only 2 experiments by themselves each term."}]},
+      {"diem": 13, "ly_do": "Cách làm rõ từng bước và hình quay không rời điện thoại. Hồ sơ chưa nói xin phép phụ huynh khi quay học sinh.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 2, "trich": "Hình quay được xử lý trên điện thoại, không gửi đi đâu."}, {"tep": "lab-corner.pdf", "trang": 2, "trich": "Video is processed on the phone and is not sent anywhere."}]},
+      {"diem": 14, "ly_do": "Đã chạy trọn 6 tuần ở hai lớp. Con số 94% không nói đo bằng cách nào, và 13 em bỏ dở mà hồ sơ không nói vì sao.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 3, "trich": "Ứng dụng nhận đúng dụng cụ 94%."}, {"tep": "lab-corner.pdf", "trang": 3, "trich": "The app names the right tool 94% of the time."}]},
+      {"diem": 11, "ly_do": "Các khoản kinh phí cộng đúng tổng. Hồ sơ chưa nói ai trả tiền sau khi hết tài trợ.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 4, "trich": "Trường học dùng miễn phí."}, {"tep": "lab-corner.pdf", "trang": 4, "trich": "Schools use it free of charge."}]},
+      {"diem": 7, "ly_do": "Có giáo viên Khoa học làm cùng từ đầu. Hồ sơ chưa nói ai lo việc mở sang trường khác.",
+       "nguon": [{"tep": "lab-corner-vi.pdf", "trang": 4, "trich": "Người A, giáo viên Khoa học, soạn các thí nghiệm."}, {"tep": "lab-corner.pdf", "trang": 4, "trich": "Person A, science teacher, writes the experiments."}]}
+    ]
+  }
+}

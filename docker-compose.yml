@@ -1,12 +1,12 @@
-# Chạy: docker compose up --build, rồi mở http://127.0.0.1:8020. Trang nộp cho thí sinh ở http://127.0.0.1:8040
-# Mọi cổng chỉ mở ở 127.0.0.1, máy khác trong mạng không vào được.
-# Dữ liệu nằm trong ba ổ của Docker (medaka-du-lieu, medaka-n8n, medaka-khoa). "docker compose down" không xóa; "docker compose down -v" thì xóa hết.
+# Run: docker compose up --build, then open http://127.0.0.1:8020. The applicant portal is at http://127.0.0.1:8040
+# Every port is open only on 127.0.0.1, so other computers on the network cannot connect.
+# Data is kept in three Docker volumes (medaka-du-lieu, medaka-n8n, medaka-khoa). "docker compose down" keeps them; "docker compose down -v" deletes everything.
 name: medaka
 
 x-medaka: &medaka
   image: medaka
   env_file: [{path: .env, required: false}]
-  # .env đổi cổng ở ngoài máy, trong Docker luôn là 8020 (trang nộp 8040). Các tên đuôi _NGOAI để Medaka ghép đúng đường dẫn cho người bấm.
+  # .env changes the ports on your computer; inside Docker they are always 8020 (portal 8040). The names ending in _NGOAI let Medaka build the right links for people to click.
   environment: {MEDAKA_CONG: 8020, MEDAKA_CONG_NGOAI: "${MEDAKA_CONG:-8020}", MEDAKA_CONG_NOP: 8040, MEDAKA_CONG_NOP_NGOAI: "${MEDAKA_CONG_NOP:-8040}", MEDAKA_KHOA_MAY: /khoa/khoa-may.txt}
   volumes: ["du-lieu:/du-lieu", "khoa:/khoa"]
   restart: unless-stopped
@@ -26,16 +26,16 @@ services:
       timeout: 5s
       retries: 30
 
-  # Nhánh 1, 2, 3 cho n8n gọi. Dùng chung mạng với màn hình nên không cần mở thêm cổng nào.
+  # Branches 1, 2 and 3 for n8n to call. It shares the network of the screens, so it needs no extra port.
   api:
     <<: *medaka
-    command: ["python", "-W", "ignore", "may-chu/mo_api.py"]
+    command: ["python", "-W", "ignore", "server/run_api.py"]
     network_mode: "service:medaka"
     depends_on: {medaka: {condition: service_healthy, restart: true}}
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.50.20
-    entrypoint: ["sh", "/luong/khoi-dong.sh"]
+    entrypoint: ["sh", "/flow/start.sh"]
     network_mode: "service:medaka"
     depends_on: {medaka: {condition: service_healthy, restart: true}}
     restart: unless-stopped
@@ -49,9 +49,9 @@ services:
       N8N_PERSONALIZATION_ENABLED: "false"
     volumes:
       - "n8n:/home/node/.n8n"
-      - "khoa:/khoa:ro"   # chỉ có khóa để gọi Medaka, không có hồ sơ
-      - "./n8n/medaka.json:/luong/medaka.json:ro"
-      - "./n8n/khoi-dong.sh:/luong/khoi-dong.sh:ro"
+      - "khoa:/khoa:ro"   # only the key to call Medaka, no applications
+      - "./n8n/medaka.json:/flow/medaka.json:ro"
+      - "./n8n/start.sh:/flow/start.sh:ro"
 
 volumes:
   du-lieu: {name: medaka-du-lieu}

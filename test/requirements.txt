@@ -1,4 +1,4 @@
-# Thêm khi muốn chạy bộ test
+# Extra libraries for running the tests
 -r ../requirements.txt
 httpx2==2.7.0
 matplotlib>=3.5

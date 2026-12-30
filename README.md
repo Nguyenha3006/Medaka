@@ -4,7 +4,7 @@ Medaka helps the people who run competitions and grant programmes check applicat
 
 Medaka never rejects an application, gives a score, sends a letter or moves money. People make those decisions.
 
-![Review screen: the slides say 1,240 pupils and the proposal says 860, with both source pages open beside the list of alerts](anh/review.png)
+![Review screen: the slides say 1,240 pupils and the proposal says 860, with both source pages open beside the list of alerts](images/review.png)
 
 **This is a prototype. Do not use it with real applicants yet.** It runs on one computer and has never been used in a real round. Its accuracy has only been measured on made-up applications ([results](#what-works-today)). An AI agent that took no part in the coding was asked only to look for faults. Its first report listed 28. On rechecking the fixes it found 21 closed, 7 partly closed and 8 new faults, two of them serious. Two more rechecks on 29 December found five serious and eight medium faults in all, which were fixed the same day. The last four fixes were tested with that agent's own cases, but the agent has not looked at them again. This is not a review by people, and no outside security audit has been done.
 
@@ -12,7 +12,7 @@ Contents: [How it works](#how-it-works), [What works today](#what-works-today), 
 
 ## How it works
 
-![Ten steps: intake, check, find issues, review, prepare, assign, combine scores, decide, notify and track](anh/workflow.png)
+![Ten steps: intake, check, find issues, review, prepare, assign, combine scores, decide, notify and track](images/workflow.png)
 
 One orchestrator runs seven branches in a fixed order. The branches share one evidence ledger that only grows: a correction is a new record and the old one stays.
 
@@ -21,9 +21,9 @@ One orchestrator runs seven branches in a fixed order. The branches share one ev
 - **When two figures clash, Medaka shows both** and asks the team. It never picks one.
 - **Each programme has its own rulebook.** The organiser approves it before the round opens, and it stays locked until the round ends.
 
-![Architecture: four ways in, a rulebook, an orchestrator, seven branches, an evidence ledger and one door to AI](anh/architecture.png)
+![Architecture: four ways in, a rulebook, an orchestrator, seven branches, an evidence ledger and one door to AI](images/architecture.png)
 
-The full design, with the research behind it, is in [he-thong.md](he-thong.md) (in Vietnamese).
+The full design, with the research behind it, is in [system-design.md](system-design.md).
 
 ## What works today
 
@@ -56,14 +56,14 @@ The second column is an upper limit, because the rules were fixed after seeing t
 
 - Applications, scores and decisions stay on your computer. They are still there after you close Medaka.
 - Medaka only opens on `127.0.0.1`. Other computers on the network cannot reach it.
-- **With an AI key, the text of the applications you submit is sent to that AI provider,** and so are the questions you ask in the Application room. Emails, phone numbers, ID card numbers and people's names are replaced with labels such as `[person_1]` first, and put back when the answer returns. The masking works from surname lists, titles and member lists, so some names still slip through. In a blind test on 29 December 2026, written by an AI agent that had not seen the code, 13 of 75 names were still readable, 4 of them among the 47 full names. Names inside pictures are not masked. Pages that are only an image are sent unmasked. To see what would be sent for a file, run `python nhanh/ai/che_ten.py <file>`.
+- **With an AI key, the text of the applications you submit is sent to that AI provider,** and so are the questions you ask in the Application room. Emails, phone numbers, ID card numbers and people's names are replaced with labels such as `[person_1]` first, and put back when the answer returns. The masking works from surname lists, titles and member lists, so some names still slip through. In a blind test on 29 December 2026, written by an AI agent that had not seen the code, 13 of 75 names were still readable, 4 of them among the 47 full names. Names inside pictures are not masked. Pages that are only an image are sent unmasked. To see what would be sent for a file, run `python branches/ai/mask_names.py <file>`.
 - With a free Gemini key, Google may use that content to improve its products. Use a paid key for real applications.
 - **Open in Gmail** puts the approved letter and the team's email address into a new message in your own Gmail. Nothing leaves your computer until you choose it, and the team gets nothing until you press Send there.
 - Without a key, Medaka sends no application to any AI. The n8n form page does load fonts and icons from the internet.
 
 ## Install and run
 
-| | Docker | `chay.bat` on Windows |
+| | Docker | `start.bat` on Windows |
 |---|---|---|
 | Install first | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | [Python](https://www.python.org/downloads/) 3.12. Version 3.10 also runs, but its image library has published security holes |
 | Disk space | About 3.5 GB | About 300 MB |
@@ -72,7 +72,7 @@ The second column is an upper limit, because the rules were fixed after seeing t
 | Slide pictures for new applications, old Office files (`.doc`, `.ppt`, `.xls`) | Yes | Needs [LibreOffice](https://www.libreoffice.org/download/) |
 | n8n flow that reminds you of each step | Yes | [Install n8n as well](#use-n8n-without-docker) |
 
-Use `chay.bat` for a quick look. Use Docker to get every part.
+Use `start.bat` for a quick look. Use Docker to get every part.
 
 Type every command on this page in PowerShell, in the `medaka` folder. Get the source code first:
 
@@ -108,13 +108,13 @@ docker compose down
 
 Start again with `docker compose up -d`. Do not add `-v` when stopping: `docker compose down -v` deletes every application and decision.
 
-### Option 2: `chay.bat`
+### Option 2: `start.bat`
 
 1. Install Python and tick "Add python.exe to PATH".
-2. Double-click `chay.bat`. The first run needs the internet and takes a few minutes to install libraries into `.venv`.
+2. Double-click `start.bat`. The first run needs the internet and takes a few minutes to install libraries into `.venv`.
 3. The browser opens http://127.0.0.1:8020. If that port is busy, Medaka uses 8021. The application page is at http://127.0.0.1:8040. The black window shows both addresses.
 
-To stop, close the black window or press Ctrl+C in it. Messages in that window are in Vietnamese.
+To stop, close the black window or press Ctrl+C in it. The setup messages are in English; once Medaka is running, messages in that window are in Vietnamese.
 
 ## Try the sample applications
 
@@ -128,7 +128,7 @@ Medaka starts with five made-up applications, B01 to B05. The screens open in Vi
    - Step 6: choose at least three judges, or go back to **Overview** and confirm the suggestions for the whole round at once. A judge who declared a link to the team cannot be assigned. A judge the machine suspects needs a written reason. A declaration counts as "no link" only when Medaka can read the whole sentence as a clear no; anything else goes to a person.
    - Step 7: judges with an account score on their own screen, and Medaka combines the scores when the last one is in. A judge who ticks "I have a connection with this team" is not counted, and only the organiser can reopen that sheet. That declaration stays when the team sends a new version. A score table from Excel never replaces on-screen scores unless you confirm it, and it cannot bring back the scores of a judge who declared a connection. You can also choose "Use the sample scores", or download a blank score sheet and enter your own.
    - Steps 8 and 9: record the panel's decision, then choose the language of the letter, read it and approve it. A copy in the language of your screen is shown below it for checking. Medaka does not send it: choose **Open in Gmail**, check the message and send it yourself, then mark it as sent. You can also copy the letter into any other mail program.
-   - Step 10: submit a progress report with the files in `nhanh/7-theo-doi/du-lieu-gia/B04`. The report becomes a new application named `B04-BC1`. Open it in **Review**, answer the alerts and record a decision; step 10 then shows figures.
+   - Step 10: submit a progress report with the files in `branches/7-tracking/sample-reports/B04`. The report becomes a new application named `B04-BC1`. Open it in **Review**, answer the alerts and record a decision; step 10 then shows figures.
 5. **Application room:** choose B04, then "Start". Three assistants read aloud and walk through each page. They stop at every figure that does not match until you choose "Go on". Ask questions in the panel on the right.
 6. **Practice scoring:** choose "Organiser", then "Use the built-in sample". Switch to "Judge", pick a name, read the sample and score it. Only after submitting do you see the reference score, your gap on each criterion and the page behind it.
 7. **Payments:** an application marked "Selected" in step 8 appears here. Enter the total, choose "Split from template", adjust amounts and dates, then choose "Approve schedule". After that, choose "Approve payment" for the first payment and "Record as paid" with the voucher number.
@@ -150,7 +150,7 @@ Medaka starts with five made-up applications, B01 to B05. The screens open in Vi
 - The name in the ledger comes from the signed-in account, not from what the browser sends.
 - Five wrong passwords lock that name for 15 minutes on every unknown browser. A browser that has signed in to the account before has its own allowance, so a stranger who keeps guessing cannot lock you out. On a browser you have never used, wait 15 minutes or issue a new code. A session ends after 12 idle hours or 7 days.
 - Passwords are stored only as salted scrypt hashes in `du-lieu/tai-khoan.db`.
-- If the round owner forgets the password, run `python may-chu/tai_khoan.py cap-lai <login name>` on this computer. It prints a one-time code.
+- If the round owner forgets the password, run `python server/accounts.py cap-lai <login name>` on this computer. It prints a one-time code.
 - n8n uses a machine key in `du-lieu/khoa-may.txt`. It can read progress and ask for AI drafts, but cannot approve anything.
 - Someone with full access to this computer can still open the database files directly.
 
@@ -228,7 +228,7 @@ Medaka can call 12 places. **You need only one key.**
 4. Test the key. This sends one "Hello", no application, and never prints the key:
 
    ```powershell
-   .venv\Scripts\python.exe nhanh\ai\goi_ai.py
+   .venv\Scripts\python.exe branches\ai\call_ai.py
    ```
 
 5. Reopen Medaka. With Docker, run `docker compose up --build -d` again.
@@ -239,13 +239,13 @@ Before you choose:
 - **Applications go only to the provider you chose.** The screens and the application page show its name. With Ollama, applications do not leave the computer.
 - If the provider fails, Medaka reports the error. It never sends the application to another company.
 - Choose the provider before you open for applications. Changing it later makes what applicants read on the page untrue.
-- The model must be able to read images. Change the model with the `..._MODEL` lines in `.env`, or per task in `cau-hinh/mo-hinh.json`.
+- The model must be able to read images. Change the model with the `..._MODEL` lines in `.env`, or per task in `config/ai-models.json`.
 - ChatGPT Plus does not include an API key. SCNet keys that start with `sk-tp-` do not work here.
 - Google does not offer Gemini keys in Hong Kong ([available regions](https://aistudio.google.com/docs/available-regions?hl=en)).
 - The default Claude model keeps content for 30 days.
 - All measured results come from Gemini. The other providers were tested with stand-in answers only.
 
-The saved AI answers for the samples are in `mau/demo/tra-loi-ai.json`. They were written by Gemini and are used only when there is no key. If you change the AI instructions or the samples, save them again with `.venv\Scripts\python.exe mau\ghi_tra_loi.py`. That needs a Gemini key, sends five made-up applications to Google and takes about six minutes with a free key.
+The saved AI answers for the samples are in `mau/demo/ai-answers.json`. They were written by Gemini and are used only when there is no key. If you change the AI instructions or the samples, save them again with `.venv\Scripts\python.exe mau\save_ai_answers.py`. That needs a Gemini key, sends five made-up applications to Google and takes about six minutes with a free key.
 
 ## Receive applications automatically
 
@@ -284,7 +284,7 @@ Each round has its own ledger. Earlier rounds stay as they are.
 3. Choose "Open a new round with this rulebook". Medaka restarts in a few seconds.
 4. Read the rulebook again and approve it, load the judges from Excel, then share the application page.
 
-To go back, choose "Switch to this round" in the same place. If you started with `chay.bat --n8n`, close and reopen Medaka yourself.
+To go back, choose "Switch to this round" in the same place. If you started with `start.bat --n8n`, close and reopen Medaka yourself.
 
 You can also use `.env`: `MEDAKA_CHUONG_TRINH` is the programme code and `MEDAKA_TEN_SO` is the ledger name. A ledger name that starts with `demo` contains the samples; any other name starts empty. A round chosen on screen takes priority over `.env`.
 
@@ -292,7 +292,7 @@ You can also use `.env`: `MEDAKA_CHUONG_TRINH` is the programme code and `MEDAKA
 
 Each backup is a separate folder beside `medaka`, named with the date and time.
 
-**Back up with `chay.bat`.** Close the Medaka window, then type:
+**Back up with `start.bat`.** Close the Medaka window, then type:
 
 ```powershell
 Copy-Item -Recurse du-lieu "../medaka-sao-luu-$(Get-Date -Format yyyyMMdd-HHmm)"
@@ -306,17 +306,17 @@ docker compose cp medaka:/du-lieu "../medaka-sao-luu-$(Get-Date -Format yyyyMMdd
 docker compose start
 ```
 
-**Restore.** Replace `20270115-0930` with the date and time of your backup. With `chay.bat`, close the Medaka window, then type:
+**Restore.** Replace `20270115-0930` with the date and time of your backup. With `start.bat`, close the Medaka window, then type:
 
 ```powershell
-.venv\Scripts\python.exe may-chu\khoi_phuc.py ..\medaka-sao-luu-20270115-0930
+.venv\Scripts\python.exe server\restore.py ..\medaka-sao-luu-20270115-0930
 ```
 
 With Docker:
 
 ```powershell
 docker compose down
-docker compose run --rm --no-deps -v "../medaka-sao-luu-20270115-0930:/sao-luu:ro" medaka python may-chu/khoi_phuc.py /sao-luu
+docker compose run --rm --no-deps -v "../medaka-sao-luu-20270115-0930:/sao-luu:ro" medaka python server/restore.py /sao-luu
 docker compose up -d
 ```
 
@@ -326,12 +326,12 @@ The current ledger is not deleted. It is renamed, for example to `vong-1-truoc-0
 
 The Excel template in [Open a new round](#open-a-new-round) is the easiest way. This section is for people who want every option. A finished `.json` file can also be uploaded with the same button; you can then skip steps 3 and 4.
 
-Each programme is one rule file, so a new programme needs no code change. Included are `hk-agents` (Hong Kong AI Agents Challenge) and two invented examples, `quy-mau` and `quy-khoi-nghiep`; the second has payments.
+Each programme is one rule file, so a new programme needs no code change. Included are `hk-agents` (Hong Kong AI Agents Challenge) and two invented examples, `sample-fund` and `startup-fund`; the second has payments.
 
 **Step 1. Copy the sample.** The file name is the programme code: lower-case letters without accents, digits and hyphens.
 
 ```powershell
-copy cau-hinh\chuong-trinh\quy-mau.json cau-hinh\chuong-trinh\my-fund.json
+copy config\programmes\sample-fund.json config\programmes\my-fund.json
 ```
 
 **Step 2. Edit it to match your rules.** Every rule needs `nguon`: the section of your rules it comes from.
@@ -352,7 +352,7 @@ copy cau-hinh\chuong-trinh\quy-mau.json cau-hinh\chuong-trinh\my-fund.json
 | `muc` › `cham-diem` | Minimum number of judges and the gap that needs discussion. `cach_gop` only accepts `"trung bình"` (average). Keep `hieu_chinh_irt` as `false` |
 | `muc` › `thong-bao` | Whether teams that are not selected get feedback, and the reply deadlines |
 | `muc` › `tieu-chi` | Which evidence goes beside which criterion, in the same number and order as `tieu_chi` |
-| `muc` › `lich-tien` | Optional. Currency, amount per project, payments and report periods. Copy it from `quy-khoi-nghiep.json` |
+| `muc` › `lich-tien` | Optional. Currency, amount per project, payments and report periods. Copy it from `startup-fund.json` |
 
 Medaka checks three eligibility fields by itself. You can add others under any name, but every application will then carry an alert asking a person to check.
 
@@ -390,17 +390,17 @@ MEDAKA_TEN_SO=fund-2027
 
 **Step 4. Check the file.** The command tells you what is wrong and where.
 
-With `chay.bat`, after running it at least once:
+With `start.bat`, after running it at least once:
 
 ```powershell
-.venv\Scripts\python.exe nhanh\dieu-phoi\chuong_trinh.py my-fund
+.venv\Scripts\python.exe branches\orchestrator\programmes.py my-fund
 ```
 
 With Docker, rebuild first so the new file is included:
 
 ```powershell
 docker compose up --build -d
-docker compose exec medaka python nhanh/dieu-phoi/chuong_trinh.py my-fund
+docker compose exec medaka python branches/orchestrator/programmes.py my-fund
 ```
 
 If it is right, it prints `Chương trình my-fund dùng được` ("this programme can be used") with the number of rules, sections, criteria and dates it found. Compare these with your rules.
@@ -424,10 +424,10 @@ Every assigned judge needs one row per application. Medaka adds everything up ag
 
 | What you see | Why, and what to do |
 |---|---|
-| `Không tìm thấy Python 3.10 trở lên` (Python 3.10 or later not found) | Python is missing, too old, or "Add python.exe to PATH" was not ticked. Install it again, then run `chay.bat` |
-| `Chưa cài xong. Xem dòng lỗi ngay phía trên` (installation not finished) | Usually the connection dropped. Run `chay.bat` again; it continues |
-| `chay.bat` opens on 8021 instead of 8020 | Port 8020 is busy, often because an earlier Medaka window is still open. It works normally |
-| Docker says `port is already allocated`, `ports are not available` or `Only one usage of each socket address` | The port is busy, perhaps because `chay.bat` is open. Close it, or remove the `#` before `MEDAKA_CONG`, `MEDAKA_CONG_NOP` and `MEDAKA_CONG_N8N` in `.env` and run again. The addresses change accordingly |
+| `Python 3.10 or later was not found` | Python is missing, too old, or "Add python.exe to PATH" was not ticked. Install it again, then run `start.bat` |
+| `Installation is not finished` | Usually the connection dropped. Run `start.bat` again; it continues |
+| `start.bat` opens on 8021 instead of 8020 | Port 8020 is busy, often because an earlier Medaka window is still open. It works normally |
+| Docker says `port is already allocated`, `ports are not available` or `Only one usage of each socket address` | The port is busy, perhaps because `start.bat` is open. Close it, or remove the `#` before `MEDAKA_CONG`, `MEDAKA_CONG_NOP` and `MEDAKA_CONG_N8N` in `.env` and run again. The addresses change accordingly |
 | A page says Medaka could not open | The page gives the reason, usually a wrong ledger or programme name in `.env`. Fix it, then run `docker compose up --build -d` |
 | Docker says `unhealthy` | Medaka did not start. See the log command below the table |
 | Docker cannot reach `docker daemon` or `dockerDesktopLinuxEngine` | Docker Desktop is not running yet |
@@ -440,7 +440,7 @@ Every assigned judge needs one row per application. Medaka adds everything up ag
 | The key is wrong or deleted | It was copied incompletely, placed on the wrong line or is switched off. Test it again as in [Add an AI key](#add-an-ai-key) |
 | No quota or credit left | Check limits and billing on the provider's site. For a free Gemini key, wait a few minutes, or until the next day if the daily limit is used up |
 | Several keys in `.env` but AI is off | Name one provider in `MEDAKA_AI=` |
-| The old screens appear | The folder `giao-dien/ban-dung` is missing. Download the source again, or [rebuild the interface](#change-the-interface) |
+| The old screens appear | The folder `web/dist` is missing. Download the source again, or [rebuild the interface](#change-the-interface) |
 | A slide shows text but no picture | Wait a moment after submitting. If the page says LibreOffice is missing, install it and reopen Medaka, or use Docker |
 | Slide pictures differ a little from PowerPoint | Medaka draws them with LibreOffice and substitute fonts. The text and numbers that are checked come straight from the original file |
 | "LibreOffice is needed to read this file type" | It is an old Office file or a Word file that could not be converted. Install LibreOffice and submit again, use Docker, or ask the team for a PDF |
@@ -461,7 +461,7 @@ docker compose logs medaka api n8n --tail 50
 
 ### Use n8n without Docker
 
-You need [Node.js](https://nodejs.org/) 24 or later and about 1.8 GB of space. Run `chay.bat` once, then install n8n into a folder named `medaka-n8n` beside `medaka`. It takes about seven minutes, and many `npm warn deprecated` lines are normal:
+You need [Node.js](https://nodejs.org/) 24 or later and about 1.8 GB of space. Run `start.bat` once, then install n8n into a folder named `medaka-n8n` beside `medaka`. It takes about seven minutes, and many `npm warn deprecated` lines are normal:
 
 ```powershell
 mkdir ..\medaka-n8n
@@ -471,14 +471,14 @@ npm install --prefix ..\medaka-n8n n8n@2.50.20
 Then open all three parts together:
 
 ```powershell
-.\chay.bat --n8n
+.\start.bat --n8n
 ```
 
 The addresses are the same as with Docker. The first start can take about three minutes. Ports 8020, 8016 and 5678 must be free. n8n keeps its data in `medaka-n8n\du-lieu`, separate from any other n8n you use.
 
 ### Change the interface
 
-The interface source is kept in a separate repository, `medaka-ui-2`, which is **private for now**. You do not need it to run Medaka: the built interface is already here, in `giao-dien/ban-dung`. To read or change the source, open an issue here and ask for access.
+The interface source is kept in a separate repository, `medaka-ui-2`, which is **private for now**. You do not need it to run Medaka: the built interface is already here, in `web/dist`. To read or change the source, open an issue here and ask for access.
 
 With access, install [Node.js](https://nodejs.org/) 22 or later, put `medaka-ui-2` beside `medaka` and build:
 
@@ -488,35 +488,35 @@ npm install
 npm run gop
 ```
 
-`npm run gop` builds the interface and copies it into `medaka`. After changing text, run `npm run kiem` to list sentences without an English or Hong Kong translation, then add them in `src/dich/`. With `chay.bat`, reload the page. With Docker, run `docker compose up --build -d` again.
+`npm run gop` still uses the old folder names: it writes to `giao-dien/ban-dung` and `may-chu/tu-dien` inside `medaka`. Move the results into `web/dist` and `server/dictionaries`. In those files, change `chay.bat` to `start.bat` and `quy-khoi-nghiep` to `startup-fund`. After changing text, run `npm run kiem` to list sentences without an English or Hong Kong translation, then add them in `src/dich/`. With `start.bat`, reload the page. With Docker, run `docker compose up --build -d` again.
 
 ### Folders
 
-Folder names and code comments are in Vietnamese.
+File and folder names are in English. A few keep their original Vietnamese names because the locked files, saved ledgers or answer keys refer to them: `loi` (core), `khuon` (rule templates), `mau` (samples), `du-lieu` (data), `hop-nhan` (inbox) and the files inside the sample applications. Code comments and the names inside the code are also in Vietnamese.
 
 | Folder | What is inside |
 |---|---|
-| `giao-dien/` | Screens. `ban-dung` is the built interface; `public` holds the application page and the older screens |
-| `may-chu/` | The server behind the screens |
+| `web/` | Screens. `dist` is the built interface; `public` holds the application page and the older screens |
+| `server/` | The server behind the screens |
 | `loi/`, `khuon/` | Reading and comparing applications, and the built-in rulebooks. Locked for measurement, please do not edit |
-| `nhanh/` | The seven branches. `dieu-phoi` and `ai` cover intake, checking and finding issues; `4-` to `7-` are the later steps |
-| `cau-hinh/` | AI models, operating limits, added programmes, Chinese vocabulary and the general payment template |
+| `branches/` | The seven branches. `orchestrator` and `ai` cover intake, checking and finding issues; `4-` to `7-` are the later steps |
+| `config/` | AI models, operating limits, added programmes, Chinese vocabulary and the general payment template |
 | `mau/` | Made-up applications and saved AI answers |
-| `do-nhom/` | Measures accuracy on applications written by other people |
+| `blind-test/` | Measures accuracy on applications written by other people |
 | `n8n/` | The n8n flow |
 | `test/` | Automated tests |
 | `du-lieu/` | Ledgers and team files, created when Medaka runs and never uploaded to git |
 
 ### Run the tests
 
-Run `chay.bat` once to create `.venv`. There are 829 tests in three folders. They take about 10 minutes, use no AI key and do not touch your ledger.
+Run `start.bat` once to create `.venv`. There are 829 tests in three folders. They take about 10 minutes, use no AI key and do not touch your ledger.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r test\requirements.txt
 foreach ($d in "khuon", "loi", "test") { Push-Location $d; ..\.venv\Scripts\python.exe -W ignore -m unittest; Pop-Location }
 ```
 
-The three runs should report 8, 93 and 728 tests. To run one file, go into its folder and add its name, for example `cd test` and then `..\.venv\Scripts\python.exe -W ignore -m unittest test_goi`.
+The three runs should report 8, 93 and 728 tests. To run one file, go into its folder and add its name, for example `cd test` and then `..\.venv\Scripts\python.exe -W ignore -m unittest test_packaging`.
 
 ## Licence
 
