@@ -130,7 +130,10 @@ class SoBao(SoPhieu):
 
     def _lam_ro(self, ma, ca_nguoi_them=True, tieng="vi"):
         h = self.ho_so(ma)
-        return [dich.dich(x["hoi"], tieng) for x in h["canh_bao"] if x["vao_thu"] and x["danh_gia"] and x["danh_gia"]["ket_qua"] in ("dung_la_loi", "hoi_doi")] + \
+        # Thứ tự câu trong thư theo loại cảnh báo. Số cùng nằm một trang vẫn là hai số lệch nhau, nên đứng cùng nhóm với các mâu thuẫn khác dù mức chỉ là hỏi đội.
+        muc = lap_ban.loi_van.MUC
+        ds = sorted(h["canh_bao"], key=lambda x: (0 if x["cung_cho"] else muc.index(x["muc"]), not any(n["tep"] for n in x["nguon"]), x["id"]))
+        return [dich.dich(x["hoi"], tieng) for x in ds if x["vao_thu"] and x["danh_gia"] and x["danh_gia"]["ket_qua"] in ("dung_la_loi", "hoi_doi")] + \
                [lap_ban.loi_van.loi_them(x, tieng) for x in h["nguoi_them"] if ca_nguoi_them]
 
     def _cung_doi(self, ma):
@@ -223,7 +226,7 @@ class SoBao(SoPhieu):
             nhap = self._nhap(c, "thu", ma, vao)
             t = tieng or (duyet and lap_ban.loi_van.tieng_thu(duyet[0]["thu_may"])) or self.tieng_ho_so(ma, ra["phien_ban"])
             may, mau, khung = self._ba_ban(ma, hd, h, luat, vao, nhap, han, t)
-            ra["thu"] = {"tieng": t, "may": may, "mau": mau, "khung": khung, "ai": nhap, "ai_viet_duoc": bool(vao["phan_hoi"] or vao["lam_ro"]), "dich": nhap["ket_qua"].get("dich", []) if nhap else [],
+            ra["thu"] = {"tieng": t, "tieu_de": thu.TIEU_DE[t].format(ma=ma, ct=luat["ten"]), "may": may, "mau": mau, "khung": khung, "ai": nhap, "ai_viet_duoc": bool(vao["phan_hoi"] or vao["lam_ro"]), "dich": nhap["ket_qua"].get("dich", []) if nhap else [],
                          "chua_dich": self._chua_dich(ma, may, t), "loi": self._soat(ma, "\n".join(thu.ngoai_mau(may, khung)), tieng=t), "duyet": duyet[0] if duyet else None}
             return ra
 
@@ -287,6 +290,8 @@ class SoBao(SoPhieu):
                 con_moi(truoc, duyet_da_xem, "duyệt một bản khác của thư này")
                 self._soat_het(ho_so, noi_dung, t["thu"]["khung"], da_doc, truoc["thu"] if truoc else "", tieng or "vi", thu_may)
                 self._them(c, "thu_duyet", id=_ma_moi(), hoi_dong=hoi_dong, thu_may=thu_may, thu=noi_dung, nguoi=nguoi, luc=bay_gio())
+                for v in self._viec(c, "WHERE v.hoi_dong = ? AND v.ma_viec = 'gui_thu' AND v.xong = 1", hoi_dong):   # bản mới duyệt thì chưa ai gửi
+                    self._them(c, "viec", id=_ma_moi(), hoi_dong=hoi_dong, ma_viec=v["ma_viec"], noi_dung=v["noi_dung"], nguoi_phu_trach=v["nguoi_phu_trach"], han=v["han"], xong=0, nguoi=nguoi, luc=bay_gio())
             return self.thong_bao(ho_so)
 
     # --- Việc cần làm

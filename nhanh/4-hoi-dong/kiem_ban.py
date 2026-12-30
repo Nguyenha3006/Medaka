@@ -82,6 +82,16 @@ def _dung_noi(chu, noi):
     return not chu.replace(";", "").strip()
 
 
+def _ten_khai(c, ho_so):
+    """Tên dự án đội gõ ở trang nộp. Chỉ dùng khi máy không đọc được tên trong tệp, đúng như lúc dựng bản."""
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tiep_nhan'").fetchone():
+        return set()
+    r = c.execute("SELECT t.chi_tiet FROM tiep_nhan t WHERE t.nguon = 'cong_nop' AND (SELECT v.viec || ' ' || v.ho_so FROM tiep_nhan_viec v WHERE v.tiep_nhan = t.id ORDER BY v.id DESC LIMIT 1) = ? "
+                  "ORDER BY t.id DESC LIMIT 1", (f"vao_so {ho_so}",)).fetchone()
+    khai = " ".join(str((json.loads(r[0]).get("thu") or {}).get("tieu_de") or "").split()) if r else ""
+    return {khai[:120].strip()} if khai else set()
+
+
 def kiem(html, so_db, ho_so):
     goc, loi = ET.fromstring(html).find("body"), []
     c = sqlite3.connect(f"file:{Path(so_db).as_posix()}?mode=ro", uri=True)
@@ -95,7 +105,7 @@ def kiem(html, so_db, ho_so):
         lan = {n: r["id"] for n in (1, 2, 3) if (r := mot("SELECT id FROM lan_chay WHERE ho_so = ? AND phien_ban = ? AND nhanh = ? ORDER BY id DESC LIMIT 1", ho_so, pb, n))}
         tieu_chi = khuon.nap(mot("SELECT khuon FROM lan_chay WHERE id = ?", lan[1])["khuon"])["tieu_chi"]
         ten = {" ".join(r["gia_tri"].split()) for r in c.execute("SELECT gia_tri FROM bang_chung WHERE lan_chay = ? AND truong = 'project_name' AND gia_tri IS NOT NULL", (lan[1],))}
-        dung = {"ho_so": {ho_so}, "phien_ban": {str(pb)}, "nguoi": {qd["nguoi"]}, "ngay": {"/".join(str(int(x)) for x in qd["luc"][:10].split("-")[::-1])}, "ten": ten | {ho_so}}
+        dung = {"ho_so": {ho_so}, "phien_ban": {str(pb)}, "nguoi": {qd["nguoi"]}, "ngay": {"/".join(str(int(x)) for x in qd["luc"][:10].split("-")[::-1])}, "ten": (ten or _ten_khai(c, ho_so)) | {ho_so}}
         cac_tep = sorted((" ".join(r["ten"].split()) for r in c.execute("SELECT ten FROM tep WHERE ho_so = ? AND phien_ban = ?", (ho_so, pb))), key=len, reverse=True)
 
         def bo_ten_tep(chu):
@@ -180,7 +190,7 @@ def kiem(html, so_db, ho_so):
             sai += [f"nguồn khác sổ: {_chu(n)}" for n in o["ng"] if not _dung_noi(_chu(n), {_noi(b) for b in ds})]
             if not o["ng"]:
                 sai.append(f"thiếu nguồn: {chu}")
-            sai += [f"câu trích không có trong sổ: {_chu(t)}" for t in o["trich"] if not any(_co_trong(_chu(t).strip("“”"), re.sub(r"\s+", " ", b["trich"] or "").strip()) for b in ds)]
+            sai += [f"câu trích không có trong sổ: {_chu(t)}" for t in o["trich"] if not any(_co_trong(_chu(t).strip("“”").strip("…"), re.sub(r"\s+", " ", b["trich"] or "").strip()) for b in ds)]
             luc = {n for b in ds if b["thoi_diem"] for n in (f"tháng {int(b['thoi_diem'][5:7])}/{b['thoi_diem'][:4]}",)}
             for x in o["phu"]:
                 sai += [f"thời điểm hoặc loại khác sổ: {p}" for p in _chu(x).split(", ") if p not in luc and p not in {b["loai"] for b in ds}]

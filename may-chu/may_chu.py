@@ -449,8 +449,9 @@ def tao_app(thu_muc, goi=goi_gemini, goi_anh=doc_anh.goi_anh, tk=None):
         return p
 
     def ba_tieng(t):
-        """Thêm thư nháp ở cả ba thứ tiếng cho màn hình duyệt thư."""
+        """Thêm thư nháp ở cả ba thứ tiếng và địa chỉ của đội cho màn hình duyệt thư."""
         if t["thu"]:
+            t["thu"]["toi"] = tiep_nhan.mail_doi(so, t["ho_so"])
             t["thu"]["cac"] = so.thu_cac_tieng(t["ho_so"], t)
         return t
 

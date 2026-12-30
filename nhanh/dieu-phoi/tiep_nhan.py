@@ -78,6 +78,11 @@ def _dia_chi(x):
     return parseaddr(str(x or ""))[1].strip().lower() or None
 
 
+def mail_doi(so, ma):
+    """Địa chỉ đội dùng ở lần nộp gần nhất có ghi địa chỉ, để điền sẵn người nhận thư. Tệp do người tải lên thì không có, trả None."""
+    return next((d for n in reversed(so.cac_nguon_nop()) if n["ho_so"] == ma and (d := _dia_chi((n.get("thu") or {}).get("gui")))), None)
+
+
 def _nguoi_cu(so, ma):
     """(các địa chỉ, các khóa nộp lại) của những lần nộp trước cho mã này."""
     with so._mo() as c:

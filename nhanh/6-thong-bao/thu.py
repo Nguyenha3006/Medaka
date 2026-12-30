@@ -31,6 +31,7 @@ MO = {"vi": {
     "khong_duoc_chon": "感謝你們向 {ct} 提交申請 {ma}。評審委員會已審閱你們的申請，本輪未有選取。",
     "khong_dat": "感謝你們向 {ct} 提交申請 {ma}。由於申請未符合參加條件，因此沒有進入評分階段。",
     "qua_han": "感謝你們向 {ct} 提交申請 {ma}。由於申請記錄為逾期提交，因此沒有進入評分階段。"}}
+TIEU_DE = {"vi": "{ct}: kết quả hồ sơ {ma}", "en": "{ct}: result of application {ma}", "zh": "{ct}：申請 {ma} 的結果"}   # tiêu đề không nói đậu hay trượt
 LOI_THU = {
     "vi": {"chao": "Kính gửi đội {ten},", "phan_hoi": "Phản hồi của hội đồng:", "lam_ro": "Trước khi chốt kế hoạch, nhờ đội làm rõ:", "xac_nhan": "Nhờ đội trả lời thư này để xác nhận tham gia, hạn {han}.",
            "chi_bao": "Thư này chỉ báo kết quả xét chọn. Cột mốc và lịch giải ngân sẽ được trao đổi riêng.", "hoi_lai": "Nếu cần hỏi lại, đội trả lời thư này trước ngày {han}.", "ket": "Trân trọng,\nBan tổ chức"},

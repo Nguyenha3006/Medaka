@@ -140,6 +140,7 @@ class SoXem(SoCai):
             canh_bao = []
             for x in p["phat_hien"] + chua_chac:
                 x = {**x, "nguon": self._nguon(c, x)}
+                x["cung_cho"] = loi_van.cung_cho(x, bc)
                 if x["loai"] == "dieu_kien" and x["chi_tieu"] in ("so_thanh_vien", "video") and not any(n["tep"] and (n["gia_tri"] or x["chi_tieu"] == "video") for n in x["nguon"]):
                     dong, truong, bam = self.dong(ma, p["phien_ban"]), {"video": "demo_video"}.get(x["chi_tieu"], x["chi_tieu"]), {t["ten"]: t["bam"] for t in p["tep"]}
                     x["ai_chua_doc"] = bool(not lan_1 or lan_1["loi"])
@@ -148,7 +149,7 @@ class SoXem(SoCai):
                 chon_so = [n["id"] for n in x["nguon"] if n["gia_tri"] and n["ho_so"] == ma and n["truong"] in loi_van.TEN and n["truong"] != "danh_sach_thanh_vien"]
                 canh_bao.append({"chon_so": chon_so if x["loai"] in ("mau_thuan", "can_hoi", "doc_lech", "dieu_kien", "can_nguoi_xem") else [], **{k: x[k] for k in ("id", "loai", "chi_tieu", "quy_tac", "nguon")}, "muc": loi_van.muc_do(x), **loi_van.dien_ta(x),
                                  # Cùng quy tắc với phần đưa cho AI viết thư: không nói chuyện đội khác, không hỏi đội về lỗi đọc của máy.
-                                 "goi_y": x.get("goi_y") or [], "vao_thu": x["loai"] == "can_nguoi_xem" or bool(nhanh.cho_thu([x])), "danh_gia": self._danh_gia_cuoi(c, p, x)})
+                                 "goi_y": x.get("goi_y") or [], "cung_cho": x["cung_cho"], "vao_thu": x["loai"] == "can_nguoi_xem" or bool(nhanh.cho_thu([x])), "danh_gia": self._danh_gia_cuoi(c, p, x)})
             self._gan_doc_lai(c, p, canh_bao)
             canh_bao.sort(key=lambda x: (loi_van.MUC.index(x["muc"]), not any(n["tep"] for n in x["nguon"]), x["id"]))
             them = self._chay(c, "SELECT l.*, t.ten AS tep, t.bam FROM loi_nguoi_them l JOIN tep t ON t.id = l.tep_id WHERE t.ho_so = ? AND t.phien_ban = ? "

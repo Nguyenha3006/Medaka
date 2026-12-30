@@ -217,7 +217,7 @@ class CaChan(Nen):
         ws.cell(3, cot_nx, "BIMATCUAB")
         ra = io.BytesIO()
         wb.save(ra)
-        kin = re.compile(r"BIMATCUAB|7[.,]77|6[.,]66|5[.,]55|4[.,]44")
+        kin = re.compile(r"BIMATCUAB|(?<!\d)(?:7[.,]77|6[.,]66|5[.,]55|4[.,]44)")   # giờ ghi như 23:46:56.661 cũng có "6.66", nhưng trước đó luôn là một chữ số
 
         def lo(r):
             nd = r.content

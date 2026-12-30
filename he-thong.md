@@ -120,7 +120,7 @@ Giới hạn: trigger không chặn được người mở thẳng tệp cơ s�
 
 **Bảng trong PDF:** mỗi hàng của bảng có kẻ ô là một dòng riêng, nhớ thuộc bảng nào. Hàng không ghi thời điểm hay đơn vị tiền thì lấy ở tiêu đề bảng, hoặc ở câu ngay trên bảng với đơn vị tiền ("Đơn vị tính: triệu đồng"). Tách bảng mà mất chữ thì quay về cách đọc liền trang. Mã cộng kiểm bảng tiền có dòng tổng ở cuối; có ô không phải số hoặc có tổng phụ thì không cộng. Bảng không kẻ ô thì chưa nhận ra.
 
-**Phần bắt buộc và video:** cách gọi tiếng Việt và tiếng Anh nằm trong bộ luật (`khuon/`), tầng con thêm được, không bỏ được. Nhánh 2 chỉ nói "thiếu" khi nhận ra mọi slide còn lại; còn slide mang tên lạ thì gộp thành một câu hỏi. Link video được nhận khi viết ra cùng dòng với nhãn, ở dòng dưới nhãn, hoặc gắn sau chữ trong PPTX. Có nhắc tới video mà không thấy link thì máy chỉ rõ trang để người mở ra xem, không nói chắc là thiếu.
+**Phần bắt buộc và video:** cách gọi tiếng Việt và tiếng Anh nằm trong bộ luật (`khuon/`), tầng con thêm được, không bỏ được. Nhánh 2 chỉ nói "thiếu" khi nhận ra mọi slide còn lại; còn slide mang tên lạ thì gộp thành một câu hỏi. Link video được nhận khi viết ra cùng dòng với nhãn, ở dòng dưới nhãn, hoặc gắn sau chữ trong PPTX. Có nhắc tới video mà không thấy link thì máy chỉ rõ trang để người mở ra xem, không nói chắc là thiếu. Các số lệch nhau mà cùng nằm trên một trang thì có thể là bảng so sánh hoặc ví dụ: máy vẫn báo, nhưng xếp vào mức hỏi đội, không gọi là lỗi rõ.
 
 **Tiếng Trung:** `loi/` tìm số bằng khoảng trắng nên không đọc được câu viết liền như "共有4人". `nhanh/dieu-phoi/tieng_trung.py` nối thêm vào các hàm của `loi/` lúc nạp, không sửa `loi/`; câu không có chữ Trung đi đúng đường cũ. Từ ngữ nằm ở `cau-hinh/tieng-trung.json`. `nhanh/dieu-phoi/chia_dong.py` tách câu ở dấu 。 và nối lại câu xuống dòng giữa chừng trong PDF.
 
@@ -175,6 +175,7 @@ Giới hạn: mỗi câu hỏi tối đa **hai lượt**. Chưa rõ thì chuyể
 ### Nhánh 6. Sau xét duyệt
 - **Tham khảo:** thử nghiệm ngẫu nhiên trên hơn 20.000 nhận xét ở ICLR 2025: góp ý AI chỉ được gửi khi qua hết các bài kiểm tra, và 27% người nhận đã sửa nhận xét. [14] Đó là góp ý cho người chấm, không phải cho đội trượt. Phỏng vấn người trượt tài trợ cho thấy phản hồi có ích khi đúng trọng tâm, làm được và công bằng. [15]
 - **Chọn:** AI viết nháp từ phát hiện đã được người xác nhận. Mã kiểm tra: có nguồn, không lộ tên giám khảo, không hứa kết quả. Người sửa rồi gửi.
+- **Gửi thư (thêm 29/12/2026):** Medaka vẫn không gửi. Duyệt xong thì màn hình ghi "Đã duyệt, chưa gửi" và có nút mở Gmail của chính người dùng, điền sẵn mail đội, tiêu đề và đúng bản đã duyệt. Bước 9 chỉ xong khi có người đánh dấu đã gửi; duyệt một bản khác thì dấu đó tự mất.
 
 ### Nhánh 7. Quản lý dự án
 - **Tham khảo:** bằng chứng mỏng nhất. Có nghiên cứu dùng mô hình ngôn ngữ lấy nguyên nhân chậm tiến độ từ 44 báo cáo tuần, nhưng trong ngành xây dựng. [16] Kiểm toán Mỹ năm 2025 đếm gần 1.000 báo cáo cuối kỳ của NIH bị trễ. [17]

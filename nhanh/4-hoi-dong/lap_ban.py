@@ -31,6 +31,8 @@ SO_LIEU = ("active_users", "registered_users", "classrooms", "partner_schools", 
            "annual_revenue", "total_budget", "launch_date", "so_thanh_vien")
 _SO = re.compile(r"\d+(?:[.,/]\d+)*")  # giữ cả "6/2027", để năm 2027 ở chỗ khác không bị coi là số đang lệch
 Y_CHINH = ("pain_points", "technical_solution", "expected_outcomes")
+CUNG_TRANG = "Các số này cùng nằm trên một trang, có thể là bảng so sánh hoặc ví dụ."
+DAI = 160   # hai bên cùng trích một câu dài hơn chừng này chữ thì mỗi bên chỉ giữ đoạn quanh số của mình
 
 
 def _cho(b):
@@ -107,10 +109,25 @@ def _ma(ds):
     return " ".join(b["id"] for b in ds)
 
 
-def _o(truong, ds):
+def _dai_dien(ds):
+    return next((b for b in ds if b["thoi_diem"]), ds[0])
+
+
+def _quanh_so(b):
+    """Đoạn quanh con số trong câu trích dài, vẫn nguyên văn."""
+    from phong import SO, con_so   # phong.py nạp tệp này trước
+    chu = " ".join(b["trich"].split())
+    if not (x := con_so(b["gia_tri_goc"], chu)):
+        return b["trich"]
+    m = [m for m in SO.finditer(chu) if m[0] == x[0]][x[1]]
+    dau, cuoi = chu.rfind(" ", 0, max(0, m.start() - 60)) + 1, chu.find(" ", min(len(chu), m.end() + 60))
+    return ("…" if dau else "") + (chu[dau:cuoi] + "…" if cuoi > 0 else chu[dau:])
+
+
+def _o(truong, ds, rut=False):
     """Một giá trị: số, nguồn, câu trích."""
-    b = next((b for b in ds if b["thoi_diem"]), ds[0])
-    return f'<div class="o" data-bc="{_ma(ds)}" data-truong="{truong}"><p>{_gia_tri(truong, ds)}</p><p class="trich">“{escape(b["trich"])}”</p><p class="ng">{_nguon(ds)}</p></div>'
+    b = _dai_dien(ds)
+    return f'<div class="o" data-bc="{_ma(ds)}" data-truong="{truong}"><p>{_gia_tri(truong, ds)}</p><p class="trich">“{escape(_quanh_so(b) if rut else b["trich"])}”</p><p class="ng">{_nguon(ds)}</p></div>'
 
 
 def _khac_nhau(d, truong):
@@ -121,12 +138,13 @@ def _khac_nhau(d, truong):
         ds = [b for b in d["bc"].get(truong, []) if (b["tep"], b["trang"], b["gia_tri_goc"]) in ma]
         nhom = list(_nhom(ds))
         if c["loai"] in ("mau_thuan", "can_hoi") and len(nhom) > 1:
-            o = "".join(_o(truong, x) for x in nhom)
+            trich = {_dai_dien(x)["trich"] for x in nhom}
+            o = "".join(_o(truong, x, len(trich) == 1 and len(min(trich)) > DAI) for x in nhom)
         else:
             o = f'<div class="o rong" data-ph="{c["id"]}"><p class="gt">{escape(c["tom_tat"])}</p><p class="ng">{_nguon([n for n in c["nguon"] if n["tep"]])}</p></div>'
             if c["loai"] == "tong_sai":
                 o += "".join(_o("total_budget", x) for x in _nhom(d["bc"].get("total_budget", [])))
-        ra.append(f'<div class="cap"><h3>{escape(TEN.get(truong, c["ten"]))}</h3><div class="canh">{o}</div></div>')
+        ra.append(f'<div class="cap"><h3>{escape(TEN.get(truong, c["ten"]))}</h3><div class="canh">{o}</div>' + (f'<p class="ghi" style="grid-column:2">{CUNG_TRANG}</p>' if c["cung_cho"] else "") + "</div>")
     return "".join(ra)
 
 
@@ -146,7 +164,7 @@ def _y(d, truong):
 
 def _con_ho(d):
     """Chưa thấy, đọc chưa chắc, và lỗi người xem thêm."""
-    ra = [f'<li data-ph="{c["id"]}"><b>{escape(c["ten"])}</b>: chưa tìm thấy <span class="ng">Đã tìm trong {escape(", ".join(t["ten"] for t in d["h"]["tep"]))}</span></li>' for c in d["chua_thay"]]
+    ra = [f'<li data-ph="{c["id"]}"><b>{escape(c["ten"])}</b>: {"có nhắc tới nhưng chưa thấy địa chỉ link" if c["goi_y"] else "chưa tìm thấy"} <span class="ng">Đã tìm trong {escape(", ".join(t["ten"] for t in d["h"]["tep"]))}</span></li>' for c in d["chua_thay"]]
     ra += [f'<li data-{"bc" if c["loai"] == "can_nguoi_xem" else "ph"}="{c["id"]}"><b>{escape(c["ten"])}</b>: máy đọc chưa chắc, cần mở tệp gốc <span class="ng">{_nguon(c["nguon"])}</span></li>' for c in d["chua_chac"]]
     ra += [f'<li data-ph="{c["id"]}"><b>Chữ máy chưa đọc</b>: có chữ không nằm trong bản này, cần mở tệp gốc <span class="ng">{_nguon(c["nguon"])}</span></li>' for c in d["chua_doc"]]
     ra += [f'<li data-them="{x["id"]}"><b>Người xem ghi thêm</b>: <span class="loi">{escape(x["noi_dung"])}</span> <span class="ng">{escape(loi_van.noi(x))}</span></li>' for x in d["h"]["nguoi_them"]]

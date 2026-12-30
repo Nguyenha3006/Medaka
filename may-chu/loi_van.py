@@ -103,17 +103,28 @@ def _cau_goi_y(ds):
     return _va(f"{noi(n)} viết “{n['trich'].rstrip(' .') if len(n['trich']) <= DAI_TRICH else n['trich'][:DAI_TRICH - 3].rstrip() + '…'}”" for n in ds)
 
 
+def cung_cho(p, bc):
+    """Nơi mà đội tự ghi đủ mọi số đang lệch, như một bảng so sánh hay một ví dụ. Có nơi như vậy thì máy không nói chắc là mâu thuẫn. bc: mọi bằng chứng của bản này."""
+    so_lech, noi_ghi = {n["gia_tri"] for n in p["nguon"]}, {}
+    if p["loai"] != "mau_thuan" or p["chi_tieu"] == "so_thanh_vien" or len(so_lech) < 2:
+        return None
+    for b in bc:
+        if b["truong"] == p["chi_tieu"] and b["trang_thai"] == "khop" and b["tep"]:
+            noi_ghi.setdefault((b["tep"], b["trang"], None if b["trang"] else b["vi_tri"]), set()).add(b["gia_tri_goc"])
+    return next(({"tep": t, "trang": tr, "vi_tri": v} for (t, tr, v), co in noi_ghi.items() if so_lech <= co), None)
+
+
 def muc_do(p):
     """ro: lỗi rõ. hoi: máy chưa đủ căn cứ, phải hỏi đội. xem: máy đọc chưa chắc, người mở trang gốc ra xem."""
     if p["loai"] in ("doc_lech", "khong_doc_duoc", "can_nguoi_xem") or p["chi_tieu"] == "video" and p.get("goi_y"):
         return "xem"
-    return "hoi" if p["loai"] == "can_hoi" or p["noi_dung"].startswith("[hỏi lại]") else "ro"
+    return "hoi" if p["loai"] == "can_hoi" or p.get("cung_cho") or p["noi_dung"].startswith("[hỏi lại]") else "ro"
 
 
 def dien_ta(p):
     """{ten, tom_tat, sua, hoi} của một cảnh báo. p: {loai, chi_tieu, noi_dung, quy_tac, nguon}, nguon có cả gia_tri.
 
-    Có thể kèm goi_y (xem cau_so_nguoi, cau_video) và ai_chua_doc: AI chưa đọc hồ sơ thì không được nói là hồ sơ không ghi.
+    Có thể kèm goi_y (xem cau_so_nguoi, cau_video), cung_cho và ai_chua_doc: AI chưa đọc hồ sơ thì không được nói là hồ sơ không ghi.
     """
     loai, ct, ng, tho = p["loai"], p["chi_tieu"], p["nguon"], _TIEN_TO.sub("", p["noi_dung"])
     ten = TEN.get(ct, "Mục cần kiểm tra")
@@ -152,6 +163,7 @@ def dien_ta(p):
         gt = [_gia_tri_nguon(n) for n in ng]
         them = "; một nơi không ghi thời điểm" if "không ghi thời điểm" in tho else ""
         them += "; hai loại tiền khác nhau" if "hai loại tiền" in tho else ""
+        them += f"; các số này cùng nằm ở {noi(p['cung_cho'])}, có thể là bảng so sánh hoặc ví dụ" if p.get("cung_cho") else ""
         return {"ten": ten, "tom_tat": ("Hai cách đọc của máy ra khác nhau: " if loai == "doc_lech" else "") + _va(gt) + them,
                 "sua": f"{ten}: {', '.join(f'{noi(n)} ghi {g}' for n, g in zip(ng, gt))}. Đề nghị đội sửa để các nơi thống nhất.",
                 "hoi": f"{ten}: chúng tôi đọc thấy {_va(f'{g} ở {noi(n)}' for n, g in zip(ng, gt))}. Nhờ đội cho biết các chỗ này có nói về cùng một thứ, cùng thời điểm không, và nên theo chỗ nào."}

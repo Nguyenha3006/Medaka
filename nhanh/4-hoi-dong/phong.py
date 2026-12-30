@@ -12,7 +12,7 @@ import duong_dan  # noqa: E402,F401
 import chuong_trinh  # noqa: E402
 import loi_van  # noqa: E402
 from kiem import khuon  # noqa: E402
-from lap_ban import TEN, Y_CHINH, _nhom  # noqa: E402
+from lap_ban import CUNG_TRANG, TEN, Y_CHINH, _nhom  # noqa: E402
 
 MO_Y = {"pain_points": "Đội nêu vấn đề ở đây.", "technical_solution": "Đây là cách làm của đội.", "expected_outcomes": "Đây là kết quả đội mong đợi.", "demo_video": "Đội để video demo ở đây."}
 
@@ -71,6 +71,10 @@ def khac_nhau(d):
             if c["loai"] in ("mau_thuan", "can_hoi") and truong != "so_thanh_vien" and len(nhom) > 1:
                 ben = [{"chu": gia_tri(truong, x), "nguon": moi_noi(d, x)} for x in nhom]
                 loi = [f"{b['nguon'][0]['noi']} ghi {b['chu']}." for b in ben]
+                if c["cung_cho"]:
+                    loi.append(CUNG_TRANG)
+                    if len({(n["tep"], n["trang"]) for b in ben for n in b["nguon"]}) == 1:   # một trang thì mở một lần, đánh dấu đủ các số
+                        ben = [{"chu": loi_van._va(b["chu"] for b in ben), "nguon": [n for b in ben for n in b["nguon"]]}]
             else:
                 ben = [{"chu": "", "nguon": [n]} for n in moi_noi(d, c["nguon"])]
                 if truong == "so_thanh_vien":   # danh sách 5 tên là 5 dòng trong sổ, nhưng chỉ là một chỗ để mở
@@ -83,7 +87,7 @@ def khac_nhau(d):
 
 def can_xem(d):
     """Mục chưa thấy, chỗ máy đọc chưa chắc, và lỗi người xem ghi thêm: đúng những dòng ở cuối bản 1 trang."""
-    ra = [{"ten": c["ten"], "chu": "chưa tìm thấy trong hồ sơ", "nguon": []} for c in d["chua_thay"]]
+    ra = [{"ten": c["ten"], "chu": "có nhắc tới nhưng chưa thấy địa chỉ link, cần mở trang gốc" if c["goi_y"] else "chưa tìm thấy trong hồ sơ", "nguon": moi_noi(d, c["goi_y"])} for c in d["chua_thay"]]
     ra += [{"ten": c["ten"], "chu": "máy đọc chưa chắc, cần mở trang gốc", "nguon": moi_noi(d, c["nguon"])} for c in d["chua_chac"]]
     ra += [{"ten": "Chữ máy chưa đọc", "chu": "có chữ máy chưa đọc được, cần mở trang gốc", "nguon": moi_noi(d, c["nguon"])} for c in d["chua_doc"]]
     ra += [{"ten": "Người xem ghi thêm", "chu": "", "loi_nguoi": d["che"](x["noi_dung"]), "nguon": [{**nguon(d, {**x, "trich": ""}), "bam": x["bam"]}]} for x in d["h"]["nguoi_them"]]

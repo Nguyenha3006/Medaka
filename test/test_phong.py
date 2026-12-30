@@ -1,10 +1,12 @@
 """Phòng hồ sơ. Chạy: python -m unittest test_phong. AI luôn là hàm giả, không gọi mạng."""
+import io
 import json
 import re
 import sqlite3
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -12,16 +14,33 @@ import moi_truong  # noqa: E402,F401
 import duong_dan  # noqa: E402,F401
 import lap_ban  # noqa: E402
 import phong  # noqa: E402
+import tiep_nhan  # noqa: E402
 import tim_trong  # noqa: E402
 import tra_loi  # noqa: E402
 import viet  # noqa: E402
 from ai_doc import LoiAI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from kiem_ban import kiem  # noqa: E402
 from lam_mau import quyet_dat  # noqa: E402
 from may_chu import dung_demo, tao_app  # noqa: E402
+from pptx import Presentation  # noqa: E402
 from tong import SoTheoDoi  # noqa: E402
 
 MA = "B04"
+
+
+def slide(*trang):
+    """Mỗi mục là một slide, gồm các đoạn chữ."""
+    p = Presentation()
+    for doan in trang:
+        p.slides.add_slide(p.slide_layouts[6]).shapes.add_textbox(0, 0, p.slide_width, p.slide_height).text_frame.text = "\n".join(doan)
+    b = io.BytesIO()
+    p.save(b)
+    return b.getvalue()
+
+
+def ai_hong(*_, **__):
+    raise LoiAI("bài thử không gọi AI")
 
 
 def cam(*_):
@@ -65,6 +84,36 @@ class Phong(unittest.TestCase):
                         self.assertEqual((c["vai"], c["loi"][-1]), ("soat", "Chưa rõ chỗ nào đúng. Bạn mở trang gốc rồi tự xem."))
                         self.assertTrue(all(b["nguon"] for b in c["ben"]))
                 self.assertEqual((canh[0]["loai"], canh[-1]["loai"]), ("mo", "tieu_chi"))
+        # Hai số nằm cùng một trang có thể là bảng so sánh hay ví dụ: nói rõ như vậy, mở trang một lần, và người xem bỏ được. Hai số ở hai trang thì vẫn là lệch.
+        mot, hai = "The slides say the pilot ran for 12 weeks", "The written proposal says the pilot ran for 10 weeks"
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            so = SoTheoDoi(Path(t))
+            so.duyet_luat(so.luat()["bam"], "An") if not so.luat()["duyet"] else None
+            for ma, trang, muc, ben in (("C1", [[mot, hai]], "hoi", 1), ("C2", [[mot], [hai]], "ro", 2)):
+                with self.subTest(ma):
+                    # Nộp qua trang nộp: tên dự án chỉ có ở ô đội gõ, và bộ soát phải nhận ra tên đó thì người duyệt mới bấm được.
+                    ten = "Sao  Mai & bạn " * 12
+                    tiep_nhan.dat_vao_hop(so, datetime(2027, 1, 1, tzinfo=timezone.utc), "doi@vi-du.example", ten, [("deck.pptx", io.BytesIO(slide(*trang)))], ma)
+                    tiep_nhan.mot_luot(so, ai_hong, ai_hong)
+                    self.assertIn("Sao Mai & bạn", so.ho_so(ma)["ten"])
+                    x = next(x for x in so.ho_so(ma)["canh_bao"] if x["chi_tieu"] == "pilot_weeks")
+                    self.assertEqual((x["loai"], x["muc"], "bảng so sánh hoặc ví dụ" in x["tom_tat"]), ("mau_thuan", muc, ben == 1))
+                    quyet_dat(so, ma)
+                    d = lap_ban.lay(so, ma)
+                    c = next(c for c in phong.kich_ban(d) if c["loai"] == "khac")
+                    self.assertEqual((len(c["ben"]), sum(len(b["nguon"]) for b in c["ben"]), lap_ban.CUNG_TRANG in c["loi"]), (ben, 2, ben == 1))
+                    html = lap_ban.ban_1_trang(d)
+                    self.assertEqual((lap_ban.CUNG_TRANG in html, kiem(html, Path(t) / "so.db", ma)), (ben == 1, []))
+                    so.danh_gia(ma, 1, x["id"], "khong_cua_doi", "An", x["chon_so"])
+                    quyet_dat(so, ma, giu=True)
+                    d = lap_ban.lay(so, ma)
+                    self.assertNotIn("khac", [c["loai"] for c in phong.kich_ban(d)])
+                    self.assertNotRegex(html := lap_ban.ban_1_trang(d), "12 tuần|10 tuần")
+                    self.assertEqual(kiem(html, Path(t) / "so.db", ma), [])
+                    self.assertIn("ten khác sổ", str(kiem(html.replace("Sao Mai", "Sao Hôm"), Path(t) / "so.db", ma)))
+        dai = "Mở đầu " * 40 + "ghi 12 tuần " + "và phần sau " * 40
+        cat = lap_ban._quanh_so({"gia_tri_goc": "12", "trich": dai})
+        self.assertTrue(len(cat) < 160 and "ghi 12 tuần" in cat and cat.strip("…") in dai)
 
     def test_moi_so_trong_loi_deu_co_trong_so_va_khong_khen_che(self):
         for ma in ("B01", "B02", "B03", MA):

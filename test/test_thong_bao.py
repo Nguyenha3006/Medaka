@@ -397,6 +397,15 @@ class Thu(Nen):
         nguon = "".join((duong_dan.THONG_BAO / f).read_text(encoding="utf-8") for f in ("so_bao.py", "thu.py")) + (duong_dan.MAY_CHU / "may_chu.py").read_text(encoding="utf-8")
         self.assertNotRegex(nguon, r"smtplib|sendmail|requests\.|httpx|urllib")
         self.assertFalse([r.path for r in self.c.app.routes if re.search(r"gui|send|mail", r.path)])
+        # Nút mở Gmail chỉ cần địa chỉ đội đã nộp và một tiêu đề không nói đậu hay trượt. Hồ sơ do người tải lên thì không có địa chỉ.
+        self.toi_diem()
+        self.assertIsNone(self.quyet(ket_qua="khong_duoc_chon")["thu"]["toi"])
+        for gui in ("Đội cũ <cu@vi-du.example>", "Tiếng Quê <Doi@vi-du.example>"):
+            self.so.ghi_nguon_nop("B04", 1, "hop_nhan", {"thu": {"gui": gui}})
+        self.so.ghi_nguon_nop("B01", 1, "hop_nhan", {"thu": {"gui": "khac@vi-du.example"}})
+        t = self.c.get("/api/thong-bao/B04").json()["thu"]
+        self.assertEqual((t["toi"], t["tieu_de"]), ("doi@vi-du.example", "Hong Kong AI Agents Challenge: kết quả hồ sơ B04"))
+        self.assertEqual({x: self.so.thong_bao("B04", x)["thu"]["tieu_de"].count("B04") for x in thu.TIEU_DE}, {"vi": 1, "en": 1, "zh": 1})
 
 
 class Viec(Nen):
@@ -419,8 +428,13 @@ class Viec(Nen):
         self.assertIn("vừa được người khác", gui(409, viec=v["id"], han="2026-01-03")["detail"])
         self.assertIn("một ngày", gui(409, viec=moi["id"], han="mai")["detail"])
         self.duyet(t)
-        gui(viec=moi["id"], xong=True)
+        t = gui(viec=moi["id"], xong=True)
         self.assertEqual(len(self.so.viec_theo_doi()), 4)
+        # Duyệt lại y nguyên thì vẫn là đã gửi. Duyệt một bản khác thì bản đó chưa ai gửi, người và hạn giữ như cũ.
+        xem = {"duyet_da_xem": t["thu"]["duyet"]["id"]}
+        gui_thu = lambda t: next((x["xong"], x["nguoi_phu_trach"], x["han"]) for x in t["viec"] if x["ma_viec"] == "gui_thu")  # noqa: E731
+        self.assertEqual(gui_thu(self.duyet(t, **xem)), (True, "Hà", "2026-01-02"))
+        self.assertEqual(gui_thu(self.duyet(t, noi_dung=t["thu"]["may"] + "\nCảm ơn đội.", da_doc=["Cảm ơn đội."], **xem)), (False, "Hà", "2026-01-02"))
 
     def test_so_chi_them(self):
         self.toi_diem()

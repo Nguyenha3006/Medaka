@@ -58,7 +58,7 @@ class Nen(unittest.TestCase):
 class HienThi(Nen):
     def test_danh_sach_dem_dung_theo_muc(self):
         ds = {h["ho_so"]: (*h["so_muc"].values(), h["trang_thai"]) for h in self.c.get("/api/ho-so").json()}
-        self.assertEqual(ds, {"B01": (2, 3, 1, "chua_xem"), "B02": (2, 2, 0, "chua_xem"), "B03": (0, 1, 0, "chua_xem"), "B04": (6, 1, 0, "chua_xem"), "B05": (3, 2, 0, "chua_xem")})
+        self.assertEqual(ds, {"B01": (2, 3, 1, "chua_xem"), "B02": (2, 2, 0, "chua_xem"), "B03": (0, 1, 0, "chua_xem"), "B04": (5, 2, 0, "chua_xem"), "B05": (3, 2, 0, "chua_xem")})
 
     def test_moi_cau_trich_deu_to_sang_dung_cho(self):
         """Cắt lại chữ trong khung tô sáng từ PDF: phải ra đúng câu trích."""
